@@ -1,0 +1,3 @@
+{
+  "/api/oss/proxy/[...path]/route": "app/api/oss/proxy/[...path]/route.js"
+}

@@ -1,0 +1,316 @@
+2026-02-04 15:38:12.580 CST [70768] LOG:  starting PostgreSQL 18.1 (Homebrew) on aarch64-apple-darwin25.2.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-02-04 15:38:12.581 CST [70768] LOG:  could not bind IPv6 address "::1": Address already in use
+2026-02-04 15:38:12.581 CST [70768] HINT:  Is another postmaster already running on port 5432? If not, wait a few seconds and retry.
+2026-02-04 15:38:12.581 CST [70768] LOG:  could not bind IPv4 address "127.0.0.1": Address already in use
+2026-02-04 15:38:12.581 CST [70768] HINT:  Is another postmaster already running on port 5432? If not, wait a few seconds and retry.
+2026-02-04 15:38:12.581 CST [70768] WARNING:  could not create listen socket for "localhost"
+2026-02-04 15:38:12.581 CST [70768] FATAL:  could not create any TCP/IP sockets
+2026-02-04 15:38:12.581 CST [70768] LOG:  database system is shut down
+2026-02-04 15:38:39.420 CST [71299] LOG:  starting PostgreSQL 18.1 (Homebrew) on aarch64-apple-darwin25.2.0, compiled by Apple clang version 17.0.0 (clang-1700.6.3.2), 64-bit
+2026-02-04 15:38:39.421 CST [71299] LOG:  listening on IPv6 address "::1", port 5433
+2026-02-04 15:38:39.421 CST [71299] LOG:  listening on IPv4 address "127.0.0.1", port 5433
+2026-02-04 15:38:39.422 CST [71299] LOG:  listening on Unix socket "/tmp/.s.PGSQL.5433"
+2026-02-04 15:38:39.425 CST [71305] LOG:  database system was shut down at 2026-02-04 15:38:12 CST
+2026-02-04 15:38:39.427 CST [71299] LOG:  database system is ready to accept connections
+2026-02-04 15:43:39.426 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 15:45:21.215 CST [71303] LOG:  checkpoint complete: wrote 1008 buffers (6.2%), wrote 3 SLRU buffers; 1 WAL file(s) added, 0 removed, 0 recycled; write=101.774 s, sync=0.007 s, total=101.790 s; sync files=325, longest=0.001 s, average=0.001 s; distance=4843 kB, estimate=4843 kB; lsn=0/1C45F78, redo lsn=0/1C45EE8
+2026-02-04 15:45:33.886 CST [76326] LOG:  could not receive data from client: Connection reset by peer
+2026-02-04 15:48:39.218 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 15:48:41.953 CST [71303] LOG:  checkpoint complete: wrote 27 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.729 s, sync=0.002 s, total=2.735 s; sync files=16, longest=0.001 s, average=0.001 s; distance=107 kB, estimate=4370 kB; lsn=0/1C60CE8, redo lsn=0/1C60C90
+2026-02-04 15:53:59.447 CST [82173] LOG:  could not receive data from client: Connection reset by peer
+2026-02-04 16:06:58.311 CST [82175] ERROR:  table "_prisma_migrations" does not exist
+2026-02-04 16:06:58.311 CST [82175] STATEMENT:  DROP TABLE _prisma_migrations
+2026-02-04 16:08:39.957 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:08:45.522 CST [71303] LOG:  checkpoint complete: wrote 55 buffers (0.3%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=5.559 s, sync=0.003 s, total=5.567 s; sync files=51, longest=0.001 s, average=0.001 s; distance=311 kB, estimate=3964 kB; lsn=0/1CBA8C0, redo lsn=0/1CAEB48
+2026-02-04 16:13:39.522 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:13:41.346 CST [71303] LOG:  checkpoint complete: wrote 18 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.823 s, sync=0.001 s, total=1.825 s; sync files=14, longest=0.001 s, average=0.001 s; distance=51 kB, estimate=3573 kB; lsn=0/1CBBAE0, redo lsn=0/1CBBA88
+2026-02-04 16:18:39.348 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:18:39.655 CST [71303] LOG:  checkpoint complete: wrote 3 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.305 s, sync=0.001 s, total=0.308 s; sync files=4, longest=0.001 s, average=0.001 s; distance=4 kB, estimate=3216 kB; lsn=0/1CBCC40, redo lsn=0/1CBCBE8
+2026-02-04 16:23:39.657 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:23:39.761 CST [71303] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.102 s, sync=0.001 s, total=0.105 s; sync files=1, longest=0.001 s, average=0.001 s; distance=2 kB, estimate=2894 kB; lsn=0/1CBD778, redo lsn=0/1CBD720
+2026-02-04 16:28:39.763 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:28:39.969 CST [71303] LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.204 s, sync=0.001 s, total=0.208 s; sync files=3, longest=0.001 s, average=0.001 s; distance=6 kB, estimate=2606 kB; lsn=0/1CBF160, redo lsn=0/1CBF108
+2026-02-04 16:44:52.281 CST [659] LOG:  could not receive data from client: Connection reset by peer
+2026-02-04 16:48:39.973 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:48:45.563 CST [71303] LOG:  checkpoint complete: wrote 55 buffers (0.3%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=5.585 s, sync=0.003 s, total=5.591 s; sync files=46, longest=0.001 s, average=0.001 s; distance=320 kB, estimate=2377 kB; lsn=0/1D0F278, redo lsn=0/1D0F1E8
+2026-02-04 16:53:39.565 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 16:53:39.669 CST [71303] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.102 s, sync=0.001 s, total=0.106 s; sync files=1, longest=0.001 s, average=0.001 s; distance=8 kB, estimate=2140 kB; lsn=0/1D11420, redo lsn=0/1D113C8
+2026-02-04 18:48:39.683 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 18:48:40.404 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.718 s, sync=0.001 s, total=0.723 s; sync files=7, longest=0.001 s, average=0.001 s; distance=35 kB, estimate=1930 kB; lsn=0/1D1A2B8, redo lsn=0/1D1A260
+2026-02-04 18:53:39.405 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 18:53:41.128 CST [71303] LOG:  checkpoint complete: wrote 17 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.720 s, sync=0.001 s, total=1.725 s; sync files=13, longest=0.001 s, average=0.001 s; distance=109 kB, estimate=1747 kB; lsn=0/1D356C0, redo lsn=0/1D35668
+2026-02-04 18:58:39.130 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 18:58:39.339 CST [71303] LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.206 s, sync=0.001 s, total=0.211 s; sync files=2, longest=0.001 s, average=0.001 s; distance=14 kB, estimate=1574 kB; lsn=0/1D392A0, redo lsn=0/1D39248
+2026-02-04 18:59:29.101 CST [48479] LOG:  could not receive data from client: Connection reset by peer
+2026-02-04 19:03:39.342 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 19:03:45.359 CST [71303] LOG:  checkpoint complete: wrote 59 buffers (0.4%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=6.012 s, sync=0.002 s, total=6.018 s; sync files=43, longest=0.001 s, average=0.001 s; distance=321 kB, estimate=1449 kB; lsn=0/1D897E8, redo lsn=0/1D89790
+2026-02-04 19:03:52.994 CST [49458] LOG:  could not receive data from client: Connection reset by peer
+2026-02-04 19:08:39.358 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 19:08:42.306 CST [71303] LOG:  checkpoint complete: wrote 29 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.944 s, sync=0.001 s, total=2.950 s; sync files=23, longest=0.001 s, average=0.001 s; distance=165 kB, estimate=1320 kB; lsn=0/1DB2D30, redo lsn=0/1DB2CD8
+2026-02-04 19:13:39.307 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 19:13:39.615 CST [71303] LOG:  checkpoint complete: wrote 3 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.304 s, sync=0.001 s, total=0.308 s; sync files=3, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=1190 kB; lsn=0/1DB64F0, redo lsn=0/1DB6498
+2026-02-04 19:43:39.609 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 19:43:40.221 CST [71303] LOG:  checkpoint complete: wrote 6 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.608 s, sync=0.002 s, total=0.613 s; sync files=6, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=1072 kB; lsn=0/1DB92E0, redo lsn=0/1DB9288
+2026-02-04 19:48:39.221 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 19:48:39.627 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.404 s, sync=0.001 s, total=0.407 s; sync files=4, longest=0.001 s, average=0.001 s; distance=0 kB, estimate=965 kB; lsn=0/1DB9678, redo lsn=0/1DB9620
+2026-02-04 19:51:29.445 CST [61955] LOG:  could not receive data from client: Connection reset by peer
+2026-02-04 19:53:39.628 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 19:53:45.710 CST [71303] LOG:  checkpoint complete: wrote 60 buffers (0.4%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=6.078 s, sync=0.002 s, total=6.083 s; sync files=43, longest=0.001 s, average=0.001 s; distance=279 kB, estimate=896 kB; lsn=0/1DFF410, redo lsn=0/1DFF380
+2026-02-04 20:18:39.708 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 20:18:40.421 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.709 s, sync=0.001 s, total=0.713 s; sync files=8, longest=0.001 s, average=0.001 s; distance=19 kB, estimate=808 kB; lsn=0/1E03FE0, redo lsn=0/1E03F88
+2026-02-04 20:33:39.420 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 20:33:39.629 CST [71303] LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.204 s, sync=0.002 s, total=0.209 s; sync files=3, longest=0.002 s, average=0.001 s; distance=3 kB, estimate=728 kB; lsn=0/1E04D18, redo lsn=0/1E04CC0
+2026-02-04 20:48:39.628 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 20:48:39.937 CST [71303] LOG:  checkpoint complete: wrote 3 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.305 s, sync=0.001 s, total=0.310 s; sync files=4, longest=0.001 s, average=0.001 s; distance=9 kB, estimate=656 kB; lsn=0/1E07238, redo lsn=0/1E071E0
+2026-02-04 20:58:39.940 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 20:58:40.955 CST [71303] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.012 s, sync=0.001 s, total=1.016 s; sync files=9, longest=0.001 s, average=0.001 s; distance=3 kB, estimate=591 kB; lsn=0/1E08120, redo lsn=0/1E080C8
+2026-02-04 21:38:39.960 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 21:38:40.170 CST [71303] LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.205 s, sync=0.002 s, total=0.211 s; sync files=3, longest=0.001 s, average=0.001 s; distance=3 kB, estimate=532 kB; lsn=0/1E08D98, redo lsn=0/1E08D40
+2026-02-04 23:13:39.190 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 23:13:39.406 CST [71303] LOG:  checkpoint complete: wrote 2 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.210 s, sync=0.001 s, total=0.221 s; sync files=3, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=479 kB; lsn=0/1E0A998, redo lsn=0/1E0A940
+2026-02-04 23:33:39.412 CST [71303] LOG:  checkpoint starting: time
+2026-02-04 23:33:40.129 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.712 s, sync=0.001 s, total=0.718 s; sync files=7, longest=0.001 s, average=0.001 s; distance=35 kB, estimate=435 kB; lsn=0/1E13598, redo lsn=0/1E13540
+2026-02-05 09:23:39.407 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 09:23:40.223 CST [71303] LOG:  checkpoint complete: wrote 8 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.811 s, sync=0.001 s, total=0.817 s; sync files=9, longest=0.001 s, average=0.001 s; distance=4 kB, estimate=392 kB; lsn=0/1E146A0, redo lsn=0/1E14648
+2026-02-05 09:33:39.228 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 09:33:39.638 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=3 kB, estimate=353 kB; lsn=0/1E15460, redo lsn=0/1E15408
+2026-02-05 09:33:54.995 CST [87216] ERROR:  relation "_prisma_migrations" does not exist at character 126
+2026-02-05 09:33:54.995 CST [87216] STATEMENT:  SELECT "id", "checksum", "finished_at", "migration_name", "logs", "rolled_back_at", "started_at", "applied_steps_count" FROM "_prisma_migrations" ORDER BY "started_at" ASC
+2026-02-05 09:33:55.189 CST [71303] LOG:  checkpoint starting: immediate force wait
+2026-02-05 09:33:55.191 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=0.001 s, sync=0.001 s, total=0.002 s; sync files=5, longest=0.001 s, average=0.001 s; distance=4456 kB, estimate=4456 kB; lsn=0/226F710, redo lsn=0/226F6B8
+2026-02-05 09:33:55.381 CST [71303] LOG:  checkpoint starting: immediate force wait
+2026-02-05 09:33:55.383 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.002 s; sync files=7, longest=0.001 s, average=0.001 s; distance=4480 kB, estimate=4480 kB; lsn=0/26CFA38, redo lsn=0/26CF9E0
+2026-02-05 09:34:15.794 CST [87216] ERROR:  table "_prisma_migrations" does not exist
+2026-02-05 09:34:15.794 CST [87216] STATEMENT:  DROP TABLE _prisma_migrations
+2026-02-05 09:34:15.971 CST [71303] LOG:  checkpoint starting: immediate force wait
+2026-02-05 09:34:15.983 CST [71303] LOG:  checkpoint complete: wrote 59 buffers (0.4%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.008 s, sync=0.001 s, total=0.012 s; sync files=39, longest=0.001 s, average=0.001 s; distance=4787 kB, estimate=4787 kB; lsn=0/2B7C918, redo lsn=0/2B7C8C0
+2026-02-05 09:34:16.061 CST [87366] FATAL:  terminating connection due to administrator command
+2026-02-05 09:34:16.162 CST [71303] LOG:  checkpoint starting: immediate force wait
+2026-02-05 09:34:16.162 CST [71303] LOG:  checkpoint complete: wrote 3 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.001 s, sync=0.001 s, total=0.001 s; sync files=4, longest=0.001 s, average=0.001 s; distance=4449 kB, estimate=4753 kB; lsn=0/2FD4EA8, redo lsn=0/2FD4E50
+2026-02-05 09:39:16.165 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 09:39:28.632 CST [71303] LOG:  checkpoint complete: wrote 123 buffers (0.8%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 1 recycled; write=12.459 s, sync=0.003 s, total=12.468 s; sync files=85, longest=0.001 s, average=0.001 s; distance=730 kB, estimate=4351 kB; lsn=0/308B7C0, redo lsn=0/308B730
+2026-02-05 09:49:16.635 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 09:49:18.158 CST [71303] LOG:  checkpoint complete: wrote 15 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.519 s, sync=0.001 s, total=1.523 s; sync files=13, longest=0.001 s, average=0.001 s; distance=22 kB, estimate=3918 kB; lsn=0/3091198, redo lsn=0/3091140
+2026-02-05 09:54:16.164 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 09:54:16.479 CST [71303] LOG:  checkpoint complete: wrote 3 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.310 s, sync=0.001 s, total=0.318 s; sync files=3, longest=0.001 s, average=0.001 s; distance=19 kB, estimate=3528 kB; lsn=0/3095E40, redo lsn=0/3095DE8
+2026-02-05 09:59:31.299 CST [97118] LOG:  could not receive data from client: Connection reset by peer
+2026-02-05 10:04:16.496 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:04:17.551 CST [71303] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.043 s, sync=0.001 s, total=1.069 s; sync files=8, longest=0.001 s, average=0.001 s; distance=42 kB, estimate=3180 kB; lsn=0/30A0990, redo lsn=0/30A0938
+2026-02-05 10:09:16.553 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:09:17.467 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.911 s, sync=0.001 s, total=0.914 s; sync files=8, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=2862 kB; lsn=0/30A2648, redo lsn=0/30A25F0
+2026-02-05 10:14:16.469 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:14:17.182 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.710 s, sync=0.001 s, total=0.713 s; sync files=8, longest=0.001 s, average=0.001 s; distance=5 kB, estimate=2577 kB; lsn=0/30A3D50, redo lsn=0/30A3CF8
+2026-02-05 10:19:16.181 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:19:16.589 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=4 kB, estimate=2319 kB; lsn=0/30A4F70, redo lsn=0/30A4F18
+2026-02-05 10:34:16.590 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:34:17.000 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=5 kB, estimate=2088 kB; lsn=0/30A6728, redo lsn=0/30A66D0
+2026-02-05 10:39:16.002 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:39:16.410 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=6 kB, estimate=1880 kB; lsn=0/30A80C8, redo lsn=0/30A8070
+2026-02-05 10:44:16.412 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:44:16.820 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=6 kB, estimate=1692 kB; lsn=0/30A9960, redo lsn=0/30A9908
+2026-02-05 10:54:16.819 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 10:54:17.228 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=8 kB, estimate=1524 kB; lsn=0/30ABBC0, redo lsn=0/30ABB68
+2026-02-05 11:09:16.231 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:09:16.685 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.424 s, sync=0.001 s, total=0.446 s; sync files=5, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=1372 kB; lsn=0/30ADB68, redo lsn=0/30ADB10
+2026-02-05 11:14:16.688 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:14:17.095 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=9 kB, estimate=1236 kB; lsn=0/30B0110, redo lsn=0/30B00B8
+2026-02-05 11:19:16.096 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:19:16.505 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=9 kB, estimate=1113 kB; lsn=0/30B25C8, redo lsn=0/30B2570
+2026-02-05 11:24:16.504 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:24:17.421 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.912 s, sync=0.002 s, total=0.917 s; sync files=10, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=1003 kB; lsn=0/30B6750, redo lsn=0/30B66F8
+2026-02-05 11:29:16.422 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:29:16.929 CST [71303] LOG:  checkpoint complete: wrote 5 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.507 s, sync=0.001 s, total=0.508 s; sync files=6, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=904 kB; lsn=0/30B9D10, redo lsn=0/30B9CB8
+2026-02-05 11:34:16.931 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:34:18.156 CST [71303] LOG:  checkpoint complete: wrote 12 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.222 s, sync=0.001 s, total=1.226 s; sync files=10, longest=0.001 s, average=0.001 s; distance=45 kB, estimate=818 kB; lsn=0/30C5388, redo lsn=0/30C5330
+2026-02-05 11:44:16.155 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:44:16.565 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.411 s; sync files=5, longest=0.001 s, average=0.001 s; distance=8 kB, estimate=737 kB; lsn=0/30C7408, redo lsn=0/30C73B0
+2026-02-05 11:54:16.567 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 11:54:16.980 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.410 s, sync=0.001 s, total=0.416 s; sync files=5, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=665 kB; lsn=0/30CA288, redo lsn=0/30CA230
+2026-02-05 12:34:16.980 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 12:34:17.390 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.412 s; sync files=5, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=599 kB; lsn=0/30CD1E8, redo lsn=0/30CD190
+2026-02-05 12:54:16.389 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 12:54:17.302 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.909 s, sync=0.001 s, total=0.914 s; sync files=8, longest=0.001 s, average=0.001 s; distance=20 kB, estimate=542 kB; lsn=0/30D2550, redo lsn=0/30D24F8
+2026-02-05 12:59:16.300 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 12:59:17.923 CST [71303] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.619 s, sync=0.001 s, total=1.624 s; sync files=13, longest=0.001 s, average=0.001 s; distance=57 kB, estimate=493 kB; lsn=0/30E0A60, redo lsn=0/30E09D0
+2026-02-05 13:04:16.924 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 13:04:18.657 CST [71303] LOG:  checkpoint complete: wrote 17 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.728 s, sync=0.002 s, total=1.734 s; sync files=17, longest=0.001 s, average=0.001 s; distance=58 kB, estimate=450 kB; lsn=0/30EF550, redo lsn=0/30EF4F8
+2026-02-05 13:09:16.658 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 13:09:17.777 CST [71303] LOG:  checkpoint complete: wrote 11 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.115 s, sync=0.001 s, total=1.119 s; sync files=9, longest=0.001 s, average=0.001 s; distance=46 kB, estimate=409 kB; lsn=0/30FB018, redo lsn=0/30FAFC0
+2026-02-05 13:14:16.775 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 13:14:17.184 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=14 kB, estimate=370 kB; lsn=0/30FEB68, redo lsn=0/30FEB10
+2026-02-05 13:19:16.185 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 13:19:16.697 CST [71303] LOG:  checkpoint complete: wrote 5 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.507 s, sync=0.002 s, total=0.513 s; sync files=6, longest=0.001 s, average=0.001 s; distance=14 kB, estimate=334 kB; lsn=0/3102508, redo lsn=0/31024B0
+2026-02-05 13:44:16.706 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 13:44:17.323 CST [71303] LOG:  checkpoint complete: wrote 6 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.613 s, sync=0.001 s, total=0.620 s; sync files=6, longest=0.001 s, average=0.001 s; distance=24 kB, estimate=303 kB; lsn=0/3108900, redo lsn=0/31088A8
+2026-02-05 16:34:16.357 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 16:34:16.771 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.409 s, sync=0.001 s, total=0.416 s; sync files=5, longest=0.001 s, average=0.001 s; distance=9 kB, estimate=274 kB; lsn=0/310AF20, redo lsn=0/310AEC8
+2026-02-05 17:39:16.772 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 17:39:17.190 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.413 s, sync=0.001 s, total=0.419 s; sync files=5, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=248 kB; lsn=0/310DD58, redo lsn=0/310DD00
+2026-02-05 17:44:16.188 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 17:44:16.599 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.412 s; sync files=5, longest=0.001 s, average=0.001 s; distance=10 kB, estimate=224 kB; lsn=0/3110880, redo lsn=0/3110828
+2026-02-05 20:14:16.580 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 20:14:16.990 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.412 s; sync files=5, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=203 kB; lsn=0/3113808, redo lsn=0/31137B0
+2026-02-05 20:34:16.992 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 20:34:17.400 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.404 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=183 kB; lsn=0/3116728, redo lsn=0/31166D0
+2026-02-05 21:34:16.417 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 21:34:16.828 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.413 s; sync files=5, longest=0.001 s, average=0.001 s; distance=12 kB, estimate=166 kB; lsn=0/3119A70, redo lsn=0/3119A18
+2026-02-05 22:34:16.843 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 22:34:17.760 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.913 s, sync=0.001 s, total=0.919 s; sync files=9, longest=0.001 s, average=0.001 s; distance=32 kB, estimate=153 kB; lsn=0/3121B80, redo lsn=0/3121AF0
+2026-02-05 22:39:16.761 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 22:39:18.090 CST [71303] LOG:  checkpoint complete: wrote 13 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.327 s, sync=0.001 s, total=1.330 s; sync files=10, longest=0.001 s, average=0.001 s; distance=53 kB, estimate=143 kB; lsn=0/312F330, redo lsn=0/312F2D8
+2026-02-05 22:44:16.091 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 22:44:16.499 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=130 kB; lsn=0/3131F40, redo lsn=0/3131EE8
+2026-02-05 22:49:16.502 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 22:49:17.826 CST [71303] LOG:  checkpoint complete: wrote 13 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.319 s, sync=0.001 s, total=1.326 s; sync files=12, longest=0.001 s, average=0.001 s; distance=38 kB, estimate=120 kB; lsn=0/313B740, redo lsn=0/313B6E8
+2026-02-05 22:54:16.827 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 22:54:17.642 CST [71303] LOG:  checkpoint complete: wrote 8 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.813 s, sync=0.001 s, total=0.815 s; sync files=9, longest=0.001 s, average=0.001 s; distance=26 kB, estimate=111 kB; lsn=0/3142048, redo lsn=0/3141FD8
+2026-02-05 22:59:16.643 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 22:59:17.053 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=101 kB; lsn=0/3146138, redo lsn=0/31460E0
+2026-02-05 23:04:16.047 CST [71303] LOG:  checkpoint starting: time
+2026-02-05 23:04:16.455 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=93 kB; lsn=0/314A170, redo lsn=0/314A118
+2026-02-06 09:49:16.777 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 09:49:16.891 CST [71303] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.111 s, sync=0.001 s, total=0.116 s; sync files=1, longest=0.001 s, average=0.001 s; distance=14 kB, estimate=85 kB; lsn=0/314DAE8, redo lsn=0/314DA90
+2026-02-06 09:54:16.896 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 09:54:17.814 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.915 s, sync=0.001 s, total=0.919 s; sync files=9, longest=0.001 s, average=0.001 s; distance=38 kB, estimate=80 kB; lsn=0/3157568, redo lsn=0/3157510
+2026-02-06 09:59:16.817 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 09:59:17.428 CST [71303] LOG:  checkpoint complete: wrote 6 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.609 s, sync=0.001 s, total=0.612 s; sync files=6, longest=0.001 s, average=0.001 s; distance=17 kB, estimate=74 kB; lsn=0/315BC08, redo lsn=0/315BBB0
+2026-02-06 10:09:16.435 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:09:16.847 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.409 s, sync=0.001 s, total=0.413 s; sync files=5, longest=0.001 s, average=0.001 s; distance=10 kB, estimate=68 kB; lsn=0/315E6A8, redo lsn=0/315E650
+2026-02-06 10:09:55.172 CST [78463] LOG:  could not receive data from client: Connection reset by peer
+2026-02-06 10:14:16.843 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:14:19.983 CST [71303] LOG:  checkpoint complete: wrote 31 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=3.136 s, sync=0.002 s, total=3.140 s; sync files=33, longest=0.001 s, average=0.001 s; distance=184 kB, estimate=184 kB; lsn=0/318C920, redo lsn=0/318C890
+2026-02-06 10:19:16.985 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:19:18.003 CST [71303] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.016 s, sync=0.001 s, total=1.020 s; sync files=11, longest=0.001 s, average=0.001 s; distance=20 kB, estimate=168 kB; lsn=0/3191C90, redo lsn=0/3191C38
+2026-02-06 10:24:16.005 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:24:17.537 CST [71303] LOG:  checkpoint complete: wrote 15 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.526 s, sync=0.002 s, total=1.533 s; sync files=14, longest=0.001 s, average=0.001 s; distance=48 kB, estimate=156 kB; lsn=0/319DE78, redo lsn=0/319DE20
+2026-02-06 10:39:16.540 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:39:17.861 CST [71303] LOG:  checkpoint complete: wrote 13 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.317 s, sync=0.001 s, total=1.322 s; sync files=12, longest=0.001 s, average=0.001 s; distance=47 kB, estimate=145 kB; lsn=0/31A9E50, redo lsn=0/31A9DC0
+2026-02-06 10:44:16.860 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:44:17.472 CST [71303] LOG:  checkpoint complete: wrote 6 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.607 s, sync=0.001 s, total=0.612 s; sync files=7, longest=0.001 s, average=0.001 s; distance=11 kB, estimate=132 kB; lsn=0/31ACD80, redo lsn=0/31ACD28
+2026-02-06 10:54:16.475 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:54:16.885 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.411 s; sync files=5, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=120 kB; lsn=0/31B10D8, redo lsn=0/31B1080
+2026-02-06 10:59:16.887 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 10:59:17.503 CST [71303] LOG:  checkpoint complete: wrote 6 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.612 s, sync=0.001 s, total=0.617 s; sync files=7, longest=0.001 s, average=0.001 s; distance=35 kB, estimate=112 kB; lsn=0/31B9EB0, redo lsn=0/31B9E58
+2026-02-06 11:04:16.502 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 11:04:16.911 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=18 kB, estimate=102 kB; lsn=0/31BEA08, redo lsn=0/31BE9B0
+2026-02-06 15:09:16.977 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:09:17.388 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.412 s; sync files=5, longest=0.001 s, average=0.001 s; distance=18 kB, estimate=94 kB; lsn=0/31C3528, redo lsn=0/31C34D0
+2026-02-06 15:24:16.390 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:24:16.903 CST [71303] LOG:  checkpoint complete: wrote 5 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.508 s, sync=0.001 s, total=0.514 s; sync files=6, longest=0.001 s, average=0.001 s; distance=19 kB, estimate=86 kB; lsn=0/31C8298, redo lsn=0/31C8240
+2026-02-06 15:27:41.955 CST [30309] LOG:  could not receive data from client: Connection reset by peer
+2026-02-06 15:29:16.905 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:29:22.681 CST [71303] LOG:  checkpoint complete: wrote 57 buffers (0.3%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=5.769 s, sync=0.004 s, total=5.777 s; sync files=45, longest=0.002 s, average=0.001 s; distance=253 kB, estimate=253 kB; lsn=0/32076F0, redo lsn=0/3207698
+2026-02-06 15:34:16.686 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:34:17.093 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.405 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=229 kB; lsn=0/320ADB0, redo lsn=0/320AD58
+2026-02-06 15:39:16.093 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:39:16.498 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.404 s, sync=0.001 s, total=0.406 s; sync files=5, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=207 kB; lsn=0/320E2C8, redo lsn=0/320E238
+2026-02-06 15:44:16.499 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:44:16.909 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.411 s; sync files=5, longest=0.001 s, average=0.001 s; distance=14 kB, estimate=188 kB; lsn=0/3211B60, redo lsn=0/3211B08
+2026-02-06 15:49:16.911 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:49:17.934 CST [71303] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.021 s, sync=0.001 s, total=1.025 s; sync files=11, longest=0.001 s, average=0.001 s; distance=26 kB, estimate=172 kB; lsn=0/3218418, redo lsn=0/32183C0
+2026-02-06 15:54:16.935 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:54:18.057 CST [71303] LOG:  checkpoint complete: wrote 11 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.117 s, sync=0.002 s, total=1.122 s; sync files=12, longest=0.001 s, average=0.001 s; distance=30 kB, estimate=157 kB; lsn=0/321FF38, redo lsn=0/321FEE0
+2026-02-06 15:59:16.057 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 15:59:16.565 CST [71303] LOG:  checkpoint complete: wrote 5 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.506 s, sync=0.001 s, total=0.508 s; sync files=6, longest=0.001 s, average=0.001 s; distance=19 kB, estimate=144 kB; lsn=0/3224DD8, redo lsn=0/3224D80
+2026-02-06 16:04:16.566 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 16:04:16.975 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=131 kB; lsn=0/3228F38, redo lsn=0/3228EE0
+2026-02-06 16:39:16.983 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 16:39:17.391 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.405 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=119 kB; lsn=0/322D248, redo lsn=0/322D1F0
+2026-02-06 16:44:16.392 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 16:44:17.616 CST [71303] LOG:  checkpoint complete: wrote 12 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.221 s, sync=0.001 s, total=1.224 s; sync files=13, longest=0.001 s, average=0.001 s; distance=19 kB, estimate=109 kB; lsn=0/32320A0, redo lsn=0/3232048
+2026-02-06 18:09:16.628 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:09:17.850 CST [71303] LOG:  checkpoint complete: wrote 12 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.218 s, sync=0.001 s, total=1.224 s; sync files=13, longest=0.001 s, average=0.001 s; distance=36 kB, estimate=102 kB; lsn=0/323B168, redo lsn=0/323B110
+2026-02-06 18:09:32.818 CST [59140] LOG:  could not receive data from client: Connection reset by peer
+2026-02-06 18:14:16.850 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:14:19.483 CST [71303] LOG:  checkpoint complete: wrote 26 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.630 s, sync=0.002 s, total=2.633 s; sync files=21, longest=0.001 s, average=0.001 s; distance=58 kB, estimate=98 kB; lsn=0/3249BF0, redo lsn=0/3249B98
+2026-02-06 18:19:16.484 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:19:18.224 CST [71303] LOG:  checkpoint complete: wrote 17 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.735 s, sync=0.002 s, total=1.741 s; sync files=18, longest=0.001 s, average=0.001 s; distance=42 kB, estimate=92 kB; lsn=0/32546D0, redo lsn=0/3254678
+2026-02-06 18:24:16.225 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:24:18.053 CST [71303] LOG:  checkpoint complete: wrote 18 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.824 s, sync=0.001 s, total=1.829 s; sync files=18, longest=0.001 s, average=0.001 s; distance=84 kB, estimate=91 kB; lsn=0/3269998, redo lsn=0/3269908
+2026-02-06 18:29:16.053 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:29:16.160 CST [71303] LOG:  checkpoint complete: wrote 1 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.103 s, sync=0.001 s, total=0.107 s; sync files=1, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=83 kB; lsn=0/326B6C0, redo lsn=0/326B668
+2026-02-06 18:34:16.164 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:34:17.796 CST [71303] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.628 s, sync=0.001 s, total=1.633 s; sync files=16, longest=0.001 s, average=0.001 s; distance=36 kB, estimate=78 kB; lsn=0/3274938, redo lsn=0/32748E0
+2026-02-06 18:54:16.796 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:54:17.711 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.913 s, sync=0.001 s, total=0.916 s; sync files=7, longest=0.001 s, average=0.001 s; distance=45 kB, estimate=75 kB; lsn=0/327FE10, redo lsn=0/327FDB8
+2026-02-06 18:59:16.712 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 18:59:17.121 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=23 kB, estimate=70 kB; lsn=0/3285B18, redo lsn=0/3285AC0
+2026-02-06 19:04:16.122 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:04:16.632 CST [71303] LOG:  checkpoint complete: wrote 5 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.508 s, sync=0.001 s, total=0.511 s; sync files=5, longest=0.001 s, average=0.001 s; distance=30 kB, estimate=66 kB; lsn=0/328D468, redo lsn=0/328D410
+2026-02-06 19:09:16.633 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:09:17.041 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=25 kB, estimate=62 kB; lsn=0/3293940, redo lsn=0/32938E8
+2026-02-06 19:12:19.667 CST [82400] LOG:  could not receive data from client: Connection reset by peer
+2026-02-06 19:14:16.042 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:14:17.066 CST [71303] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.020 s, sync=0.001 s, total=1.025 s; sync files=9, longest=0.001 s, average=0.001 s; distance=55 kB, estimate=61 kB; lsn=0/32A17D8, redo lsn=0/32A1780
+2026-02-06 19:19:16.066 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:19:17.183 CST [71303] LOG:  checkpoint complete: wrote 11 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.115 s, sync=0.001 s, total=1.118 s; sync files=7, longest=0.001 s, average=0.001 s; distance=69 kB, estimate=69 kB; lsn=0/32B2D88, redo lsn=0/32B2D30
+2026-02-06 19:24:16.184 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:24:17.195 CST [71303] LOG:  checkpoint complete: wrote 10 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.010 s, sync=0.001 s, total=1.012 s; sync files=5, longest=0.001 s, average=0.001 s; distance=27 kB, estimate=65 kB; lsn=0/32B9C28, redo lsn=0/32B9BD0
+2026-02-06 19:29:16.197 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:29:17.127 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.923 s, sync=0.001 s, total=0.931 s; sync files=7, longest=0.001 s, average=0.001 s; distance=38 kB, estimate=62 kB; lsn=0/32C34E8, redo lsn=0/32C3458
+2026-02-06 19:30:20.612 CST [91102] LOG:  could not receive data from client: Connection reset by peer
+2026-02-06 19:34:16.127 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:34:17.040 CST [71303] LOG:  checkpoint complete: wrote 9 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.912 s, sync=0.001 s, total=0.914 s; sync files=10, longest=0.001 s, average=0.001 s; distance=39 kB, estimate=60 kB; lsn=0/32CD3A0, redo lsn=0/32CD348
+2026-02-06 19:39:16.043 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:39:16.454 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.412 s; sync files=5, longest=0.001 s, average=0.001 s; distance=6 kB, estimate=54 kB; lsn=0/32CEC70, redo lsn=0/32CEC18
+2026-02-06 19:44:16.454 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:44:16.862 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=6 kB, estimate=50 kB; lsn=0/32D07D0, redo lsn=0/32D0778
+2026-02-06 19:49:16.862 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:49:17.271 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=7 kB, estimate=45 kB; lsn=0/32D2628, redo lsn=0/32D25D0
+2026-02-06 19:54:16.271 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:54:16.679 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.406 s, sync=0.001 s, total=0.409 s; sync files=5, longest=0.001 s, average=0.001 s; distance=10 kB, estimate=42 kB; lsn=0/32D4F90, redo lsn=0/32D4F00
+2026-02-06 19:59:16.680 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 19:59:17.390 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.708 s, sync=0.001 s, total=0.711 s; sync files=6, longest=0.001 s, average=0.001 s; distance=27 kB, estimate=40 kB; lsn=0/32DBC38, redo lsn=0/32DBBE0
+2026-02-06 20:04:16.388 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:04:17.201 CST [71303] LOG:  checkpoint complete: wrote 8 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.811 s, sync=0.001 s, total=0.814 s; sync files=7, longest=0.001 s, average=0.001 s; distance=37 kB, estimate=40 kB; lsn=0/32E5188, redo lsn=0/32E5130
+2026-02-06 20:09:16.203 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:09:16.613 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.411 s; sync files=5, longest=0.001 s, average=0.001 s; distance=13 kB, estimate=37 kB; lsn=0/32E8600, redo lsn=0/32E85A8
+2026-02-06 20:14:16.614 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:14:17.329 CST [71303] LOG:  checkpoint complete: wrote 7 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.711 s, sync=0.001 s, total=0.716 s; sync files=6, longest=0.001 s, average=0.001 s; distance=25 kB, estimate=36 kB; lsn=0/32EEB20, redo lsn=0/32EEAC8
+2026-02-06 20:19:16.326 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:19:16.838 CST [71303] LOG:  checkpoint complete: wrote 5 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.506 s, sync=0.001 s, total=0.512 s; sync files=5, longest=0.001 s, average=0.001 s; distance=10 kB, estimate=33 kB; lsn=0/32F14E8, redo lsn=0/32F1490
+2026-02-06 20:29:16.836 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:29:17.245 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.410 s; sync files=5, longest=0.001 s, average=0.001 s; distance=8 kB, estimate=31 kB; lsn=0/32F37C8, redo lsn=0/32F3770
+2026-02-06 20:34:16.245 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:34:16.656 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.408 s, sync=0.001 s, total=0.411 s; sync files=5, longest=0.001 s, average=0.001 s; distance=12 kB, estimate=29 kB; lsn=0/32F69A8, redo lsn=0/32F6950
+2026-02-06 20:39:16.653 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:39:18.787 CST [71303] LOG:  checkpoint complete: wrote 21 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.129 s, sync=0.002 s, total=2.135 s; sync files=17, longest=0.001 s, average=0.001 s; distance=40 kB, estimate=40 kB; lsn=0/3300C08, redo lsn=0/3300BB0
+2026-02-06 20:44:16.787 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:44:19.132 CST [71303] LOG:  checkpoint complete: wrote 23 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.341 s, sync=0.001 s, total=2.346 s; sync files=23, longest=0.001 s, average=0.001 s; distance=62 kB, estimate=62 kB; lsn=0/33104E8, redo lsn=0/3310490
+2026-02-06 20:49:16.133 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:49:16.543 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.411 s; sync files=5, longest=0.001 s, average=0.001 s; distance=17 kB, estimate=57 kB; lsn=0/3314928, redo lsn=0/3314898
+2026-02-06 20:59:16.543 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 20:59:18.169 CST [71303] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.623 s, sync=0.001 s, total=1.626 s; sync files=15, longest=0.001 s, average=0.001 s; distance=36 kB, estimate=55 kB; lsn=0/331D9C0, redo lsn=0/331D968
+2026-02-06 21:03:43.306 CST [21959] ERROR:  duplicate key value violates unique constraint "Product_pkey"
+2026-02-06 21:03:43.306 CST [21959] DETAIL:  Key (id)=(1) already exists.
+2026-02-06 21:03:43.306 CST [21959] STATEMENT:  INSERT INTO "public"."Product" ("name","category","categoryId","status","image","description","summary","order","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."Product"."id", "public"."Product"."name", "public"."Product"."category", "public"."Product"."categoryId", "public"."Product"."status", "public"."Product"."image", "public"."Product"."price", "public"."Product"."description", "public"."Product"."summary", "public"."Product"."specs", "public"."Product"."features", "public"."Product"."order", "public"."Product"."createdAt", "public"."Product"."updatedAt"
+2026-02-06 21:04:00.993 CST [21959] ERROR:  duplicate key value violates unique constraint "Product_pkey"
+2026-02-06 21:04:00.993 CST [21959] DETAIL:  Key (id)=(2) already exists.
+2026-02-06 21:04:00.993 CST [21959] STATEMENT:  INSERT INTO "public"."Product" ("name","category","categoryId","status","image","description","summary","order","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."Product"."id", "public"."Product"."name", "public"."Product"."category", "public"."Product"."categoryId", "public"."Product"."status", "public"."Product"."image", "public"."Product"."price", "public"."Product"."description", "public"."Product"."summary", "public"."Product"."specs", "public"."Product"."features", "public"."Product"."order", "public"."Product"."createdAt", "public"."Product"."updatedAt"
+2026-02-06 21:04:02.073 CST [21959] ERROR:  duplicate key value violates unique constraint "Product_pkey"
+2026-02-06 21:04:02.073 CST [21959] DETAIL:  Key (id)=(3) already exists.
+2026-02-06 21:04:02.073 CST [21959] STATEMENT:  INSERT INTO "public"."Product" ("name","category","categoryId","status","image","description","summary","order","createdAt","updatedAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING "public"."Product"."id", "public"."Product"."name", "public"."Product"."category", "public"."Product"."categoryId", "public"."Product"."status", "public"."Product"."image", "public"."Product"."price", "public"."Product"."description", "public"."Product"."summary", "public"."Product"."specs", "public"."Product"."features", "public"."Product"."order", "public"."Product"."createdAt", "public"."Product"."updatedAt"
+2026-02-06 21:04:16.168 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:04:18.207 CST [71303] LOG:  checkpoint complete: wrote 20 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.037 s, sync=0.002 s, total=2.040 s; sync files=21, longest=0.001 s, average=0.001 s; distance=51 kB, estimate=55 kB; lsn=0/332A9A8, redo lsn=0/332A950
+2026-02-06 21:09:16.205 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:09:18.030 CST [71303] LOG:  checkpoint complete: wrote 18 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.823 s, sync=0.001 s, total=1.826 s; sync files=19, longest=0.001 s, average=0.001 s; distance=33 kB, estimate=53 kB; lsn=0/33330C8, redo lsn=0/3333038
+2026-02-06 21:14:16.030 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:14:19.284 CST [71303] LOG:  checkpoint complete: wrote 32 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=3.247 s, sync=0.002 s, total=3.254 s; sync files=23, longest=0.001 s, average=0.001 s; distance=152 kB, estimate=152 kB; lsn=0/33593B0, redo lsn=0/3359358
+2026-02-06 21:19:16.284 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:19:18.316 CST [71303] LOG:  checkpoint complete: wrote 20 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.028 s, sync=0.002 s, total=2.033 s; sync files=18, longest=0.001 s, average=0.001 s; distance=71 kB, estimate=144 kB; lsn=0/336B1E8, redo lsn=0/336B190
+2026-02-06 21:24:16.316 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:24:17.944 CST [71303] LOG:  checkpoint complete: wrote 16 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.625 s, sync=0.001 s, total=1.629 s; sync files=15, longest=0.001 s, average=0.001 s; distance=43 kB, estimate=134 kB; lsn=0/3375FF0, redo lsn=0/3375F60
+2026-02-06 21:34:16.944 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:34:18.160 CST [71303] LOG:  checkpoint complete: wrote 12 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.213 s, sync=0.002 s, total=1.217 s; sync files=11, longest=0.001 s, average=0.001 s; distance=33 kB, estimate=124 kB; lsn=0/337F238, redo lsn=0/337E440
+2026-02-06 21:39:16.161 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:39:18.806 CST [71303] LOG:  checkpoint complete: wrote 26 buffers (0.2%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=2.640 s, sync=0.003 s, total=2.646 s; sync files=19, longest=0.001 s, average=0.001 s; distance=68 kB, estimate=118 kB; lsn=0/338F7B8, redo lsn=0/338F760
+2026-02-06 21:54:16.806 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:54:17.217 CST [71303] LOG:  checkpoint complete: wrote 4 buffers (0.0%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.407 s, sync=0.001 s, total=0.412 s; sync files=5, longest=0.001 s, average=0.001 s; distance=16 kB, estimate=108 kB; lsn=0/3393870, redo lsn=0/3393818
+2026-02-06 21:59:16.216 CST [71303] LOG:  checkpoint starting: time
+2026-02-06 21:59:18.145 CST [71303] LOG:  checkpoint complete: wrote 19 buffers (0.1%), wrote 1 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=1.926 s, sync=0.002 s, total=1.930 s; sync files=16, longest=0.001 s, average=0.001 s; distance=32 kB, estimate=100 kB; lsn=0/339B8C8, redo lsn=0/339B838
+2026-02-06 22:17:18.489 CST [71299] LOG:  received smart shutdown request
+2026-02-06 22:17:18.492 CST [71299] LOG:  background worker "logical replication launcher" (PID 71308) exited with exit code 1
+2026-02-06 22:17:18.493 CST [71303] LOG:  shutting down
+2026-02-06 22:17:18.493 CST [71303] LOG:  checkpoint starting: shutdown immediate
+2026-02-06 22:17:18.497 CST [71303] LOG:  checkpoint complete: wrote 0 buffers (0.0%), wrote 0 SLRU buffers; 0 WAL file(s) added, 0 removed, 0 recycled; write=0.002 s, sync=0.001 s, total=0.005 s; sync files=0, longest=0.000 s, average=0.000 s; distance=0 kB, estimate=90 kB; lsn=0/339B978, redo lsn=0/339B978
+2026-02-06 22:17:18.513 CST [71299] LOG:  database system is shut down

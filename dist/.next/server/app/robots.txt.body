@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /manager/
+
+Sitemap: https://honest-website.vercel.app/sitemap.xml

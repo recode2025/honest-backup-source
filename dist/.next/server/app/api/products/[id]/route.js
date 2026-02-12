@@ -1,0 +1,8 @@
+var R=require("../../../../chunks/[turbopack]_runtime.js")("server/app/api/products/[id]/route.js")
+R.c("server/chunks/[root-of-the-server]__7743b44f._.js")
+R.c("server/chunks/src_lib_auth_ts_f5ef5b5b._.js")
+R.c("server/chunks/[root-of-the-server]__f408c708._.js")
+R.c("server/chunks/node_modules_next_f5199d09._.js")
+R.c("server/chunks/_next-internal_server_app_api_products_[id]_route_actions_60052b14.js")
+R.m(48527)
+module.exports=R.m(48527).exports

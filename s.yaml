@@ -1,0 +1,49 @@
+edition: 3.0.0
+name: honest-website
+access: default
+
+resources:
+  honest-website:
+    component: fc3
+    props:
+      region: cn-hangzhou
+      functionName: honest-website
+      description: "Next.js Corporate Portal on Alibaba Cloud FC"
+      runtime: custom.debian10
+      code: ./dist
+      customRuntimeConfig:
+        command:
+          - node
+          - server.js
+        port: 3000
+      memorySize: 512
+      timeout: 60
+      cpu: 0.5
+      diskSize: 512
+      environmentVariables:
+        NODE_ENV: production
+        HOSTNAME: "0.0.0.0"
+        PORT: "3000"
+        # 数据库配置示例 (请在部署前替换为实际值)
+        DB_HOST: "your-db-host.pg.rds.aliyuncs.com"
+        DB_PORT: "5432"
+        DB_USER: "your-username"
+        DB_PASSWORD: "your-password"
+        DB_NAME: "your-database-name"
+      # vpcConfig:
+      #   securityGroupId: sg-xxx
+      #   vSwitchIds:
+      #     - vsw-xxx
+      #   vpcId: vpc-xxx
+      triggers:
+        - triggerName: httpTrigger
+          triggerType: http
+          triggerConfig:
+            authType: anonymous
+            methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - HEAD
+              - OPTIONS

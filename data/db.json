@@ -1,0 +1,71 @@
+{
+  "config": {
+    "title": "Precision Components",
+    "description": "High-quality precision manufacturing",
+    "contactEmail": "contact@precision-components.com"
+  },
+  "navbar": [
+    {
+      "id": "1",
+      "label": "Home",
+      "href": "/",
+      "order": 1
+    },
+    {
+      "id": "2",
+      "label": "About",
+      "href": "/about",
+      "order": 2
+    },
+    {
+      "id": "3",
+      "label": "Products",
+      "href": "/products",
+      "order": 3
+    },
+    {
+      "id": "4",
+      "label": "News",
+      "href": "/news",
+      "order": 4
+    },
+    {
+      "id": "5",
+      "label": "Contact",
+      "href": "/contact",
+      "order": 5
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Eco-Friendly Box",
+      "category": "Packaging",
+      "status": "active",
+      "image": "https://tailwindui.com/img/ecommerce-images/category-page-04-image-card-01.jpg",
+      "price": "$99.00",
+      "description": "High-quality eco-friendly packaging solution.",
+      "updatedAt": 1770189979079
+    },
+    {
+      "id": 2,
+      "name": "Precision Gear",
+      "category": "Machinery",
+      "status": "active",
+      "image": "https://tailwindui.com/img/ecommerce-images/category-page-04-image-card-02.jpg",
+      "price": "$599.00",
+      "description": "High-precision gear for industrial machinery.",
+      "updatedAt": 1770189979079
+    },
+    {
+      "id": 3,
+      "name": "Solar Panel Mount",
+      "category": "Energy",
+      "status": "draft",
+      "image": "https://tailwindui.com/img/ecommerce-images/category-page-04-image-card-03.jpg",
+      "price": "$299.00",
+      "description": "Durable mounting system for solar panels.",
+      "updatedAt": 1770189979079
+    }
+  ]
+}
