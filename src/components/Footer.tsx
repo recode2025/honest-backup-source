@@ -6,8 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Modal } from 'antd';
-import { EnvironmentOutlined, MailOutlined, PhoneOutlined, WechatOutlined } from '@ant-design/icons';
-import ProtectedPhone from '@/components/ProtectedPhone';
+import { EnvironmentOutlined, MailOutlined, WechatOutlined } from '@ant-design/icons';
 
 interface FooterProps {
   initialConfig?: Record<string, string>;
@@ -42,6 +41,12 @@ export default function Footer({ initialConfig = {} }: FooterProps) {
   }, []); // Empty dependency array to prevent infinite loop
 
   const wechatLabel = locale === 'zh' ? '微信' : 'WeChat';
+  
+  const wechatQrUrl = siteConfig.wechatQr;
+  let displayWechatQr = wechatQrUrl;
+  if (wechatQrUrl && wechatQrUrl.includes('/api/oss/proxy/') && !wechatQrUrl.endsWith('-webp')) {
+      displayWechatQr = `${wechatQrUrl}-webp`;
+  }
 
   return (
     <footer className="bg-zinc-950 text-zinc-300 border-t border-zinc-800 relative overflow-hidden font-sans pb-[env(safe-area-inset-bottom)]">
@@ -116,14 +121,6 @@ export default function Footer({ initialConfig = {} }: FooterProps) {
                   </a>
                 </div>
               )}
-              {siteConfig.phone && (
-                <div className="flex items-center gap-4 group">
-                  <span className="h-8 w-8 bg-zinc-900 border border-zinc-800 flex items-center justify-center text-blue-500 group-hover:border-blue-500 transition-colors">
-                    <PhoneOutlined />
-                  </span>
-                  <ProtectedPhone phone={siteConfig.phone} className="hover:text-white transition-colors font-mono" />
-                </div>
-              )}
               {siteConfig.wechat && (
                 <button type="button" onClick={() => setWechatOpen(true)} className="flex items-center gap-4 text-left group w-full">
                   <span className="h-8 w-8 bg-zinc-900 border border-zinc-800 flex items-center justify-center text-green-500 group-hover:border-green-500 transition-colors">
@@ -164,7 +161,7 @@ export default function Footer({ initialConfig = {} }: FooterProps) {
           <div className="flex flex-col items-center justify-center py-6">
             <div className="w-56 h-56 bg-white border-2 border-zinc-900 p-2 flex items-center justify-center">
               <Image
-                src={siteConfig.wechatQr || `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(siteConfig.wechat || '')}`}
+                src={displayWechatQr || `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(siteConfig.wechat || '')}`}
                 alt={wechatLabel}
                 width={208}
                 height={208}

@@ -10,7 +10,16 @@ export async function GET(
   const config = await getOssConfig();
 
   if (!config) {
-    return new NextResponse('OSS Config not found', { status: 500 });
+    return new NextResponse(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f4f4f5"/><text x="50%" y="50%" font-family="monospace" font-weight="bold" font-size="20" fill="#a1a1aa" dominant-baseline="middle" text-anchor="middle">OSS CONFIG MISSING</text></svg>`,
+      { 
+        status: 200, // Return 200 so Next/Image treats it as valid image
+        headers: { 
+            'Content-Type': 'image/svg+xml',
+            'Cache-Control': 'no-store' 
+        } 
+      }
+    );
   }
 
   try {
@@ -21,41 +30,55 @@ export async function GET(
     // Get processing params from query
     const processParam = request.nextUrl.searchParams.get('x-oss-process');
 
-    // Helper function to fetch from OSS via signed URL
-    const fetchFromOss = async (key: string, process?: string) => {
-        const options: any = {
-            expires: 3600,
-            method: 'GET'
-        };
-        if (process) {
-            options.process = process;
+    // Helper function to fetch from OSS directly using client
+    const fetchFromOss = async (key: string, processCmd?: string) => {
+        if (!key) throw new Error('Key is empty');
+
+        const options: any = {};
+        if (processCmd) {
+            options.process = processCmd;
         }
 
-        // Generate signed URL
-        const signedUrl = client.signatureUrl(key, options);
-        
-        // Fetch the content
-        const response = await fetch(signedUrl);
-        
-        if (response.status === 404) {
-            throw new Error('NoSuchKey');
+        try {
+            const result = await client.get(key, options);
+            return result;
+        } catch (err: any) {
+            // Log the error for debugging
+            console.error(`Fetch error for key: ${key}`, err);
+            throw err;
         }
-        
-        if (!response.ok) {
-            const errorText = await response.text();
-            throw new Error(`OSS Error ${response.status}: ${errorText}`);
-        }
-
-        return response;
     };
 
     try {
         // 1. Try fetching exact match (with query process param if any)
-        const response = await fetchFromOss(objectName, processParam || undefined);
-        return sendResponse(response);
+        const result = await fetchFromOss(objectName, processParam || undefined);
+        return sendResponse(result);
     } catch (error: any) {
-        // 2. If Not Found, and no process param, and has hyphen -> Try style handling
-        if (error.message === 'NoSuchKey' && !processParam && objectName.includes('-')) {
+        // 2. If Not Found, try fallback strategies (Dot suffix or Hyphen style)
+        if ((error.code === 'NoSuchKey' || error.status === 404 || error.message?.includes('not defined')) && !processParam) {
+             // Strategy A: Check for dot-separated format suffix (e.g. image.png.webp -> image.png)
+             const ext = objectName.split('.').pop()?.toLowerCase();
+             if (ext && ['webp', 'jpg', 'png', 'jpeg', 'bmp', 'gif', 'tiff'].includes(ext)) {
+                 try {
+                     const realKey = objectName.substring(0, objectName.lastIndexOf('.'));
+                     if (realKey) {
+                        let processCommand = `image/format,${ext}`;
+                        if (ext === 'webp') {
+                            processCommand += '/quality,q_75'; 
+                        } else if (['jpg', 'jpeg'].includes(ext)) {
+                            processCommand += '/quality,q_75/interlace,1';
+                        }
+                        
+                        const result = await fetchFromOss(realKey, processCommand);
+                        return sendResponse(result);
+                     }
+                 } catch (e) {
+                     // Continue to next strategy if this fails
+                 }
+             }
+
+             // Strategy B: Check for hyphen-separated style (e.g. image-webp -> image)
+             if (objectName.includes('-')) {
              try {
                  const lastDashIndex = objectName.lastIndexOf('-');
                  const realKey = objectName.substring(0, lastDashIndex);
@@ -63,8 +86,8 @@ export async function GET(
                  
                  // Strategy A: Try with style/xxx
                  try {
-                    const response = await fetchFromOss(realKey, `style/${style}`);
-                    return sendResponse(response);
+                    const result = await fetchFromOss(realKey, `style/${style}`);
+                    return sendResponse(result);
                  } catch (styleError) {
                     console.warn(`OSS Style '${style}' failed, trying fallback...`);
                     
@@ -82,8 +105,8 @@ export async function GET(
                                 processCommand += '/quality,q_75/interlace,1';
                             }
 
-                            const response = await fetchFromOss(realKey, processCommand);
-                            return sendResponse(response);
+                            const result = await fetchFromOss(realKey, processCommand);
+                            return sendResponse(result);
                         } catch (formatError) {
                             console.warn(`OSS Format '${style}' failed.`);
                         }
@@ -91,29 +114,43 @@ export async function GET(
 
                     // Strategy C: Fallback to original image
                     console.warn(`Falling back to original image for ${realKey}`);
-                    const response = await fetchFromOss(realKey);
-                    return sendResponse(response);
+                    const result = await fetchFromOss(realKey);
+                    return sendResponse(result);
                  }
              } catch (retryError) {
                  console.error('OSS Proxy Retry Error:', retryError);
                  // If even the original file fetch fails, then it's truly 404
              }
         }
+        }
         throw error;
     }
 
-  } catch (error) {
+  } catch (error: any) {
     console.error('OSS Proxy Error:', error);
-    return new NextResponse('File not found or Access Denied', { status: 404 });
+    // Return 404 for NoSuchKey, otherwise 500
+    if (error.code === 'NoSuchKey' || error.status === 404) {
+        return new NextResponse(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300"><rect width="300" height="300" fill="#f4f4f5"/><text x="50%" y="50%" font-family="monospace" font-weight="bold" font-size="20" fill="#a1a1aa" dominant-baseline="middle" text-anchor="middle">NOT FOUND</text></svg>`,
+            { 
+                status: 200,
+                headers: { 
+                    'Content-Type': 'image/svg+xml',
+                    'Cache-Control': 'public, max-age=60' 
+                } 
+            }
+        );
+    }
+    return new NextResponse(`OSS Error: ${error.message}`, { status: 500 });
   }
 }
 
-function sendResponse(response: Response) {
+function sendResponse(result: any) {
     // Determine content type
-    const contentType = response.headers.get('content-type') || 'application/octet-stream';
+    const contentType = result.res.headers['content-type'] || 'application/octet-stream';
 
-    // Return the file content stream
-    return new NextResponse(response.body, {
+    // Return the file content (Buffer)
+    return new NextResponse(result.content, {
         headers: {
             'Content-Type': contentType,
             'Cache-Control': 'public, max-age=31536000, immutable'

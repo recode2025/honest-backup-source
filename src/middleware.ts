@@ -4,12 +4,25 @@ import { routing } from './i18n/routing';
 import { jwtVerify } from 'jose';
 
 const intlMiddleware = createMiddleware(routing);
-const SECRET_KEY = process.env.JWT_SECRET || 'your-secret-key-change-this-in-prod';
-const key = new TextEncoder().encode(SECRET_KEY);
+
+// Lazy initialization to avoid throwing at module load time (breaks next build)
+let _key: Uint8Array | null = null;
+
+function getKey(): Uint8Array {
+  if (_key) return _key;
+  const SECRET_KEY = process.env.JWT_SECRET;
+  if (!SECRET_KEY || SECRET_KEY === 'your-secret-key-change-this-in-prod') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('CRITICAL SECURITY ERROR: JWT_SECRET environment variable must be set in production!');
+    }
+  }
+  _key = new TextEncoder().encode(SECRET_KEY || 'dev-fallback-key-insecure');
+  return _key;
+}
 
 async function verifyAuth(token: string) {
   try {
-    const { payload } = await jwtVerify(token, key);
+    const { payload } = await jwtVerify(token, getKey());
     return payload;
   } catch {
     return null;

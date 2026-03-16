@@ -64,6 +64,16 @@
         }
     }
   },
+  "Components": {
+    "OssUpload": {
+      "clickToUpload": "点击上传",
+      "uploadSuccess": "上传成功",
+      "uploadFailed": "上传失败",
+      "fileTypeNotAllowed": "不支持的文件类型",
+      "style": "图片样式",
+      "original": "原图"
+    }
+  },
   "Admin": {
     "dashboard": "仪表盘",
     "products": "产品管理",
@@ -196,6 +206,7 @@
   },
   "Products": {
     "title": "产品展示",
+    "subtitle": "探索我们的精密加工产品系列，满足各行业的高端制造需求。",
     "featuredTitle": "精选产品",
     "viewAll": "查看所有产品",
     "description": "产品描述",

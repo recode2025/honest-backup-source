@@ -2,7 +2,7 @@
 
 import { PageContainer, ProForm, ProFormText, ProFormTextArea, ProFormList, ProFormGroup, ModalForm, ProFormSelect } from '@ant-design/pro-components';
 import { message, Card, Tabs, Button, Alert } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { DownloadOutlined, DatabaseOutlined } from '@ant-design/icons';
 import OssUpload from '@/components/OssUpload';
 import MultiLangInput, { MultiLangValue } from '@/components/admin/MultiLangInput';
@@ -10,6 +10,7 @@ import MultiLangInput, { MultiLangValue } from '@/components/admin/MultiLangInpu
 export default function SettingsPage() {
   const [initialValues, setInitialValues] = useState<Record<string, unknown>>({});
   const [loading, setLoading] = useState(true);
+  const [form] = ProForm.useForm();
 
   useEffect(() => {
     fetch('/api/config')
@@ -103,6 +104,10 @@ export default function SettingsPage() {
           smtp_pass: data.smtp_pass || '',
           smtp_from: data.smtp_from || '',
           smtp_to: data.smtp_to || '',
+
+          // OSS Settings - Default to direct access for bandwidth savings
+          oss_access_mode: data.oss_access_mode || 'direct',
+          oss_domain: data.oss_domain || '',
         });
         setLoading(false);
       })
@@ -122,6 +127,8 @@ export default function SettingsPage() {
           }
       });
 
+      console.log('Saving settings with logo:', payload.logo); // Debug log
+
       const res = await fetch('/api/config', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -129,14 +136,28 @@ export default function SettingsPage() {
       });
 
       if (res.ok) {
-        message.success('设置已保存');
+        const updatedConfig = await res.json();
+        console.log('Updated config received:', updatedConfig.logo); // Debug log
+
+        // Update form with the latest values
+        setInitialValues(prev => ({ ...prev, ...updatedConfig }));
+
+        message.success('设置已保存，刷新页面查看更新');
+
+        // Force a brief delay then reload to see the changes
+        setTimeout(() => {
+          window.location.reload();
+        }, 1000);
+
         return true;
       } else {
-        message.error('保存设置失败');
+        const errorData = await res.json();
+        console.error('Save failed:', errorData);
+        message.error(`保存设置失败: ${errorData.error || '未知错误'}`);
         return false;
       }
     } catch (error) {
-      console.error(error);
+      console.error('Save error:', error);
       message.error('保存设置失败');
       return false;
     }
@@ -148,6 +169,7 @@ export default function SettingsPage() {
     <PageContainer title="站点设置">
       <Card>
         <ProForm
+          form={form}
           initialValues={initialValues}
           onFinish={handleFinish}
           submitter={{
@@ -226,12 +248,6 @@ export default function SettingsPage() {
                       placeholder="contact@example.com"
                     />
           
-                    <ProFormText
-                      name="phone"
-                      label="联系电话"
-                      placeholder="请输入联系电话"
-                    />
-          
                     <ProFormGroup title="微信设置">
                       <ProFormText
                         name="wechat"
@@ -239,9 +255,13 @@ export default function SettingsPage() {
                         placeholder="请输入微信号"
                         width="md"
                       />
-                      <ProForm.Item name="wechatQr" label="微信二维码图片">
-                        <OssUpload />
-                      </ProForm.Item>
+                      <ProFormText
+                        name="wechatQr"
+                        label="微信二维码图片 URL"
+                        placeholder="请输入微信二维码图片链接"
+                        width="lg"
+                        tooltip="填写二维码图片的 URL 地址，将在关于我们等页面展示"
+                      />
                     </ProFormGroup>
           
                     <ProForm.Item name="contactAddress" label="公司地址 (多语言)">
@@ -458,7 +478,18 @@ export default function SettingsPage() {
                      initialValue="oss"
                      tooltip="选择 '本地存储' 将文件保存在服务器 public/uploads 目录"
                    />
-                   
+
+                   <ProFormSelect
+                     name="oss_access_mode"
+                     label="OSS访问模式"
+                     options={[
+                       { label: '直接访问 (公有读，节省带宽)', value: 'direct' },
+                       { label: '代理访问 (通过服务器)', value: 'proxy' },
+                     ]}
+                     initialValue="direct"
+                     tooltip="直接访问：图片直接从OSS CDN加载，节省服务器带宽；代理访问：通过服务器中转，适用于私有bucket"
+                   />
+
                    <ProForm.Group title="阿里云 OSS 设置" tooltip="仅在存储方式为 '阿里云 OSS' 时生效">
                      <ProFormText.Password
                        name="oss_access_key_id"
@@ -480,7 +511,77 @@ export default function SettingsPage() {
                        label="Region (区域)"
                        placeholder="例如：oss-cn-shanghai"
                      />
+                     <ProFormText
+                       name="oss_domain"
+                       label="OSS 自定义域名"
+                       placeholder="例如：https://cdn.yoursite.com 或留空使用默认域名"
+                       tooltip="如果配置了CDN/DCDN自定义域名，填写此处以获得更好的访问速度"
+                     />
                    </ProForm.Group>
+
+                   <div className="mt-6">
+                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 w-full">
+                       <div className="mb-3">
+                         <h4 className="text-sm font-bold text-blue-800 mb-2">🔧 URL转换工具</h4>
+                         <p className="text-xs text-blue-600">
+                           如果您刚设置了"直接访问"模式，可以使用此工具将数据库中现有的代理URL批量转换为直接OSS URL，立即节省服务器带宽。
+                         </p>
+                       </div>
+                       <div className="flex gap-2">
+                         <Button
+                           type="default"
+                           size="small"
+                           onClick={async () => {
+                             try {
+                               const response = await fetch('/api/manager/convert-urls', {
+                                 method: 'POST',
+                                 headers: { 'Content-Type': 'application/json' },
+                                 body: JSON.stringify({ dryRun: true })
+                               });
+                               const result = await response.json();
+                               if (response.ok) {
+                                 message.info(`发现 ${result.updatesFound} 个可转换的代理URL`);
+                               } else {
+                                 message.error(result.error || '检查失败');
+                               }
+                             } catch (error) {
+                               message.error('检查失败');
+                             }
+                           }}
+                         >
+                           检查可转换URL数量
+                         </Button>
+                         <Button
+                           type="primary"
+                           size="small"
+                           onClick={async () => {
+                             try {
+                               const hide = message.loading('正在转换URL...', 0);
+                               const formValues = form.getFieldsValue();
+                               const customDomain = formValues.oss_domain || '';
+                               const response = await fetch('/api/manager/convert-urls', {
+                                 method: 'POST',
+                                 headers: { 'Content-Type': 'application/json' },
+                                 body: JSON.stringify({ dryRun: false, customDomain })
+                               });
+                               const result = await response.json();
+                               hide();
+                               if (response.ok) {
+                                 message.success(`成功转换 ${result.updatesFound} 个URL，正在刷新页面...`);
+                                 setTimeout(() => window.location.reload(), 1500);
+                               } else {
+                                 message.error(result.error || '转换失败');
+                               }
+                             } catch (error) {
+                               message.error('转换失败');
+                             }
+                           }}
+                         >
+                           立即转换为直接URL
+                         </Button>
+                       </div>
+                     </div>
+                   </div>
                 </ProForm.Group>
               )
             },

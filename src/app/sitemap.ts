@@ -1,51 +1,88 @@
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 
-const baseUrl = 'https://honest-website.vercel.app'; // Replace with actual domain
+export const dynamic = 'force-dynamic';
+
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://honest.ln.cn';
+const locales = ['zh', 'en', 'ja'];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await prisma.product.findMany({
-    select: { id: true, updatedAt: true },
-  });
+  let products: { id: number; updatedAt: Date }[] = [];
+  let news: { id: number; updatedAt: Date }[] = [];
 
-  const news = await prisma.news.findMany({
-    select: { id: true, updatedAt: true },
-  });
+  try {
+    products = await prisma.product.findMany({
+      where: { status: 'active' },
+      select: { id: true, updatedAt: true },
+    });
 
-  const productUrls = products.map((product: { id: number; updatedAt: Date }) => ({
-    url: `${baseUrl}/zh/products/${product.id}`,
-    lastModified: product.updatedAt,
-    changeFrequency: 'weekly' as const,
-    priority: 0.8,
-  }));
+    news = await prisma.news.findMany({
+      where: { status: 'published' },
+      select: { id: true, updatedAt: true },
+    });
+  } catch (error) {
+    console.error('Sitemap: Failed to fetch data from database:', error);
+  }
 
-  const newsUrls = news.map((item: { id: number; updatedAt: Date }) => ({
-    url: `${baseUrl}/zh/news/${item.id}`,
-    lastModified: item.updatedAt,
-    changeFrequency: 'daily' as const,
-    priority: 0.7,
-  }));
-
-  return [
-    {
-      url: `${baseUrl}`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/zh/about`,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
+  // Generate product URLs for all locales
+  const productUrls = products.flatMap((product) =>
+    locales.map(locale => ({
+      url: `${baseUrl}/${locale}/products/${product.id}`,
+      lastModified: product.updatedAt,
+      changeFrequency: 'weekly' as const,
       priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/zh/contact`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    ...productUrls,
-    ...newsUrls,
+      alternates: {
+        languages: Object.fromEntries(
+          locales.map(l => [l, `${baseUrl}/${l}/products/${product.id}`])
+        ),
+      },
+    }))
+  );
+
+  // Generate news URLs for all locales
+  const newsUrls = news.flatMap((item) =>
+    locales.map(locale => ({
+      url: `${baseUrl}/${locale}/news/${item.id}`,
+      lastModified: item.updatedAt,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+      alternates: {
+        languages: Object.fromEntries(
+          locales.map(l => [l, `${baseUrl}/${l}/news/${item.id}`])
+        ),
+      },
+    }))
+  );
+
+  // Static pages for all locales
+  const staticPages = [
+    { path: '', priority: 1.0, changeFrequency: 'daily' as const },
+    { path: '/products', priority: 0.9, changeFrequency: 'daily' as const },
+    { path: '/news', priority: 0.8, changeFrequency: 'daily' as const },
+    { path: '/contact', priority: 0.7, changeFrequency: 'monthly' as const },
   ];
+
+  const staticUrls = staticPages.flatMap(page =>
+    locales.map(locale => ({
+      url: `${baseUrl}/${locale}${page.path}`,
+      lastModified: new Date(),
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+      alternates: {
+        languages: Object.fromEntries(
+          locales.map(l => [l, `${baseUrl}/${l}${page.path}`])
+        ),
+      },
+    }))
+  );
+
+  // Root redirect
+  const rootUrl = {
+    url: baseUrl,
+    lastModified: new Date(),
+    changeFrequency: 'daily' as const,
+    priority: 1.0,
+  };
+
+  return [rootUrl, ...staticUrls, ...productUrls, ...newsUrls];
 }

@@ -9,6 +9,8 @@ import OssUpload from '@/components/OssUpload';
 import MultiLangInput, { MultiLangValue } from '@/components/admin/MultiLangInput';
 import MultiLangMarkdownEditor from '@/components/admin/MarkdownEditor';
 import { getLocalizedContent } from '@/utils/locale';
+import { getOptimizedOssUrl } from '@/utils/image';
+import { useOssConfig } from '@/contexts/OssConfigContext';
 
 type ProductItem = {
     id: number;
@@ -26,6 +28,7 @@ type ProductItem = {
 export default function ProductManagement() {
   const t = useTranslations('Admin');
   const locale = useLocale();
+  const ossConfig = useOssConfig();
   const actionRef = useRef<ActionType>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [currentRow, setCurrentRow] = useState<ProductItem | undefined>(undefined);
@@ -130,10 +133,19 @@ export default function ProductManagement() {
       hideInSearch: true,
       render: (_, record) => (
         <div className="border rounded-md overflow-hidden bg-gray-50 inline-block">
-          <Image 
-            src={record.image || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"} 
-            width={64} 
-            height={64} 
+          <Image
+            src={
+              record.image
+                ? getOptimizedOssUrl(
+                    record.image,
+                    { width: 64, height: 64, format: 'webp', quality: 80 },
+                    ossConfig.accessMode === 'direct',
+                    ossConfig.customDomain
+                  )
+                : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"
+            }
+            width={64}
+            height={64}
             className="object-cover"
             fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"
             alt={getLocalizedContent(record.name, locale) || 'product image'}

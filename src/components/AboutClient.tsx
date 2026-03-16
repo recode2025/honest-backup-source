@@ -3,6 +3,8 @@
 import PageHeader from '@/components/PageHeader';
 import { useLocale } from 'next-intl';
 import { getLocalizedContent } from '@/utils/locale';
+import { GlobalOutlined, CheckCircleOutlined, WechatOutlined } from '@ant-design/icons';
+import Image from 'next/image';
 
 interface AboutClientProps {
   siteConfig: Record<string, string>;
@@ -63,13 +65,13 @@ export default function AboutClient({ siteConfig }: AboutClientProps) {
   const introDesc2 = getText('about_intro_desc_2', '从材料选择、工艺评审到批量交付，我们坚持以数据驱动决策，以流程保障一致性。每一件零件都可追溯、可验证、可复制。');
 
   // Stats
-  const stat1Val = siteConfig?.about_stat_1_val || '25+';
+  const stat1Val = siteConfig?.about_stat_1_val || '15+';
   const stat1Label = getText('about_stat_1_label', '年行业经验');
-  const stat2Val = siteConfig?.about_stat_2_val || '200+';
+  const stat2Val = siteConfig?.about_stat_2_val || '50+';
   const stat2Label = getText('about_stat_2_label', '高精度设备');
-  const stat3Val = siteConfig?.about_stat_3_val || '500+';
+  const stat3Val = siteConfig?.about_stat_3_val || '50+';
   const stat3Label = getText('about_stat_3_label', '合作客户');
-  const stat4Val = siteConfig?.about_stat_4_val || '99.8%';
+  const stat4Val = siteConfig?.about_stat_4_val || '100%';
   const stat4Label = getText('about_stat_4_label', '准时交付率');
 
   // Capabilities
@@ -113,56 +115,85 @@ export default function AboutClient({ siteConfig }: AboutClientProps) {
         breadcrumbItems={breadcrumbItems}
         backgroundImage={backgroundImage}
       />
-      
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 space-y-24 sm:space-y-32">
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32 space-y-32 sm:space-y-40">
           {/* Intro Section */}
-          <section className="grid gap-12 lg:grid-cols-2 lg:items-start">
+          <section className="grid gap-16 lg:grid-cols-2 lg:items-center">
             <div className="space-y-8">
-              <h2 className="text-3xl md:text-4xl font-bold text-zinc-900 tracking-tight">{introTitle}</h2>
+              {/* Section Badge */}
+              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-xs font-semibold">
+                <CheckCircleOutlined />
+                <span>About Us</span>
+              </div>
+
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+                {introTitle}
+              </h2>
+
               <div className="space-y-6">
-                <p className="text-lg text-zinc-600 leading-relaxed border-l-2 border-blue-600 pl-6">
+                <p className="text-lg text-gray-700 leading-relaxed border-l-4 border-blue-500 pl-6 bg-blue-50 py-4 rounded-r">
                   {introDesc1}
                 </p>
-                <p className="text-lg text-zinc-600 leading-relaxed">
+                <p className="text-base text-gray-600 leading-relaxed">
                   {introDesc2}
                 </p>
               </div>
             </div>
-            
-            {/* Stats Grid - Industrial Style */}
-            <div className="grid grid-cols-2 border-t border-l border-zinc-200">
-              <div className="p-8 border-r border-b border-zinc-200 hover:bg-zinc-50 transition-colors group">
-                <div className="text-4xl font-bold text-zinc-900 font-mono group-hover:text-blue-600 transition-colors">{stat1Val}</div>
-                <div className="mt-2 text-zinc-500 font-mono text-sm uppercase tracking-wider">{stat1Label}</div>
-              </div>
-              <div className="p-8 border-r border-b border-zinc-200 hover:bg-zinc-50 transition-colors group">
-                <div className="text-4xl font-bold text-zinc-900 font-mono group-hover:text-blue-600 transition-colors">{stat2Val}</div>
-                <div className="mt-2 text-zinc-500 font-mono text-sm uppercase tracking-wider">{stat2Label}</div>
-              </div>
-              <div className="p-8 border-r border-b border-zinc-200 hover:bg-zinc-50 transition-colors group">
-                <div className="text-4xl font-bold text-zinc-900 font-mono group-hover:text-blue-600 transition-colors">{stat3Val}</div>
-                <div className="mt-2 text-zinc-500 font-mono text-sm uppercase tracking-wider">{stat3Label}</div>
-              </div>
-              <div className="p-8 border-r border-b border-zinc-200 hover:bg-zinc-50 transition-colors group">
-                <div className="text-4xl font-bold text-zinc-900 font-mono group-hover:text-blue-600 transition-colors">{stat4Val}</div>
-                <div className="mt-2 text-zinc-500 font-mono text-sm uppercase tracking-wider">{stat4Label}</div>
+
+            {/* Stats Grid */}
+            <div className="bg-gray-50 rounded-xl border border-gray-200 p-6 shadow-sm">
+              <div className="grid grid-cols-2 gap-4">
+                {[
+                  { val: stat1Val, label: stat1Label },
+                  { val: stat2Val, label: stat2Label },
+                  { val: stat3Val, label: stat3Label },
+                  { val: stat4Val, label: stat4Label }
+                ].map((stat, idx) => (
+                  <div
+                    key={idx}
+                    className="group bg-white rounded-lg border border-gray-200 hover:border-blue-300 p-8 transition-all hover:shadow-md"
+                  >
+                    <div className="text-4xl font-bold text-blue-600 mb-2">
+                      {stat.val}
+                    </div>
+                    <div className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">
+                      {stat.label}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
           </section>
 
-          {/* Core Values - Industrial Grid */}
+          {/* Core Values */}
           <section>
-            <div className="flex items-center gap-4 mb-10">
-              <div className="h-px flex-1 bg-zinc-200"></div>
-              <h3 className="text-2xl font-bold text-zinc-900 uppercase tracking-widest font-mono">{getText('about_values_title', '我们的核心价值')}</h3>
-              <div className="h-px flex-1 bg-zinc-200"></div>
+            {/* Section Header */}
+            <div className="text-center mb-12">
+              <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+                {getText('about_values_title', '我们的核心价值')}
+              </h3>
+              <p className="text-gray-600">Our guiding principles</p>
             </div>
-            <div className="grid md:grid-cols-3 border border-zinc-200 divide-y md:divide-y-0 md:divide-x divide-zinc-200">
+
+            {/* Value Cards */}
+            <div className="grid md:grid-cols-3 gap-8">
               {coreValues.map((item, idx) => (
-                <div key={idx} className="p-8 md:p-10 hover:bg-zinc-50 transition-colors group">
-                  <div className="text-4xl font-mono text-zinc-200 mb-6 group-hover:text-blue-600 transition-colors">0{idx + 1}</div>
-                  <div className="text-xl font-bold text-zinc-900 mb-4">{getLocalizedContent(item.title, locale)}</div>
-                  <p className="text-zinc-600 leading-relaxed">{getLocalizedContent(item.desc, locale)}</p>
+                <div
+                  key={idx}
+                  className="group bg-gray-50 hover:bg-white border border-gray-200 hover:border-blue-300 rounded-xl p-8 transition-all hover:shadow-lg"
+                >
+                  {/* Number Badge */}
+                  <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 text-white font-bold text-lg rounded-lg mb-6 group-hover:bg-blue-700 transition-colors">
+                    {idx + 1}
+                  </div>
+
+                  {/* Content */}
+                  <div className="text-xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors">
+                    {getLocalizedContent(item.title, locale)}
+                  </div>
+                  <p className="text-gray-600 leading-relaxed">
+                    {getLocalizedContent(item.desc, locale)}
+                  </p>
                 </div>
               ))}
             </div>
@@ -212,41 +243,100 @@ export default function AboutClient({ siteConfig }: AboutClientProps) {
             </div>
           </section>
 
-          {/* Team & Global - Industrial Contrast */}
-          <section className="grid gap-0 lg:grid-cols-2 border border-zinc-200">
-            <div className="p-10 md:p-16 bg-zinc-900 text-white flex flex-col justify-center">
-              <h3 className="text-2xl font-bold mb-6 font-mono uppercase tracking-wide">{teamTitle}</h3>
-              <p className="text-zinc-400 leading-relaxed mb-6">
-                {teamDesc1}
-              </p>
-              <p className="text-zinc-400 leading-relaxed">
-                {teamDesc2}
-              </p>
-            </div>
-            
-            <div className="p-10 md:p-16 bg-white flex flex-col justify-center">
-              <h3 className="text-2xl font-bold text-zinc-900 mb-6 font-mono uppercase tracking-wide">{globalTitle}</h3>
-              <p className="text-zinc-600 mb-10 leading-relaxed">
-                {globalDesc}
-              </p>
-              <div className="grid gap-6">
-                <div className="group">
-                  <div className="text-lg font-bold text-zinc-900 mb-2 group-hover:text-blue-600 transition-colors flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-600 inline-block"></span>
-                    {globalItem1Title}
-                  </div>
-                  <p className="text-zinc-500 pl-4 border-l border-zinc-200 ml-1">{globalItem1Desc}</p>
+          {/* Team & Global */}
+          <section className="grid lg:grid-cols-2 gap-8">
+            {/* Team Section */}
+            <div className="bg-blue-50 rounded-xl p-12 border border-blue-100">
+              {/* Content */}
+              <div>
+                <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">
+                  <CheckCircleOutlined />
+                  <span>Team</span>
                 </div>
-                <div className="group">
-                  <div className="text-lg font-bold text-zinc-900 mb-2 group-hover:text-blue-600 transition-colors flex items-center gap-2">
-                    <span className="w-2 h-2 bg-blue-600 inline-block"></span>
-                    {globalItem2Title}
+                <h3 className="text-3xl font-bold text-gray-900 mb-6">
+                  {teamTitle}
+                </h3>
+                <div className="space-y-4">
+                  <p className="text-gray-700 leading-relaxed border-l-4 border-blue-500 pl-6 py-2">
+                    {teamDesc1}
+                  </p>
+                  <p className="text-gray-600 leading-relaxed">
+                    {teamDesc2}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Global Section */}
+            <div className="bg-gray-50 rounded-xl p-12 border border-gray-200">
+              {/* Content */}
+              <div>
+                <div className="inline-flex items-center gap-2 bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">
+                  <GlobalOutlined />
+                  <span>Global</span>
+                </div>
+                <h3 className="text-3xl font-bold text-gray-900 mb-6">
+                  {globalTitle}
+                </h3>
+                <p className="text-gray-600 mb-8 leading-relaxed">
+                  {globalDesc}
+                </p>
+
+                {/* Service Items */}
+                <div className="space-y-6">
+                  <div className="group">
+                    <div className="flex items-start gap-3 mb-2">
+                      <div className="mt-1.5 w-2 h-2 bg-blue-600 rounded-full flex-shrink-0"></div>
+                      <div className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                        {globalItem1Title}
+                      </div>
+                    </div>
+                    <p className="text-gray-600 pl-5">
+                      {globalItem1Desc}
+                    </p>
                   </div>
-                  <p className="text-zinc-500 pl-4 border-l border-zinc-200 ml-1">{globalItem2Desc}</p>
+
+                  <div className="group">
+                    <div className="flex items-start gap-3 mb-2">
+                      <div className="mt-1.5 w-2 h-2 bg-blue-600 rounded-full flex-shrink-0"></div>
+                      <div className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
+                        {globalItem2Title}
+                      </div>
+                    </div>
+                    <p className="text-gray-600 pl-5">
+                      {globalItem2Desc}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
+
+          {/* WeChat QR Code */}
+          {siteConfig?.wechatQr && (
+            <section className="flex flex-col items-center text-center">
+              <div className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">
+                <WechatOutlined />
+                <span>WeChat</span>
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900 mb-8">
+                {getText('about_wechat_title', locale === 'zh' ? '微信联系我们' : locale === 'ja' ? 'WeChatでお問い合わせ' : 'Contact Us on WeChat')}
+              </h3>
+              <div className="w-56 h-56 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
+                <Image
+                  src={siteConfig.wechatQr}
+                  alt="WeChat QR Code"
+                  width={208}
+                  height={208}
+                  className="w-full h-full object-contain"
+                  unoptimized
+                />
+              </div>
+              {siteConfig?.wechat && (
+                <p className="mt-4 text-gray-500 text-sm font-mono">{siteConfig.wechat}</p>
+              )}
+            </section>
+          )}
         </div>
     </div>
   );

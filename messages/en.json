@@ -64,6 +64,16 @@
         }
     }
   },
+  "Components": {
+    "OssUpload": {
+      "clickToUpload": "Click to Upload",
+      "uploadSuccess": "Uploaded successfully",
+      "uploadFailed": "Upload failed",
+      "fileTypeNotAllowed": "File type not allowed",
+      "style": "Image Style",
+      "original": "Original"
+    }
+  },
   "Admin": {
     "dashboard": "Dashboard",
     "products": "Products",
@@ -196,6 +206,7 @@
   },
   "Products": {
     "title": "Products",
+    "subtitle": "Explore our precision machining product line designed for high-end manufacturing needs across industries.",
     "featuredTitle": "Featured Products",
     "viewAll": "View All Products",
     "description": "Description",

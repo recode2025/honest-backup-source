@@ -55,8 +55,8 @@
       "maximumRedirects": 3,
       "maximumResponseBody": 50000000,
       "dangerouslyAllowLocalIP": false,
-      "dangerouslyAllowSVG": false,
-      "contentSecurityPolicy": "script-src 'none'; frame-src 'none'; sandbox;",
+      "dangerouslyAllowSVG": true,
+      "contentSecurityPolicy": "default-src 'self'; script-src 'none'; sandbox;",
       "contentDispositionType": "attachment",
       "localPatterns": [
         {
@@ -73,15 +73,51 @@
         },
         {
           "protocol": "https",
-          "hostname": "honest-website.oss-cn-hongkong.aliyuncs.com",
+          "hostname": "resor-honest.oss-cn-beijing.aliyuncs.com",
           "port": "",
           "pathname": "/**"
+        },
+        {
+          "protocol": "https",
+          "hostname": "*.oss-cn-*.aliyuncs.com",
+          "port": "",
+          "pathname": "/**"
+        },
+        {
+          "protocol": "https",
+          "hostname": "*.dcdn.com",
+          "port": "",
+          "pathname": "/**"
+        },
+        {
+          "protocol": "https",
+          "hostname": "cdn.*.com",
+          "port": "",
+          "pathname": "/**"
+        },
+        {
+          "protocol": "https",
+          "hostname": "*.cdn.com",
+          "port": "",
+          "pathname": "/**"
+        },
+        {
+          "protocol": "http",
+          "hostname": "localhost",
+          "port": "3000",
+          "pathname": "/api/oss/proxy/**"
+        },
+        {
+          "protocol": "http",
+          "hostname": "8.155.144.81",
+          "port": "",
+          "pathname": "/api/oss/proxy/**"
         }
       ],
       "qualities": [
         75
       ],
-      "unoptimized": false
+      "unoptimized": true
     },
     "devIndicators": {
       "position": "bottom-left"
@@ -115,7 +151,7 @@
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/Users/recode/honest-website",
+    "outputFileTracingRoot": "C:\\Users\\recod\\Desktop\\honest-backup-source",
     "cacheComponents": false,
     "cacheLife": {
       "default": {
@@ -172,7 +208,7 @@
       "proxyPrefetch": "flexible",
       "optimisticClientCache": true,
       "manualClientBasePath": false,
-      "cpus": 9,
+      "cpus": 31,
       "memoryBasedWorkersCount": false,
       "imgOptConcurrency": null,
       "imgOptTimeoutInSeconds": 7,
@@ -309,34 +345,35 @@
     "configFileName": "next.config.ts",
     "reactCompiler": true,
     "serverExternalPackages": [
-      "svg-captcha"
+      "svg-captcha",
+      "ali-oss"
     ],
     "turbopack": {
       "resolveAlias": {
         "next-intl/config": "./src/i18n/request.ts"
       },
-      "root": "/Users/recode/honest-website"
+      "root": "C:\\Users\\recod\\Desktop\\honest-backup-source"
     },
     "distDirRoot": ".next"
   },
-  "appDir": "/Users/recode/honest-website",
+  "appDir": "C:\\Users\\recod\\Desktop\\honest-backup-source",
   "relativeAppDir": "",
   "files": [
-    ".next/routes-manifest.json",
-    ".next/server/pages-manifest.json",
-    ".next/build-manifest.json",
-    ".next/prerender-manifest.json",
-    ".next/server/functions-config-manifest.json",
-    ".next/server/middleware-manifest.json",
-    ".next/server/middleware-build-manifest.js",
-    ".next/server/app-paths-manifest.json",
-    ".next/app-path-routes-manifest.json",
-    ".next/server/server-reference-manifest.js",
-    ".next/server/server-reference-manifest.json",
-    ".next/BUILD_ID",
-    ".next/server/next-font-manifest.js",
-    ".next/server/next-font-manifest.json",
-    ".next/required-server-files.json"
+    ".next\\routes-manifest.json",
+    ".next\\server\\pages-manifest.json",
+    ".next\\build-manifest.json",
+    ".next\\prerender-manifest.json",
+    ".next\\server\\functions-config-manifest.json",
+    ".next\\server\\middleware-manifest.json",
+    ".next\\server\\middleware-build-manifest.js",
+    ".next\\server\\app-paths-manifest.json",
+    ".next\\app-path-routes-manifest.json",
+    ".next\\server\\server-reference-manifest.js",
+    ".next\\server\\server-reference-manifest.json",
+    ".next\\BUILD_ID",
+    ".next\\server\\next-font-manifest.js",
+    ".next\\server\\next-font-manifest.json",
+    ".next\\required-server-files.json"
   ],
   "ignore": []
 }

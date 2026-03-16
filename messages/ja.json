@@ -64,6 +64,16 @@
         }
     }
   },
+  "Components": {
+    "OssUpload": {
+      "clickToUpload": "アップロード",
+      "uploadSuccess": "アップロード成功",
+      "uploadFailed": "アップロード失敗",
+      "fileTypeNotAllowed": "サポートされていないファイル形式",
+      "style": "画像スタイル",
+      "original": "オリジナル"
+    }
+  },
   "Admin": {
     "dashboard": "ダッシュボード",
     "products": "製品管理",
@@ -194,6 +204,7 @@
   },
   "Products": {
     "title": "製品紹介",
+    "subtitle": "様々な業界の高度な製造ニーズに応える精密加工製品ラインをご覧ください。",
     "featuredTitle": "注目製品",
     "viewAll": "すべての製品を見る",
     "description": "製品説明",

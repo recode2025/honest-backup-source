@@ -1,19 +1,22 @@
 'use client';
 
-import { Upload, Button, message, Select, Input, Space } from 'antd';
+import { Upload, Button, message, Select } from 'antd';
 import { UploadOutlined, SettingOutlined } from '@ant-design/icons';
-import type { UploadProps } from 'antd';
+import type { UploadFile, UploadProps } from 'antd';
 import { useState, useEffect } from 'react';
 
+import { useTranslations } from 'next-intl';
+
 interface OssUploadProps {
-  value?: string;
-  onChange?: (url: string) => void;
+  value?: string | string[];
+  onChange?: (url: string | string[]) => void;
   maxCount?: number;
   accept?: string;
   allowedExtensions?: string[];
   allowedMimePrefixes?: string[];
   listType?: UploadProps['listType'];
   onFileMetaChange?: (meta: { url: string; name: string; type: string }) => void;
+  onFilesChange?: (files: { url: string; name: string; type: string }[]) => void;
   scope?: 'public' | 'private';
   showStyleConfig?: boolean;
 }
@@ -27,17 +30,56 @@ export default function OssUpload({
   allowedMimePrefixes,
   listType = 'picture',
   onFileMetaChange,
+  onFilesChange,
   scope = 'private',
   showStyleConfig = false,
 }: OssUploadProps) {
+  const t = useTranslations('Components.OssUpload');
   const [loading, setLoading] = useState(false);
   const [style, setStyle] = useState<string>('');
-  
-  // Sync style from value on mount or update
-  useEffect(() => {
-    if (!showStyleConfig) return;
+  const [internalFileList, setInternalFileList] = useState<NonNullable<UploadProps['fileList']>>([]);
 
-    if (value) {
+  const isControlled = value !== undefined;
+  
+  // Sync internalFileList with value
+  useEffect(() => {
+    if (!isControlled) return;
+
+    // Convert value to array of URLs
+    const valueUrls = value ? (Array.isArray(value) ? value : [value]) : [];
+    
+    // Get current done URLs from internal list
+    const currentUrls = internalFileList
+        .filter(f => f.status === 'done' && f.url)
+        .map(f => f.url);
+
+    // Check equality
+    const isSame = valueUrls.length === currentUrls.length && 
+                   valueUrls.every((u, i) => u === currentUrls[i]);
+
+    if (!isSame) {
+        // Rebuild fileList, trying to preserve existing file objects for metadata
+        const newFileList = valueUrls.map((url, index) => {
+            const existingFile = internalFileList.find(f => f.url === url);
+            if (existingFile) {
+                return existingFile;
+            }
+            return {
+                uid: `-${index}-${Date.now()}`,
+                name: getFileName(url),
+                status: 'done',
+                url: url,
+            } as UploadFile;
+        });
+        setInternalFileList(newFileList);
+    }
+  }, [value, isControlled]); // We purposefully exclude internalFileList to avoid loops, as we only care about responding to value changes
+
+  // Sync style from value on mount or update (Only for single file mode)
+  useEffect(() => {
+    if (!showStyleConfig || maxCount > 1) return;
+
+    if (typeof value === 'string' && value) {
         // Try to parse style from URL: filename.ext-style
         const lastDotIndex = value.lastIndexOf('.');
         if (lastDotIndex > 0) {
@@ -45,95 +87,33 @@ export default function OssUpload({
             const dashIndex = afterDot.indexOf('-');
             if (dashIndex !== -1) {
                 const extractedStyle = afterDot.substring(dashIndex + 1);
-                // Only set if it matches one of our expected styles or looks like a style
-                // For now, we trust the suffix
                 setStyle(extractedStyle);
                 return;
             }
         }
     }
-    // If no style found or no value, reset style (unless we want to persist user selection? No, value is source of truth)
     setStyle('');
-  }, [value, showStyleConfig]);
-
-  // Extract base URL and style from value if exists
-  // e.g. "url-style" or "url?x-oss-process=style/xxx"
-  // For simplicity, we just append -style to the URL when saving
+  }, [value, showStyleConfig, maxCount]);
   
   const handleStyleChange = (newStyle: string) => {
       setStyle(newStyle);
-      if (value && onChange) {
-          // If value already has a style (ends with -something), remove it first
-          // This is a simplistic approach assuming styles are appended with '-'
-          // We need to be careful not to corrupt the base URL
-          
-          // Heuristic: If we just uploaded, value is the base URL.
-          // If we are editing, value might already have style.
-          
+      if (typeof value === 'string' && value && onChange) {
           let baseUrl = value;
-          // Check if value matches our known pattern (uuid_filename.ext)
-          // And if it has a hyphen after the extension
-          // Actually, let's just assume the user wants to append the style to the current base
-          
-          // But wait, if we keep appending, it breaks.
-          // We should ideally store the base URL and style separately, but the form usually expects a single string.
-          // Let's try to strip existing style if possible.
-          
-          // If the URL contains a style separator we just added
-          if (baseUrl.includes('-') && !baseUrl.includes('/')) {
-              // This logic is flawed for full URLs.
+          const lastDotIndex = baseUrl.lastIndexOf('.');
+          if (lastDotIndex > 0) {
+              const afterDot = baseUrl.substring(lastDotIndex);
+              if (afterDot.includes('-')) {
+                  baseUrl = baseUrl.substring(0, lastDotIndex + afterDot.indexOf('-'));
+              }
           }
-          
-          // Better approach: When style changes, we don't update the value immediately unless we are sure.
-          // Instead, let's just provide the style to the parent or update the value by appending/replacing.
-          
-          // Let's assume the value passed in `value` is the FINAL url.
-          // We need to find where the style part starts.
-          // Since we use '-' as separator, it's tricky if filename has '-'.
-          // But our filenames are timestamp_random.ext. 
-          // So usually they don't have extra '-' unless we added them.
-          
-          // Let's rely on the user to re-upload if they want to change base image,
-          // OR we just append style to the *base* image.
-          
-          // We can't easily know the base image from just `value` if it already has style.
-          // So let's just append the style to the *newly uploaded* image URL in customRequest.
-          // For existing images, we might not support changing style easily without re-upload or complex parsing.
-          
-          // However, the user asked to "use styles in backend".
-          // Let's just allow appending a suffix to the uploaded URL.
-          
-          if (baseUrl) {
-               // Try to remove previous style suffix if we can identify it?
-               // Maybe too complex.
-               // Let's just append the new style to the *current* value, 
-               // assuming the user knows what they are doing or it's a fresh upload.
-               
-               // Actually, if we just uploaded, `value` is fresh.
-               // If we select style, we want to update `value` to `value-style`.
-               
-               // Let's strip any existing style suffix first?
-               // Assuming standard styles don't have dots, and extensions do.
-               // image.jpg-small
-               const lastDotIndex = baseUrl.lastIndexOf('.');
-               if (lastDotIndex > 0) {
-                   const afterDot = baseUrl.substring(lastDotIndex);
-                   // .jpg-small
-                   if (afterDot.includes('-')) {
-                       baseUrl = baseUrl.substring(0, lastDotIndex + afterDot.indexOf('-'));
-                   }
-               }
-               
-               const newValue = newStyle ? `${baseUrl}-${newStyle}` : baseUrl;
-               onChange(newValue);
-          }
+          const newValue = newStyle ? `${baseUrl}-${newStyle}` : baseUrl;
+          onChange(newValue);
       }
   };
 
   const customRequest: UploadProps['customRequest'] = async ({ file, onSuccess, onError }) => {
     setLoading(true);
     try {
-      // Use Proxy Upload Route
       const formData = new FormData();
       formData.append('file', file as File);
       formData.append('scope', scope);
@@ -143,32 +123,48 @@ export default function OssUpload({
         body: formData,
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Upload failed');
+      const rawText = await res.text();
+      let data: { url?: string; error?: string } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { error: rawText || 'Upload failed' };
       }
 
-      let finalUrl = data.url;
-      if (style) {
-          finalUrl = `${finalUrl}-${style}`;
+      if (!res.ok) {
+        throw new Error(data.error || `Upload failed (${res.status})`);
+      }
+
+      // Always use the original URL returned by the upload API
+      // Style transformations will be handled by getOptimizedOssUrl when displaying images
+      const finalUrl = typeof data?.url === 'string' ? data.url : '';
+      if (!finalUrl) {
+        throw new Error('Upload response missing url');
       }
 
       if (onSuccess) {
-        onSuccess(finalUrl);
+        onSuccess({ url: finalUrl });
       }
-      if (onChange) {
-        onChange(finalUrl);
-      }
+      
+      message.success(t('uploadSuccess'));
+      
+      // Update parent via onChange
+      // We rely on the `onChange` of Upload component to gather all files, 
+      // but `customRequest` is for *single* file upload.
+      // We can't call `onChange` here with the *full* list because we don't know the other files state easily here 
+      // (unless we use fileList from props, but that might be stale).
+      // BETTER: Let the `onChange` handler of `Upload` component handle the propagation.
+      // However, `customRequest` needs to communicate the URL back.
+      // Trigger meta change for this file
       if (onFileMetaChange) {
         onFileMetaChange({ url: finalUrl, name: (file as File).name, type: (file as File).type || '' });
       }
-      message.success(`${(file as File).name} uploaded successfully`);
+
     } catch (error) {
       if (onError) {
         onError(error as Error);
       }
-      message.error(`${(file as File).name} upload failed.`);
+      message.error(t('uploadFailed'));
       console.error(error);
     } finally {
       setLoading(false);
@@ -181,9 +177,7 @@ export default function OssUpload({
   const getFileName = (url?: string) => {
       if (!url) return 'file';
       try {
-          // Remove query params if any
           const cleanUrl = url.split('?')[0];
-          // Get last part of path
           const filename = cleanUrl.split('/').pop() || 'file';
           return filename;
       } catch {
@@ -191,28 +185,79 @@ export default function OssUpload({
       }
   };
 
+  const resolveFileUrl = (uploadFile: UploadFile): string => {
+    if (!uploadFile) return '';
+    if (typeof uploadFile.url === 'string' && uploadFile.url) return uploadFile.url;
+    if (typeof uploadFile.response === 'string' && uploadFile.response) return uploadFile.response;
+    if (
+      uploadFile.response &&
+      typeof uploadFile.response === 'object' &&
+      typeof uploadFile.response.url === 'string' &&
+      uploadFile.response.url
+    ) {
+      return uploadFile.response.url;
+    }
+    return '';
+  };
+
+  const handleUploadChange: UploadProps['onChange'] = (info) => {
+    const { file, fileList } = info;
+
+    const normalizedFileList = fileList.map((f) => {
+      const resolvedUrl = resolveFileUrl(f);
+      if (resolvedUrl && f.url !== resolvedUrl) {
+        return { ...f, url: resolvedUrl, thumbUrl: resolvedUrl };
+      }
+      return f;
+    });
+
+    setInternalFileList(normalizedFileList);
+
+    // Check if status is done or removed
+    if (file.status === 'done' || file.status === 'removed') {
+        if (onChange) {
+            const urls = normalizedFileList
+                .filter(f => f.status === 'done')
+                .map(f => resolveFileUrl(f))
+                .filter(Boolean);
+            
+            if (maxCount === 1) {
+                onChange(urls[0] || '');
+            } else {
+                onChange(urls);
+            }
+        }
+        
+        if (onFilesChange) {
+            const files = normalizedFileList
+                .filter(f => f.status === 'done')
+                .map(f => ({
+                    url: resolveFileUrl(f),
+                    name: f.name,
+                    type: f.type || '',
+                }))
+                .filter(f => Boolean(f.url));
+            onFilesChange(files);
+        }
+    }
+  };
+
   const props: UploadProps = {
     name: 'file',
     customRequest,
     maxCount,
+    multiple: maxCount > 1,
     listType,
     accept,
-    defaultFileList: value ? [{ uid: '-1', name: getFileName(value), status: 'done', url: value }] : [],
-    // Update file list when value changes (e.g. initial load)
-    fileList: value ? [{ uid: '-1', name: getFileName(value), status: 'done', url: value }] : [],
-    onChange: (info) => {
-        // Handle file list changes if needed, but customRequest handles the main logic
-        if (info.file.status === 'removed' && onChange) {
-            onChange('');
-        }
-    },
+    fileList: internalFileList,
+    onChange: handleUploadChange,
     beforeUpload: (file) => {
       const extension = file.name.split('.').pop()?.toLowerCase() || '';
       const isMimeAllowed = mimePrefixes.some(prefix => file.type.startsWith(prefix));
       const isExtAllowed = normalizedExtensions.length > 0 ? normalizedExtensions.includes(extension) : false;
       const isAllowed = isMimeAllowed || isExtAllowed;
       if (!isAllowed) {
-        message.error(`${file.name} is not an allowed file type`);
+        message.error(t('fileTypeNotAllowed'));
       }
       return isAllowed || Upload.LIST_IGNORE;
     },
@@ -221,26 +266,26 @@ export default function OssUpload({
   return (
     <div className="flex flex-col gap-2">
       <Upload {...props}>
-        {(!value || maxCount > 1) && (
+        {(internalFileList.length < maxCount) && (
           <Button icon={<UploadOutlined />} loading={loading}>
-            Click to Upload
+            {t('clickToUpload')}
           </Button>
         )}
       </Upload>
       
-      {showStyleConfig && value && (
+      {showStyleConfig && typeof value === 'string' && value && (
           <div className="flex items-center gap-2 bg-gray-50 p-2 rounded border border-gray-200">
               <SettingOutlined className="text-gray-400" />
-              <span className="text-xs text-gray-500 whitespace-nowrap">图片样式:</span>
+              <span className="text-xs text-gray-500 whitespace-nowrap">{t('style')}:</span>
               <Select 
                 size="small" 
                 className="w-32" 
-                placeholder="原图"
+                placeholder={t('original')}
                 allowClear
                 value={style}
                 onChange={handleStyleChange}
                 options={[
-                    { label: '原图', value: '' },
+                    { label: t('original'), value: '' },
                     { label: '小图 (small)', value: 'small' },
                     { label: '中图 (medium)', value: 'medium' },
                     { label: '大图 (large)', value: 'large' },

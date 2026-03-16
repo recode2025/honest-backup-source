@@ -1,13 +1,16 @@
 'use client';
 
 import { PageContainer, ProTable, ActionType, ProColumns, ModalForm, ProFormText, ProFormDatePicker } from '@ant-design/pro-components';
-import { Button, message, Form, Modal } from 'antd';
+import { Button, message, Form, Modal, Image } from 'antd';
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { useRef, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import MultiLangInput, { MultiLangValue } from '@/components/admin/MultiLangInput';
 import { getLocalizedContent } from '@/utils/locale';
+import { getOptimizedOssUrl } from '@/utils/image';
+import { useOssConfig } from '@/contexts/OssConfigContext';
 import MarkdownEditor from '@/components/admin/MarkdownEditor';
+import OssUpload from '@/components/OssUpload';
 
 type NewsItem = {
   id: number;
@@ -16,12 +19,14 @@ type NewsItem = {
   author: string;
   summary: MultiLangValue;
   content: MultiLangValue;
+  image?: string;
   status: string;
 };
 
 export default function NewsManagement() {
   const t = useTranslations('Admin');
   const locale = useLocale();
+  const ossConfig = useOssConfig();
   const actionRef = useRef<ActionType>(null);
   const [form] = Form.useForm();
   const [modalVisible, setModalVisible] = useState(false);
@@ -82,6 +87,33 @@ export default function NewsManagement() {
       title: t('title'),
       dataIndex: 'title',
       render: (_, record) => getLocalizedContent(record.title, locale),
+    },
+    {
+      title: 'Image',
+      dataIndex: 'image',
+      hideInSearch: true,
+      width: 80,
+      render: (_, record) => (
+        <div className="border rounded-md overflow-hidden bg-gray-50 inline-block">
+          <Image
+            src={
+              record.image
+                ? getOptimizedOssUrl(
+                    record.image,
+                    { width: 64, height: 64, format: 'webp', quality: 80 },
+                    ossConfig.accessMode === 'direct',
+                    ossConfig.customDomain
+                  )
+                : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"
+            }
+            width={64}
+            height={64}
+            className="object-cover"
+            fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"
+            alt={getLocalizedContent(record.title, locale) || 'news image'}
+          />
+        </div>
+      ),
     },
     {
       title: t('date'),
@@ -184,6 +216,10 @@ export default function NewsManagement() {
 
           <Form.Item name="summary" label="摘要">
              <MultiLangInput />
+          </Form.Item>
+
+          <Form.Item name="image" label="图片">
+            <OssUpload />
           </Form.Item>
 
           <Form.Item name="content" label="内容">

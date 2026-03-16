@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
-import sharp from 'sharp';
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,8 +12,9 @@ export async function POST(request: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    // Use WebP extension and format
-    const filename = `${Date.now()}_${path.parse(file.name).name.replace(/[^a-zA-Z0-9.-]/g, '_')}.webp`;
+    const ext = path.parse(file.name).ext || '';
+    const baseName = path.parse(file.name).name.replace(/[^a-zA-Z0-9.-]/g, '_');
+    const filename = `${Date.now()}_${baseName}${ext}`;
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');
     
     // Ensure dir exists
@@ -26,10 +26,7 @@ export async function POST(request: NextRequest) {
 
     const filepath = path.join(uploadDir, filename);
     
-    // Convert to WebP using sharp
-    await sharp(buffer)
-      .webp({ quality: 80 }) // 80% quality is a good balance
-      .toFile(filepath);
+    await writeFile(filepath, buffer);
 
     return NextResponse.json({ url: `/uploads/${filename}` });
   } catch (error) {

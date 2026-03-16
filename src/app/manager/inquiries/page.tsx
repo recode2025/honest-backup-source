@@ -26,6 +26,17 @@ export default function InquiriesManagement() {
   const [viewModalVisible, setViewModalVisible] = useState(false);
   const [currentInquiry, setCurrentInquiry] = useState<InquiryItem | null>(null);
 
+  const parseDrawings = (url?: string, name?: string) => {
+      if (!url) return null;
+      try {
+          if (url.startsWith('[')) {
+              const files = JSON.parse(url);
+              if (Array.isArray(files)) return files as {url: string, name: string}[];
+          }
+      } catch {}
+      return [{ url, name: name || 'Download' }];
+  };
+
   const handleDelete = async (id: number) => {
       try {
           const res = await fetch(`/api/inquiries/${id}`, { method: 'DELETE' });
@@ -94,14 +105,22 @@ export default function InquiriesManagement() {
     {
       title: t('drawing'),
       dataIndex: 'drawingUrl',
-      render: (_, record) =>
-        record.drawingUrl ? (
-          <a href={record.drawingUrl} target="_blank" rel="noreferrer">
-            {record.drawingName || t('view')}
-          </a>
-        ) : (
-          '-'
-        ),
+      render: (_, record) => {
+        const drawings = parseDrawings(record.drawingUrl, record.drawingName);
+        if (!drawings) return '-';
+        if (drawings.length === 1) {
+            return <a href={drawings[0].url} target="_blank" rel="noreferrer">{drawings[0].name || t('view')}</a>;
+        }
+        return (
+            <div className="flex flex-col gap-1">
+                {drawings.map((d, i) => (
+                    <a key={i} href={d.url} target="_blank" rel="noreferrer" className="block text-xs truncate max-w-[150px]" title={d.name}>
+                        {d.name || `File ${i+1}`}
+                    </a>
+                ))}
+            </div>
+        );
+      }
     },
     {
       title: t('date'),
@@ -176,14 +195,22 @@ export default function InquiriesManagement() {
                   {currentInquiry.company && <div><span className="font-bold">{t('company')}:</span> {currentInquiry.company}</div>}
                   {currentInquiry.wechat && <div><span className="font-bold">{t('wechat')}:</span> {currentInquiry.wechat}</div>}
                   <div><span className="font-bold">{t('date')}:</span> {new Date(currentInquiry.createdAt).toLocaleString()}</div>
-                  {currentInquiry.drawingUrl && (
-                    <div>
-                      <span className="font-bold">{t('drawing')}:</span>{' '}
-                      <a href={currentInquiry.drawingUrl} target="_blank" rel="noreferrer">
-                        {currentInquiry.drawingName || t('download')}
-                      </a>
-                    </div>
-                  )}
+                  {currentInquiry.drawingUrl && (() => {
+                      const drawings = parseDrawings(currentInquiry.drawingUrl, currentInquiry.drawingName);
+                      if (!drawings) return null;
+                      return (
+                        <div>
+                          <span className="font-bold">{t('drawing')}:</span>{' '}
+                          <div className="pl-4 mt-1 flex flex-col gap-1">
+                              {drawings.map((d, i) => (
+                                  <a key={i} href={d.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline block">
+                                    {d.name || t('download')}
+                                  </a>
+                              ))}
+                          </div>
+                        </div>
+                      );
+                  })()}
                   <div className="border-t pt-2 mt-2">
                       <div className="font-bold mb-1">{t('message')}:</div>
                       <div className="bg-gray-50 p-3 rounded">{currentInquiry.message}</div>

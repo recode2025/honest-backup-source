@@ -245,6 +245,12 @@
       "namedRegex": "^/api/logs(?:/)?$"
     },
     {
+      "page": "/api/manager/convert-urls",
+      "regex": "^/api/manager/convert\\-urls(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/manager/convert\\-urls(?:/)?$"
+    },
+    {
       "page": "/api/manager/dashboard/stats",
       "regex": "^/api/manager/dashboard/stats(?:/)?$",
       "routeKeys": {},
@@ -315,6 +321,12 @@
       "regex": "^/api/users(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/users(?:/)?$"
+    },
+    {
+      "page": "/debug-upload",
+      "regex": "^/debug\\-upload(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/debug\\-upload(?:/)?$"
     },
     {
       "page": "/favicon.ico",

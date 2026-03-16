@@ -1,6 +1,16 @@
 User-Agent: *
 Allow: /
-Disallow: /admin/
 Disallow: /manager/
+Disallow: /api/
 
-Sitemap: https://honest-website.vercel.app/sitemap.xml
+User-Agent: Googlebot
+Allow: /
+Disallow: /manager/
+Disallow: /api/
+
+User-Agent: Bingbot
+Allow: /
+Disallow: /manager/
+Disallow: /api/
+
+Sitemap: http://honest.ln.cn/sitemap.xml

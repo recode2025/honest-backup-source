@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   compress: true, // Enable gzip compression
   poweredByHeader: false, // Disable x-powered-by header for security
   images: {
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'], // Use modern formats
     minimumCacheTTL: 60 * 60 * 24, // Cache images for 24 hours
     remotePatterns: [
@@ -22,13 +23,52 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'honest-website.oss-cn-hongkong.aliyuncs.com', // OSS domain
+        hostname: 'resor-honest.oss-cn-beijing.aliyuncs.com', // OSS domain
         port: '',
         pathname: '/**',
       },
+      {
+        protocol: 'https',
+        hostname: '*.oss-cn-*.aliyuncs.com', // All OSS regions
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.dcdn.com', // DCDN domain pattern
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'cdn.*.com', // CDN domain pattern
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: '*.cdn.com', // Alternative CDN pattern
+        port: '',
+        pathname: '/**',
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '3000',
+        pathname: '/api/oss/proxy/**',
+      },
+      {
+        protocol: 'http',
+        hostname: '8.155.144.81',
+        port: '',
+        pathname: '/api/oss/proxy/**',
+      },
     ],
+    // Allow all domains for OSS direct access (when configured properly)
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
-  serverExternalPackages: ['svg-captcha'],
+  serverExternalPackages: ['svg-captcha', 'ali-oss'],
   async headers() {
     return [
       {

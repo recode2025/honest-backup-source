@@ -1,17 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { Typography, Row, Col, Tabs, Tag, Image, Descriptions, Breadcrumb, Divider } from 'antd';
-import { ShoppingCartOutlined, SafetyCertificateOutlined, CheckCircleOutlined, HomeOutlined, ExperimentOutlined, ThunderboltOutlined, FileTextOutlined, ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
+import { useState, useEffect } from 'react';
+import { Image, Button } from 'antd';
+import { ShoppingCartOutlined, SafetyCertificateOutlined, CheckCircleOutlined, ArrowLeftOutlined, ArrowRightOutlined } from '@ant-design/icons';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { getLocalizedContent } from '@/utils/locale';
-import { getOptimizedOssUrl, isOssImage } from '@/utils/image';
+import { getOptimizedOssUrl } from '@/utils/image';
+import { preloadImage } from '@/utils/image-client';
+import { useOssConfig } from '@/contexts/OssConfigContext';
 import { MdPreview } from 'md-editor-rt';
 import 'md-editor-rt/lib/style.css';
 import PageHeader from '@/components/PageHeader';
-
-const { Title, Paragraph, Text } = Typography;
 
 interface ProductDetail {
   id: number;
@@ -22,6 +22,9 @@ interface ProductDetail {
   images?: string[];
   specs?: { key: string; value: string }[];
   category?: string;
+  categoryRel?: {
+    name: string | Record<string, unknown>;
+  };
   features?: string[];
 }
 
@@ -33,295 +36,352 @@ interface ProductDetailClientProps {
 
 export default function ProductDetailClient({ product, prevProduct, nextProduct }: ProductDetailClientProps) {
   const t = useTranslations('Products');
+  const tNav = useTranslations('Navbar');
   const locale = useLocale();
+  const ossConfig = useOssConfig();
 
-  const [activeImage, setActiveImage] = useState<string | null>(null);
-
-  const allImages = product.images && product.images.length > 0 ? product.images : (product.image ? [product.image] : []);
-
-  const handleNextImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (allImages.length <= 1) return;
-    
-    const currentSrc = activeImage || allImages[0];
-    const currentIndex = allImages.indexOf(currentSrc!);
-    const nextIndex = (currentIndex + 1) % allImages.length;
-    setActiveImage(allImages[nextIndex]);
+  // Helper function for consistent image optimization
+  const getOptimizedImage = (url: string, size?: { width?: number; height?: number; quality?: number }) => {
+    return getOptimizedOssUrl(
+      url,
+      { format: 'webp', quality: 85, ...size },
+      ossConfig.accessMode === 'direct',
+      ossConfig.customDomain
+    );
   };
 
-  const handlePrevImage = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (allImages.length <= 1) return;
+  const allImages = product.images && product.images.length > 0 ? product.images : (product.image ? [product.image] : []);
+  const [activeImageIndex, setActiveImageIndex] = useState(0);
 
-    const currentSrc = activeImage || allImages[0];
-    const currentIndex = allImages.indexOf(currentSrc!);
-    const prevIndex = (currentIndex - 1 + allImages.length) % allImages.length;
-    setActiveImage(allImages[prevIndex]);
+  useEffect(() => {
+    if (allImages.length > 0) {
+      preloadImage(getOptimizedImage(allImages[0], { width: 800 }));
+    }
+  }, [allImages, ossConfig]);
+
+  const handleNextImage = () => {
+    setActiveImageIndex((prev) => (prev + 1) % allImages.length);
+  };
+
+  const handlePrevImage = () => {
+    setActiveImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
   };
 
   if (!product) {
     return (
-      <div className="py-24 text-center">
-        <Title level={3}>{t('productNotFound')}</Title>
-        <Link href="/products" className="inline-block h-8 px-4 py-1 text-sm bg-blue-600 text-white hover:bg-blue-700 hover:text-white rounded transition-colors leading-6">
-          {t('backToProducts')}
-        </Link>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="text-center">
+          <h3 className="text-2xl font-bold text-gray-900 mb-4">{t('productNotFound')}</h3>
+          <Link href="/products">
+            <Button size="large" type="primary">
+              {t('backToProducts')}
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
-  const items = [
-    {
-      key: '1',
-      label: <span className="text-lg font-bold uppercase tracking-wide"><FileTextOutlined /> {t('description')}</span>,
-      children: (
-        <div className="prose max-w-none bg-white p-8 border border-zinc-200 shadow-sm">
-            <MdPreview modelValue={getLocalizedContent(product.description, locale)} editorId="preview-only" />
-        </div>
-      ),
+  const productName = getLocalizedContent(product.name, locale);
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.honest.ln.cn';
+
+  // Product Schema for SEO
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: productName,
+    description: getLocalizedContent(product.summary || product.description, locale),
+    image: allImages.map(img => getOptimizedImage(img, { width: 800 })),
+    sku: product.id.toString().padStart(4, '0'),
+    category: product.categoryRel
+      ? getLocalizedContent(product.categoryRel.name, locale)
+      : product.category,
+    offers: {
+      '@type': 'Offer',
+      url: `${baseUrl}/${locale}/products/${product.id}`,
+      priceCurrency: 'CNY',
+      availability: 'https://schema.org/InStock',
+      seller: {
+        '@type': 'Organization',
+        name: 'Precision Components',
+      },
     },
-    ...(Array.isArray(product.specs) && product.specs.length > 0 ? [{
-      key: '2',
-      label: <span className="text-lg font-bold uppercase tracking-wide"><ExperimentOutlined /> {t('specifications')}</span>,
-      children: (
-        <div className="bg-white border border-zinc-200 shadow-sm overflow-x-auto">
-            <div className="px-6 py-4 bg-zinc-50 border-b border-zinc-200">
-                <h3 className="text-zinc-800 font-bold uppercase tracking-wider text-sm m-0">Technical Parameters</h3>
-            </div>
-          <table className="min-w-full divide-y divide-zinc-200">
-            <tbody className="divide-y divide-zinc-200">
-              {product.specs.map((spec: { key: string; value: string }, idx: number) => (
-                <tr key={idx} className="hover:bg-zinc-50 transition-colors">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-zinc-600 w-1/3 bg-zinc-50/50 border-r border-zinc-100 uppercase tracking-tight">
-                    {spec.key}
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-zinc-900 font-mono">
-                    {spec.value}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ),
-    }] : [])
-  ];
+    ...(product.specs && product.specs.length > 0 && {
+      additionalProperty: product.specs.map(spec => ({
+        '@type': 'PropertyValue',
+        name: spec.key,
+        value: spec.value,
+      })),
+    }),
+  };
+
+  // Breadcrumb Schema for SEO
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: tNav('home'),
+        item: baseUrl,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: tNav('products'),
+        item: `${baseUrl}/${locale}/products`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: productName,
+        item: `${baseUrl}/${locale}/products/${product.id}`,
+      },
+    ],
+  };
 
   return (
-    <div className="bg-white min-h-[100dvh] pb-20">
-      {/* Industrial Breadcrumb Header */}
-      <div className="bg-white text-zinc-900 py-4 border-b border-zinc-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Breadcrumb
-                items={[
-                    { title: <Link href="/" className="!text-zinc-500 hover:!text-blue-600 transition-colors"><HomeOutlined /></Link> },
-                    { title: <Link href="/products" className="!text-zinc-500 hover:!text-blue-600 uppercase font-bold tracking-wider transition-colors">{t('title')}</Link> },
-                    { title: <span className="!text-zinc-900 font-bold tracking-wide">{getLocalizedContent(product.name, locale)}</span> }
-                ]}
-                separator={<span className="text-zinc-400 font-bold">/</span>}
-            />
-        </div>
-      </div>
+    <div className="bg-white min-h-[100dvh] text-zinc-800">
+      {/* SEO: Product and Breadcrumb Schema */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Row gutter={[{ xs: 16, sm: 24, md: 32, lg: 64 }, 48]}>
-          {/* Left Column: Image */}
-          <Col xs={24} lg={14} md={12}>
-            <div className="relative group">
-                <div className="absolute -inset-2 bg-gradient-to-r from-zinc-200 to-zinc-100 rounded-sm transform rotate-1 group-hover:rotate-0 transition-transform duration-500"></div>
-                <div className="relative bg-white p-2 border border-zinc-300 shadow-xl">
-                    <div className="relative overflow-hidden bg-zinc-50 border border-zinc-200 aspect-[4/3] flex items-center justify-center">
-                        {allImages.length > 1 && (
-                            <>
-                                <button 
-                                    onClick={handlePrevImage}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white text-zinc-900 w-10 h-10 flex items-center justify-center rounded-full shadow-lg transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 border border-zinc-200"
-                                    aria-label="Previous Image"
-                                >
-                                    <ArrowLeftOutlined />
-                                </button>
-                                <button 
-                                    onClick={handleNextImage}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 z-10 bg-white/80 hover:bg-white text-zinc-900 w-10 h-10 flex items-center justify-center rounded-full shadow-lg transition-all opacity-100 md:opacity-0 md:group-hover:opacity-100 border border-zinc-200"
-                                    aria-label="Next Image"
-                                >
-                                    <ArrowRightOutlined />
-                                </button>
-                            </>
-                        )}
-                        <Image.PreviewGroup items={allImages.map(img => getOptimizedOssUrl(img))}>
-                            <Image
-                                src={getOptimizedOssUrl(activeImage || allImages[0]) || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'500\' height=\'500\' viewBox=\'0 0 500 500\'%3E%3Crect width=\'500\' height=\'500\' fill=\'%23f4f4f5\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' font-family=\'monospace\' font-weight=\'bold\' font-size=\'24\' fill=\'%23a1a1aa\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3ENO IMAGE%3C/text%3E%3C/svg%3E'}
-                                alt={getLocalizedContent(product.name, locale)}
-                                className="w-full h-full object-contain object-center p-4"
-                                width="100%"
-                                height="100%"
-                                preview={{
-                                    mask: <div className="text-white text-sm font-bold uppercase tracking-widest"><ThunderboltOutlined /> Zoom View</div>
-                                }}
-                            />
-                        </Image.PreviewGroup>
-                    </div>
-                    {allImages.length > 1 && (
-                        <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 mt-2">
-                            {allImages.map((img, idx) => {
-                                const isActive = activeImage ? activeImage === img : idx === 0;
-                                return (
-                                    <div 
-                                        key={idx} 
-                                        className={`cursor-pointer border-2 aspect-square overflow-hidden ${isActive ? 'border-blue-600' : 'border-transparent hover:border-zinc-300'} transition-colors`}
-                                        onClick={() => setActiveImage(img)}
-                                    >
-                                         <img 
-                                            src={getOptimizedOssUrl(img)} 
-                                            alt={`Thumbnail ${idx + 1}`}
-                                            className="w-full h-full object-cover" 
-                                         />
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    )}
-                </div>
-            </div>
-          </Col>
+      <PageHeader
+        title={t('title')}
+        subtitle={t('subtitle')}
+        breadcrumbItems={[
+          { title: tNav('products'), href: '/products' },
+          { title: productName.length > 30 ? productName.substring(0, 30) + '...' : productName }
+        ]}
+        backgroundImage={allImages.length > 0 ? getOptimizedImage(allImages[0], { width: 1200, height: 600 }) : "https://images.unsplash.com/photo-1565043589221-1a6fd49745ea?auto=format&fit=crop&q=80&w=2070"}
+      />
 
-          {/* Right Column: Info */}
-          <Col xs={24} lg={10} md={12}>
-            <div className="flex flex-col h-full">
-              <div className="border-l-4 border-blue-600 pl-6 mb-8">
-                {product.category && (
-                    <span className="inline-block bg-zinc-100 text-zinc-600 text-xs font-bold px-2 py-1 mb-2 uppercase tracking-wider border border-zinc-200">
-                        {product.category}
-                    </span>
-                )}
-                <h1 className="text-3xl md:text-4xl font-black text-zinc-900 uppercase tracking-tight leading-tight m-0 break-words">
-                    {getLocalizedContent(product.name, locale)}
-                </h1>
-                <div className="mt-2 text-zinc-500 font-mono text-sm">
-                    MODEL: {`MFG-${product.id.toString().padStart(4, '0')}`}
-                </div>
-              </div>
-              
-              <div className="bg-zinc-50 border border-zinc-200 p-6 mb-8 relative overflow-hidden">
-                 <div className="absolute top-0 right-0 p-2 opacity-10 pointer-events-none">
-                    <SafetyCertificateOutlined className="text-6xl" />
-                 </div>
-                 <h3 className="text-sm font-bold text-zinc-900 uppercase tracking-widest mb-4 border-b border-zinc-200 pb-2">
-                    Product Overview
-                 </h3>
-                 <div className="text-zinc-600 leading-relaxed text-sm">
-                     <MdPreview modelValue={getLocalizedContent(product.summary || product.description, locale)} editorId="preview-summary" />
-                 </div>
-              </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+        <Link href="/products" className="inline-flex items-center text-zinc-500 hover:text-blue-600 mb-8 transition-colors group">
+          <ArrowLeftOutlined className="mr-2 group-hover:-translate-x-1 transition-transform" />
+          <span className="font-mono uppercase text-sm tracking-wider">Back to Products</span>
+        </Link>
 
-              {/* Key Specs Highlights */}
-              {product.specs && product.specs.length > 0 && (
-                  <div className="grid grid-cols-2 gap-4 mb-8">
-                      {product.specs.slice(0, 4).map((spec, idx) => (
-                          <div key={idx} className="border border-zinc-200 p-3 bg-white">
-                              <div className="text-xs text-zinc-400 uppercase font-bold mb-1">{spec.key}</div>
-                              <div className="text-sm font-mono text-zinc-800 font-bold truncate">{spec.value}</div>
-                          </div>
-                      ))}
-                  </div>
+        {/* Main Product Section */}
+        <div className="grid lg:grid-cols-2 gap-12 mb-16">
+          {/* Image Gallery */}
+          <div>
+            <div className="relative aspect-square bg-zinc-50 border border-zinc-200 overflow-hidden mb-4">
+              <Image.PreviewGroup items={allImages.map(img => getOptimizedImage(img, { width: 1200 }))}>
+                <Image
+                  src={getOptimizedImage(allImages[activeImageIndex], { width: 800, height: 600 }) || 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'500\' height=\'500\' viewBox=\'0 0 500 500\'%3E%3Crect width=\'500\' height=\'500\' fill=\'%23f3f4f6\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' font-family=\'Arial\' font-size=\'20\' fill=\'%236b7280\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3ENo Image%3C/text%3E%3C/svg%3E'}
+                  alt={productName}
+                  className="w-full h-full object-contain"
+                  preview
+                />
+              </Image.PreviewGroup>
+
+              {allImages.length > 1 && (
+                <>
+                  <button
+                    onClick={handlePrevImage}
+                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-white hover:bg-zinc-100 text-zinc-900 w-10 h-10 flex items-center justify-center transition-colors border border-zinc-300 shadow-md"
+                    aria-label="Previous image"
+                  >
+                    <ArrowLeftOutlined />
+                  </button>
+                  <button
+                    onClick={handleNextImage}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-white hover:bg-zinc-100 text-zinc-900 w-10 h-10 flex items-center justify-center transition-colors border border-zinc-300 shadow-md"
+                    aria-label="Next image"
+                  >
+                    <ArrowRightOutlined />
+                  </button>
+                </>
               )}
 
-              <div className="mt-auto">
-                <div className="flex items-center gap-6 mb-8 border-t border-zinc-100 pt-6">
-                    <div className="flex items-center text-zinc-700 font-medium text-sm">
-                        <CheckCircleOutlined className="mr-2 text-green-600" /> 
-                        <span className="uppercase tracking-wide text-xs font-bold">In Stock</span>
-                    </div>
-                    <div className="flex items-center text-zinc-700 font-medium text-sm">
-                        <SafetyCertificateOutlined className="mr-2 text-blue-600" /> 
-                        <span className="uppercase tracking-wide text-xs font-bold">ISO 9001:2015</span>
-                    </div>
+              {/* Image Counter */}
+              {allImages.length > 1 && (
+                <div className="absolute bottom-4 right-4 bg-black/60 backdrop-blur-sm text-white px-3 py-1 text-xs font-mono">
+                  {activeImageIndex + 1} / {allImages.length}
                 </div>
+              )}
+            </div>
 
-                <Link 
-                  href={`/contact?subject=${encodeURIComponent(getLocalizedContent(product.name, locale))}`}
-                  className="group w-full h-14 bg-zinc-900 text-white hover:bg-blue-600 flex items-center justify-between px-8 transition-all duration-300 shadow-lg hover:shadow-blue-900/20"
-                >
-                  <span className="font-bold uppercase tracking-widest text-sm flex items-center">
-                    <ShoppingCartOutlined className="mr-3 text-lg" />
-                    {t('contactUs') || 'Request Quote'}
-                  </span>
-                  <span className="bg-white/10 p-2 group-hover:bg-white/20 transition-colors">
-                    <ThunderboltOutlined />
-                  </span>
-                </Link>
-                <div className="mt-3 text-center">
-                    <span className="text-xs text-zinc-400">Professional technical support available 24/7</span>
+            {allImages.length > 1 && (
+              <div className="grid grid-cols-5 gap-2">
+                {allImages.map((img, idx) => (
+                  <div
+                    key={idx}
+                    onClick={() => setActiveImageIndex(idx)}
+                    className={`aspect-square cursor-pointer overflow-hidden border-2 ${
+                      idx === activeImageIndex ? 'border-blue-600' : 'border-zinc-200 hover:border-zinc-400'
+                    } transition-colors`}
+                  >
+                    <img
+                      src={getOptimizedImage(img, { width: 150, height: 150 })}
+                      alt={`Thumbnail ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Product Info */}
+          <div>
+            {/* Category Badge */}
+            {(product.categoryRel || product.category) && (
+              <div className="mb-4">
+                <span className="inline-block bg-blue-600 text-white text-xs font-semibold font-mono uppercase tracking-wider px-4 py-2">
+                  {product.categoryRel
+                    ? getLocalizedContent(product.categoryRel.name, locale)
+                    : product.category}
+                </span>
+              </div>
+            )}
+
+            {/* Product Name */}
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-zinc-900 mb-3 leading-tight break-words">
+              {productName}
+            </h1>
+
+            {/* Model Number */}
+            <div className="flex items-center gap-4 text-zinc-500 font-mono text-sm mb-8 pb-8 border-b border-zinc-200">
+              <span>Model: {product.id.toString().padStart(4, '0')}</span>
+            </div>
+
+            {/* Summary */}
+            {product.summary && (
+              <div className="mb-8 prose prose-zinc max-w-none">
+                <MdPreview
+                  modelValue={getLocalizedContent(product.summary, locale)}
+                  theme="light"
+                  className="!bg-transparent"
+                />
+              </div>
+            )}
+
+            {/* Key Specifications */}
+            {product.specs && product.specs.length > 0 && (
+              <div className="mb-8">
+                <h3 className="text-lg font-bold text-zinc-900 mb-4 uppercase tracking-wide">
+                  {t('specifications') || 'Key Specifications'}
+                </h3>
+                <div className="space-y-3 border border-zinc-200 divide-y divide-zinc-200">
+                  {product.specs.slice(0, 6).map((spec, idx) => (
+                    <div key={idx} className="flex justify-between items-center py-3 px-4 hover:bg-zinc-50 transition-colors">
+                      <span className="text-sm font-medium text-zinc-600 uppercase tracking-wide">{spec.key}</span>
+                      <span className="text-sm font-bold text-zinc-900">{spec.value}</span>
+                    </div>
+                  ))}
                 </div>
+              </div>
+            )}
+
+            {/* Features */}
+            <div className="flex flex-wrap items-center gap-6 text-sm mb-8">
+              <div className="flex items-center text-green-600 font-semibold">
+                <CheckCircleOutlined className="mr-2 text-base" />
+                <span>In Stock</span>
+              </div>
+              <div className="flex items-center text-blue-600 font-semibold">
+                <SafetyCertificateOutlined className="mr-2 text-base" />
+                <span>ISO 9001</span>
               </div>
             </div>
-          </Col>
-        </Row>
 
-        <Divider className="my-16 border-zinc-200" />
-
-        <div className="bg-zinc-50 border border-zinc-200 p-1">
-          <Tabs 
-            defaultActiveKey="1" 
-            items={items} 
-            size="large" 
-            type="card"
-            className="industrial-tabs"
-            tabBarStyle={{ margin: 0, background: '#f4f4f5', borderBottom: '1px solid #e4e4e7' }}
-          />
+            {/* CTA Button */}
+            <Link
+              href={`/contact?subject=${encodeURIComponent(productName)}`}
+              className="block"
+            >
+              <Button
+                type="primary"
+                size="large"
+                block
+                icon={<ShoppingCartOutlined />}
+                className="!h-14 !text-base !font-semibold !rounded-none !bg-zinc-900 hover:!bg-zinc-800"
+              >
+                {t('contactUs') || 'Request Quote'}
+              </Button>
+            </Link>
+          </div>
         </div>
-      </div>
-      
-      <style jsx global>{`
-        .industrial-tabs .ant-tabs-tab {
-            background: transparent !important;
-            border: none !important;
-            border-right: 1px solid #e4e4e7 !important;
-            border-radius: 0 !important;
-            margin: 0 !important;
-            padding: 16px 24px !important;
-            font-family: monospace;
-            text-transform: uppercase;
-            color: #71717a !important;
-            transition: all 0.2s;
-        }
-        .industrial-tabs .ant-tabs-tab-active {
-            background: white !important;
-            color: #2563eb !important;
-            font-weight: bold;
-            border-top: 2px solid #2563eb !important;
-        }
-        .industrial-tabs .ant-tabs-content {
-            background: white;
-            padding: 24px;
-        }
-      `}</style>
-      
-              {/* Navigation */}
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-                <div className="border-t border-zinc-200 pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
-                    {prevProduct ? (
-                        <Link href={`/products/${prevProduct.id}`} className="group flex items-center text-zinc-600 hover:text-blue-600 transition-colors w-full sm:w-auto justify-start">
-                            <ArrowLeftOutlined className="mr-3 text-lg group-hover:-translate-x-1 transition-transform" />
-                            <div className="flex flex-col items-start overflow-hidden">
-                                <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">Previous</span>
-                                <span className="font-bold text-sm truncate max-w-[200px]">{getLocalizedContent(prevProduct.name, locale)}</span>
-                            </div>
-                        </Link>
-                    ) : <div className="hidden sm:block" />}
 
-                    {nextProduct ? (
-                        <Link href={`/products/${nextProduct.id}`} className="group flex items-center text-zinc-600 hover:text-blue-600 transition-colors w-full sm:w-auto justify-end text-right">
-                            <div className="flex flex-col items-end overflow-hidden">
-                                <span className="text-xs font-bold uppercase tracking-widest text-zinc-400">Next</span>
-                                <span className="font-bold text-sm truncate max-w-[200px]">{getLocalizedContent(nextProduct.name, locale)}</span>
-                            </div>
-                            <ArrowRightOutlined className="ml-3 text-lg group-hover:translate-x-1 transition-transform" />
-                        </Link>
-                    ) : <div className="hidden sm:block" />}
+        {/* Detailed Description Section */}
+        <div className="border-t border-zinc-200 pt-16 mb-16">
+          <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 mb-8 uppercase tracking-wide">
+            {t('description') || 'Detailed Description'}
+          </h2>
+          <div className="prose prose-zinc prose-lg max-w-none">
+            <MdPreview
+              modelValue={getLocalizedContent(product.description, locale)}
+              theme="light"
+              className="!bg-transparent"
+            />
+          </div>
+        </div>
+
+        {/* Full Specifications Table */}
+        {product.specs && product.specs.length > 6 && (
+          <div className="border-t border-zinc-200 pt-16 mb-16">
+            <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 mb-8 uppercase tracking-wide">
+              {t('specifications') || 'Full Specifications'}
+            </h2>
+            <div className="grid md:grid-cols-2 gap-px bg-zinc-200 border border-zinc-200">
+              {product.specs.map((spec, idx) => (
+                <div key={idx} className="bg-white p-4 hover:bg-zinc-50 transition-colors">
+                  <div className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-1">
+                    {spec.key}
+                  </div>
+                  <div className="text-base font-bold text-zinc-900">
+                    {spec.value}
+                  </div>
                 </div>
-              </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Navigation */}
+        {(prevProduct || nextProduct) && (
+          <div className="border-t border-zinc-200 pt-12 flex justify-between items-center">
+            {prevProduct ? (
+              <Link
+                href={`/products/${prevProduct.id}`}
+                className="group flex items-center gap-4 text-zinc-600 hover:text-blue-600 transition-colors"
+              >
+                <div className="w-10 h-10 flex items-center justify-center border border-zinc-300 group-hover:border-blue-600 transition-colors">
+                  <ArrowLeftOutlined />
+                </div>
+                <div>
+                  <div className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1">Previous</div>
+                  <div className="text-sm font-bold">{getLocalizedContent(prevProduct.name, locale)}</div>
+                </div>
+              </Link>
+            ) : <div />}
+
+            {nextProduct ? (
+              <Link
+                href={`/products/${nextProduct.id}`}
+                className="group flex items-center gap-4 text-zinc-600 hover:text-blue-600 transition-colors text-right"
+              >
+                <div>
+                  <div className="text-xs font-mono uppercase tracking-wider text-zinc-400 mb-1">Next</div>
+                  <div className="text-sm font-bold">{getLocalizedContent(nextProduct.name, locale)}</div>
+                </div>
+                <div className="w-10 h-10 flex items-center justify-center border border-zinc-300 group-hover:border-blue-600 transition-colors">
+                  <ArrowRightOutlined />
+                </div>
+              </Link>
+            ) : <div />}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

@@ -1,0 +1,31 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm list @ant-design/cssinjs)",
+      "Bash(npm list @ant-design/cssinjs)",
+      "Bash(npx prisma generate)",
+      "Bash(pnpm build)",
+      "Bash(npm run:*)",
+      "Bash(node scripts/fix-oss-config.js)",
+      "Bash(node scripts/test-oss-config.js)",
+      "Bash(node scripts/test-get-oss-config.js)",
+      "Bash(node scripts/check-product-images.js)",
+      "Bash(node scripts/convert-product-images.js)",
+      "Bash(node scripts/convert-product-images.js --execute)",
+      "Bash(npx prisma:*)",
+      "Bash(node debug-oss.js)",
+      "Bash(npm install:*)",
+      "Bash(curl -I \"https://resor-honest.oss-cn-beijing.aliyuncs.com/uploads/1770858969287_mkexvdmpcel.png?x-oss-process=image/format,webp\")",
+      "Bash(node check-styles.js)",
+      "Bash(node fix-urls.js)",
+      "Bash(curl -I \"https://resor-honest.oss-cn-beijing.aliyuncs.com/uploads/1770856657849_8o1saceq0b9.png\")",
+      "Bash(git show:*)",
+      "Bash(taskkill /f /im node.exe)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :3000)",
+      "Bash(taskkill /F /PID 85024)",
+      "Bash(taskkill /PID 85024 /F)",
+      "Bash(powershell \"Stop-Process -Id 85024 -Force\")"
+    ]
+  }
+}

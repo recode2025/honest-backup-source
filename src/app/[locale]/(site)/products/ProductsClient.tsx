@@ -6,6 +6,8 @@ import { Card, Row, Col, Skeleton, Empty } from 'antd';
 import { ArrowRightOutlined, RightOutlined, DownOutlined } from '@ant-design/icons';
 import { useState, useEffect } from 'react';
 import { getLocalizedContent, MultiLangValue } from '@/utils/locale';
+import { getOptimizedOssUrl } from '@/utils/image';
+import { useOssConfig } from '@/contexts/OssConfigContext';
 import PageHeader from '@/components/PageHeader';
 import Image from 'next/image';
 
@@ -31,6 +33,7 @@ export default function ProductsClient({ siteConfig }: { siteConfig?: Record<str
   const t = useTranslations('Products');
   const tNav = useTranslations('Navbar');
   const locale = useLocale();
+  const ossConfig = useOssConfig();
   const [products, setProducts] = useState<ProductItem[]>([]);
   const [categories, setCategories] = useState<CategoryItem[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
@@ -206,10 +209,13 @@ export default function ProductsClient({ siteConfig }: { siteConfig?: Record<str
                                 <Image
                                 alt={getLocalizedContent(product.name, locale)}
                                 src={
-                                    product.image 
-                                    ? (product.image.includes('/api/proxy-image') 
-                                        ? `${product.image}&x-oss-process=image/resize,w_600` 
-                                        : product.image)
+                                    product.image
+                                    ? getOptimizedOssUrl(
+                                        product.image,
+                                        { width: 600, height: 450, format: 'webp', quality: 85 },
+                                        ossConfig.accessMode === 'direct',
+                                        ossConfig.customDomain
+                                      )
                                     : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'300\' viewBox=\'0 0 300 300\'%3E%3Crect width=\'300\' height=\'300\' fill=\'%23e4e4e7\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' font-family=\'Arial\' font-size=\'20\' fill=\'%2371717a\' dominant-baseline=\'middle\' text-anchor=\'middle\'%3ENo Image%3C/text%3E%3C/svg%3E'
                                 }
                                 fill

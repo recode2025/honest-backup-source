@@ -10,6 +10,7 @@ import DynamicIcon from '@/components/DynamicIcon';
 
 import { getLocalizedContent } from '@/utils/locale';
 import { getOptimizedOssUrl } from '@/utils/image';
+import { useOssConfig } from '@/contexts/OssConfigContext';
 
 type MultiLangValue = {
   en: string;
@@ -39,6 +40,8 @@ export default function Navbar({ initialLinks = [], initialConfig = null }: Navb
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [navLinks, setNavLinks] = useState<NavLink[]>(initialLinks);
   const [siteConfig, setSiteConfig] = useState<Record<string, unknown> | null>(initialConfig);
+  const ossConfig = useOssConfig();
+
   const isRecord = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null;
   const resolveLocalized = (value: unknown) =>
@@ -75,15 +78,32 @@ export default function Navbar({ initialLinks = [], initialConfig = null }: Navb
         });
     }
 
-    if (!siteConfig) {
-      // Fetch Site Config
+    const fetchConfig = () => {
       fetch('/api/config')
         .then((res) => res.json())
         .then((data) => setSiteConfig(data))
         .catch((err) => console.error(err));
-    }
+    };
 
-  }, [t, navLinks.length, siteConfig]); // Depend on t only for fallback logic if needed, though t changes are rare
+    // Initial config fetch
+    fetchConfig();
+
+    // Refresh config when page becomes visible (e.g., returning from admin panel)
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        fetchConfig();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', fetchConfig);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', fetchConfig);
+    };
+
+  }, [t, navLinks.length]); // Removed siteConfig from dependencies to prevent infinite loop
 
   const getNavbarClass = () => 'bg-white/95 backdrop-blur text-zinc-900 border-b border-zinc-200';
 
@@ -107,12 +127,27 @@ export default function Navbar({ initialLinks = [], initialConfig = null }: Navb
         <div className="flex justify-between h-20">
           <div className="flex flex-1 justify-between items-center">
             <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="text-xl font-bold tracking-tight flex items-center gap-3 px-3 py-2 transition-colors text-zinc-900 hover:bg-zinc-100 border border-transparent hover:border-zinc-200">
+              <Link href="/" className="text-xl font-bold tracking-tight flex items-center gap-3 px-3 py-2 transition-colors text-zinc-900 hover:bg-zinc-100 border border-transparent hover:border-zinc-200 rounded-lg">
                 {siteConfig && 'logo' in siteConfig && siteConfig.logo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={getOptimizedOssUrl(siteConfig.logo as string)} alt="Logo" className="h-8 w-8 object-cover" />
+                  <div className="flex items-center justify-center w-10 h-10 rounded-lg overflow-hidden bg-white shadow-sm border border-zinc-200">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={getOptimizedOssUrl(
+                        siteConfig.logo as string,
+                        { width: 40, height: 40, format: 'webp', quality: 85 },
+                        ossConfig.accessMode === 'direct',
+                        ossConfig.customDomain
+                      )}
+                      alt="Company Logo"
+                      className="w-full h-full object-contain"
+                    />
+                  </div>
                 ) : null}
-                {siteConfig?.title ? <span className="font-bold uppercase tracking-wider text-zinc-900">{resolveLocalized(siteConfig.title)}</span> : ''}
+                {siteConfig?.title ? (
+                  <span className="font-bold uppercase tracking-wider text-zinc-900">
+                    {resolveLocalized(siteConfig.title)}
+                  </span>
+                ) : ''}
               </Link>
             </div>
             {/* Centered Navigation */}
@@ -181,7 +216,26 @@ export default function Navbar({ initialLinks = [], initialConfig = null }: Navb
       >
         <div className="flex flex-col h-full bg-white text-zinc-900 p-6">
             <div className="flex items-center justify-between mb-8">
-                <span className="text-xl font-bold uppercase tracking-wider">{siteConfig?.title ? resolveLocalized(siteConfig.title) : 'Menu'}</span>
+                <div className="flex items-center gap-3">
+                  {siteConfig && 'logo' in siteConfig && siteConfig.logo ? (
+                    <div className="flex items-center justify-center w-8 h-8 rounded-md overflow-hidden bg-white shadow-sm border border-zinc-200">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={getOptimizedOssUrl(
+                          siteConfig.logo as string,
+                          { width: 32, height: 32, format: 'webp', quality: 85 },
+                          ossConfig.accessMode === 'direct',
+                          ossConfig.customDomain
+                        )}
+                        alt="Company Logo"
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                  ) : null}
+                  <span className="text-xl font-bold uppercase tracking-wider">
+                    {siteConfig?.title ? resolveLocalized(siteConfig.title) : 'Menu'}
+                  </span>
+                </div>
             </div>
             
           <div className="space-y-2 flex-1">

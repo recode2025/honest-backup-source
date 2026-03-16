@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getSiteConfig } from '@/lib/config';
-import { PrismaPromise } from '@prisma/client';
+import { getSiteConfig, invalidateSiteConfigCache } from '@/lib/config';
+import { Prisma } from '@prisma/client';
 import { logOperation } from '@/lib/audit';
 
 export async function GET() {
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     
     // Body is an object like { title: '...', description: '...' }
     // We need to upsert each key
-    const operations: PrismaPromise<unknown>[] = [];
+    const operations: Prisma.PrismaPromise<unknown>[] = [];
     for (const [key, value] of Object.entries(body)) {
         if (key === 'oss_access_key_secret' && value === '******') {
             continue;
@@ -55,6 +55,7 @@ export async function POST(request: Request) {
 
     if (operations.length > 0) {
         await prisma.$transaction(operations);
+        invalidateSiteConfigCache();
         
         await logOperation({
             action: '更新网站配置',

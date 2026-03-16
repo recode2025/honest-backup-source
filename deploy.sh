@@ -21,12 +21,6 @@ echo "📦 [1/4] Building Next.js app locally..."
 npx prisma generate
 npm run build
 
-# Download Sharp Linux binaries (needed for Linux deployment) if missing
-if [ ! -d "node_modules/@img/sharp-linux-x64" ]; then
-  echo "⬇️  Downloading Sharp Linux binaries..."
-  npm install --force --no-save @img/sharp-linux-x64 --legacy-peer-deps
-fi
-
 echo "📂 [2/4] Preparing deployment package..."
 rm -rf dist
 mkdir -p dist
@@ -39,13 +33,14 @@ cp -r .next/standalone/.next dist/
 # Copy Prisma engines for Linux (Critical for cross-platform deployment)
 echo "🔧 Copying Prisma Linux engines..."
 mkdir -p dist/node_modules/.prisma/client
-cp node_modules/.prisma/client/libquery_engine-debian-openssl-*.so.node dist/node_modules/.prisma/client/
-cp node_modules/.prisma/client/schema.prisma dist/node_modules/.prisma/client/ 2>/dev/null || true
-
-# Copy Sharp Linux binaries (Critical for image optimization on Linux)
-echo "🖼️  Copying Sharp Linux binaries..."
-mkdir -p dist/node_modules/@img
-cp -r node_modules/@img/* dist/node_modules/@img/ 2>/dev/null || true
+# Support both npm and pnpm node_modules structures
+PRISMA_CLIENT_DIR=$(find node_modules -path "*/.prisma/client" -type d | head -1)
+if [ -n "$PRISMA_CLIENT_DIR" ]; then
+  cp "$PRISMA_CLIENT_DIR"/libquery_engine-debian-openssl-*.so.node dist/node_modules/.prisma/client/ 2>/dev/null || true
+  cp "$PRISMA_CLIENT_DIR"/schema.prisma dist/node_modules/.prisma/client/ 2>/dev/null || true
+else
+  echo "⚠️  Warning: Could not find .prisma/client directory"
+fi
 
 # Copy public assets
 cp -r public dist/public

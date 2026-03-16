@@ -1,12 +1,11 @@
 import { PrismaClient } from '@prisma/client';
-import type { PrismaClient as GeneratedPrismaClient } from '.prisma/client';
 
-const globalForPrisma = global as unknown as { prisma: GeneratedPrismaClient; prismaNew: GeneratedPrismaClient };
+const globalForPrisma = global as unknown as { prisma: PrismaClient };
 
-export const prisma: GeneratedPrismaClient =
-  globalForPrisma.prismaNew ||
-  (new PrismaClient({
-    log: ['query'],
-  }) as GeneratedPrismaClient);
+export const prisma =
+  globalForPrisma.prisma ||
+  new PrismaClient({
+    log: process.env.NODE_ENV === 'production' ? ['error'] : ['query'],
+  });
 
-if (process.env.NODE_ENV !== 'production') globalForPrisma.prismaNew = prisma;
+if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = prisma;
