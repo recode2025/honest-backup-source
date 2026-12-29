@@ -1,17 +1,20 @@
+import { categoryFields, contentInput } from '@/lib/content-policy';
+import { requestFailure, RequestError } from '@/lib/request-policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { logOperation } from '@/lib/audit';
-import { verifyToken, getPayloadString } from '@/lib/auth';
+import { getPayloadString } from '@/lib/auth';
+import { readManager } from '@/lib/session';
 import { cookies } from 'next/headers';
 
 // GET: List categories
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const categories = await prisma.category.findMany({
       orderBy: { order: 'asc' },
       include: {
         _count: {
-          select: { 
+          select: {
             products: true,
             children: true
           }
@@ -32,12 +35,12 @@ export async function POST(request: NextRequest) {
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    const user = await verifyToken(token);
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const body = await request.json();
-    const { name, slug, description, order, parentId } = body;
+    const user = await readManager(token);
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+    const { name, slug, description, order, parentId } = await contentInput(request, categoryFields);
 
     // Validate
     if (!name || !slug) {
@@ -50,15 +53,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Slug already exists' }, { status: 400 });
     }
 
-    const category = await prisma.category.create({
-      data: {
-        name,
-        slug,
-        description,
-        order: order || 0,
-        parentId: parentId || null,
-      },
-    });
+    const category = await prisma.$transaction(async tx => {
+      if (parentId) {
+        const parent = await tx.category.findUnique({ where: { id: parentId }, select: { parentId: true } });
+        if (parent?.parentId !== null) throw new RequestError(400, '请选择有效的一级分类');
+      }
+      return tx.category.create({ data: { name, slug, description, order, parentId } });
+    }, { isolationLevel: 'Serializable' });
 
     await logOperation({
       action: '创建分类',
@@ -71,7 +72,6 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: category });
   } catch (error) {
-    console.error('Error creating category:', error);
-    return NextResponse.json({ success: false, error: 'Failed to create category' }, { status: 500 });
+    return requestFailure(error);
   }
 }

@@ -10,7 +10,7 @@ resources:
       functionName: honest-website
       description: "Next.js Corporate Portal on Alibaba Cloud FC"
       runtime: custom.debian10
-      code: ./dist
+      code: ./.next/release
       customRuntimeConfig:
         command:
           - node
@@ -24,12 +24,9 @@ resources:
         NODE_ENV: production
         HOSTNAME: "0.0.0.0"
         PORT: "3000"
-        # 数据库配置示例 (请在部署前替换为实际值)
-        DB_HOST: "your-db-host.pg.rds.aliyuncs.com"
-        DB_PORT: "5432"
-        DB_USER: "your-username"
-        DB_PASSWORD: "your-password"
-        DB_NAME: "your-database-name"
+        # Inject DATABASE_URL, JWT_SECRET, APP_ORIGIN and CRON_SECRET
+        # through the deployment platform. Use OSS for persistent media.
+        SECURE_COOKIES: "true"
       # vpcConfig:
       #   securityGroupId: sg-xxx
       #   vSwitchIds:

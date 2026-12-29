@@ -91,16 +91,8 @@ async function checkProductImages() {
 
     console.log(`  需要转换的新闻图片: ${newsWithProxyImage} 个`);
 
-    // 5. 检查询价附件
-    const inquiryWithProxyDrawing = await prisma.inquiry.count({
-      where: {
-        drawingUrl: { contains: '/api/oss/proxy/' }
-      }
-    });
-
-    console.log(`  需要转换的询价附件: ${inquiryWithProxyDrawing} 个`);
-
-    const totalNeedConvert = mainImageCount + arrayImageCount + newsWithProxyImage + inquiryWithProxyDrawing;
+    // Inquiry drawings are private and must never be converted to direct links.
+    const totalNeedConvert = mainImageCount + arrayImageCount + newsWithProxyImage;
     console.log(`\n🎯 全部需要转换: ${totalNeedConvert} 个图片/文件`);
 
   } catch (error) {

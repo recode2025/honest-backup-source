@@ -1,202 +1,110 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, Button, Alert, Divider, Space, Typography } from 'antd';
+import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowLeft, CheckCircle2, CloudUpload, LoaderCircle, Settings2 } from 'lucide-react';
+import { ManagerPage, Panel } from '@/components/admin/ManagerUI';
+import { Button } from '@/components/ui/button';
 import OssUpload from '@/components/OssUpload';
 
-const { Title, Text, Paragraph } = Typography;
+type Props = { checkStorage: () => Promise<Record<string, string>> };
+type Result = { status: number; ok: boolean; details: string };
 
-export default function UploadTestPage() {
-  const [imageUrl, setImageUrl] = useState<string>('');
-  const [debugInfo, setDebugInfo] = useState<{
-    configStatus?: string;
-    uploadResponse?: any;
-    error?: string;
-  }>({});
+export default function UploadDebugPage({ checkStorage }: Props) {
+  const [config, setConfig] = useState<Record<string, string>>();
+  const [pending, setPending] = useState<'config' | 'upload'>();
+  const [error, setError] = useState('');
+  const [result, setResult] = useState<Result>();
+  const [imageUrl, setImageUrl] = useState('');
+  const [loaded, setLoaded] = useState<boolean>();
 
-  // 测试配置状态
-  const testConfig = async () => {
+  async function inspect() {
+    setPending('config');
+    setError('');
+    setConfig(undefined);
     try {
-      const response = await fetch('/api/config');
-      const config = await response.json();
-
-      console.log('当前配置:', config);
-
-      setDebugInfo(prev => ({
-        ...prev,
-        configStatus: JSON.stringify({
-          storage_provider: config.storage_provider || 'unknown',
-          oss_access_key_id: config.oss_access_key_id ? '已配置' : '未配置',
-          oss_bucket: config.oss_bucket || '未配置',
-          oss_region: config.oss_region || '未配置',
-          oss_access_mode: config.oss_access_mode || 'unknown'
-        }, null, 2)
-      }));
-    } catch (error) {
-      setDebugInfo(prev => ({
-        ...prev,
-        error: `配置检查失败: ${error}`
-      }));
+      setConfig(await checkStorage());
+    } catch {
+      setError('无法读取配置。请检查登录状态和数据库连接。');
+    } finally {
+      setPending(undefined);
     }
-  };
+  }
 
-  // 测试直接上传
-  const testDirectUpload = async () => {
+  async function upload() {
+    setPending('upload');
+    setResult(undefined);
     try {
-      // 创建一个测试文件
-      const testFile = new File(['test'], 'test.txt', { type: 'text/plain' });
-      const formData = new FormData();
-      formData.append('file', testFile);
-      formData.append('scope', 'private');
-
-      const response = await fetch('/api/oss/upload', {
-        method: 'POST',
-        body: formData,
+      const body = new FormData();
+      const png = await new Promise<Blob>((resolve, reject) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG')), 'image/png');
       });
-
-      const result = await response.json();
-
-      setDebugInfo(prev => ({
-        ...prev,
-        uploadResponse: {
-          status: response.status,
-          data: result
-        }
-      }));
-
-      if (response.ok) {
-        console.log('上传成功:', result);
-      } else {
-        console.error('上传失败:', result);
-      }
-    } catch (error) {
-      setDebugInfo(prev => ({
-        ...prev,
-        error: `直接上传测试失败: ${error}`
-      }));
+      body.append('file', png, 'test.png');
+      body.append('scope', 'private');
+      const response = await fetch('/api/oss/upload', { method: 'POST', body });
+      const data = await response.json();
+      setResult({ status: response.status, ok: response.ok && !!data.url, details: JSON.stringify(data, null, 2) });
+    } catch {
+      setResult({ status: 0, ok: false, details: '未收到有效响应。请检查网络连接及上传服务。' });
+    } finally {
+      setPending(undefined);
     }
-  };
-
-  // 处理图片URL变化的适配器函数
-  const handleImageUrlChange = (url: string | string[]) => {
-    if (Array.isArray(url)) {
-      setImageUrl(url[0] || '');
-    } else {
-      setImageUrl(url || '');
-    }
-  };
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <Title level={2}>图片上传问题诊断工具</Title>
-
-      <Space direction="vertical" size="large" style={{ width: '100%' }}>
-        {/* 配置检查 */}
-        <Card title="1. 存储配置检查">
-          <Space direction="vertical" style={{ width: '100%' }}>
-            <Button type="primary" onClick={testConfig}>
-              检查当前存储配置
-            </Button>
-
-            {debugInfo.configStatus && (
-              <Alert
-                message="当前配置"
-                description={
-                  <pre style={{ fontSize: '12px', marginTop: '8px' }}>
-                    {debugInfo.configStatus}
-                  </pre>
-                }
-                type="info"
-                showIcon
-              />
-            )}
-          </Space>
-        </Card>
-
-        {/* 直接API测试 */}
-        <Card title="2. 上传API测试">
-          <Space direction="vertical" style={{ width: '100%' }}>
-            <Button onClick={testDirectUpload}>
-              测试直接上传API (文本文件)
-            </Button>
-
-            {debugInfo.uploadResponse && (
-              <Alert
-                message={`上传测试结果 (状态: ${debugInfo.uploadResponse.status})`}
-                description={
-                  <pre style={{ fontSize: '12px', marginTop: '8px' }}>
-                    {JSON.stringify(debugInfo.uploadResponse.data, null, 2)}
-                  </pre>
-                }
-                type={debugInfo.uploadResponse.status === 200 ? "success" : "error"}
-                showIcon
-              />
-            )}
-          </Space>
-        </Card>
-
-        {/* 图片上传组件测试 */}
-        <Card title="3. 图片上传组件测试">
-          <Space direction="vertical" style={{ width: '100%' }}>
-            <Text>当前图片URL: {imageUrl || '未选择'}</Text>
-
-            <OssUpload
-              value={imageUrl}
-              onChange={handleImageUrlChange}
-              accept="image/*"
-              listType="picture-card"
-              maxCount={1}
-            />
-
-            {imageUrl && (
-              <div>
-                <Paragraph>生成的URL: <code>{imageUrl}</code></Paragraph>
-                <img
-                  src={imageUrl}
-                  alt="上传的图片"
-                  style={{ maxWidth: 200, maxHeight: 200, border: '1px solid #ddd' }}
-                  onLoad={() => console.log('图片加载成功')}
-                  onError={(e) => console.error('图片加载失败:', e)}
-                />
+    <ManagerPage title="上传诊断" className="max-w-4xl"
+      actions={<Button asChild variant="outline"><Link href="/manager/settings"><ArrowLeft aria-hidden />返回设置</Link></Button>}>
+      <Panel title="存储配置" description="检查已保存的存储方式和服务器实际使用的配置。">
+        <Button onClick={inspect} disabled={!!pending}>
+          {pending === 'config' ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden /> : <Settings2 aria-hidden />}
+          检查配置
+        </Button>
+        {error && <p className="mt-4 text-sm text-destructive" role="alert">{error}</p>}
+        {config && (
+          <dl className="mt-5 divide-y text-sm" aria-live="polite">
+            {Object.entries(config).map(([name, value]) => (
+              <div key={name} className="grid grid-cols-[auto_1fr] items-center gap-5 py-3">
+                <dt className="text-muted-foreground">{name}</dt>
+                <dd className="text-right font-medium wrap-anywhere">{value}</dd>
               </div>
-            )}
-          </Space>
-        </Card>
-
-        {/* 错误信息 */}
-        {debugInfo.error && (
-          <Alert
-            message="错误信息"
-            description={debugInfo.error}
-            type="error"
-            showIcon
-            closable
-          />
+            ))}
+          </dl>
         )}
+      </Panel>
 
-        <Divider />
+      <Panel title="上传接口" description="测试会在当前存储位置写入一张 1 × 1 像素的 PNG 图片。">
+        <Button variant="outline" onClick={upload} disabled={!!pending}>
+          {pending === 'upload' ? <LoaderCircle className="motion-safe:animate-spin" aria-hidden /> : <CloudUpload aria-hidden />}
+          上传测试文件
+        </Button>
+        {result && (
+          <div role="status" className="mt-4 space-y-2">
+            <p className={result.ok ? 'font-medium' : 'text-destructive'}>
+              {result.ok ? '上传成功' : '上传失败'} {result.status > 0 && '· HTTP ' + result.status}
+            </p>
+            <pre className="overflow-x-auto rounded-xl bg-muted p-4 text-sm">{result.details}</pre>
+          </div>
+        )}
+      </Panel>
 
-        <Card title="诊断说明" type="inner">
-          <Paragraph>
-            <Text strong>问题症状：</Text> 上传显示成功，但前台和后台都不显示图片
-          </Paragraph>
-
-          <Paragraph>
-            <Text strong>可能原因：</Text>
-          </Paragraph>
-          <ul>
-            <li>OSS 配置不完整或错误</li>
-            <li>存储模式配置问题 (OSS vs 本地存储)</li>
-            <li>返回的 URL 路径不正确</li>
-            <li>图片访问权限问题</li>
-            <li>Nginx 代理配置问题</li>
-          </ul>
-
-          <Paragraph>
-            请依次执行上述测试，并检查浏览器控制台的错误信息。
-          </Paragraph>
-        </Card>
-      </Space>
-    </div>
+      <Panel title="图片显示" description="上传一张图片，检查返回的地址能否正常打开。移除预览后，文件仍会保存在服务器。">
+        <OssUpload value={imageUrl} listType="text" onChange={value => {
+          setLoaded(undefined);
+          setImageUrl(Array.isArray(value) ? value[0] || '' : value);
+        }} />
+        {imageUrl && (
+          <div className="mt-4 space-y-4 text-sm" role="status">
+            <code className="block rounded-xl bg-muted p-4 wrap-anywhere">{imageUrl}</code>
+            <Image src={imageUrl} width={260} height={180} alt="已上传的测试图片" unoptimized
+              className="h-44 max-w-full rounded-xl object-contain" onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />
+            {loaded === true && <p className="flex items-center gap-2"><CheckCircle2 className="size-4 text-primary" aria-hidden />图片加载成功</p>}
+            {loaded === false && <p className="text-destructive">图片加载失败。请核对图片路径、访问权限和反向代理设置。</p>}
+          </div>
+        )}
+      </Panel>
+    </ManagerPage>
   );
 }

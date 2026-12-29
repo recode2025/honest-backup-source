@@ -1,206 +1,120 @@
 'use client';
 
-import { PageContainer, ProTable, ActionType, ProColumns, ModalForm, ProFormText, ProFormSelect } from '@ant-design/pro-components';
-import { Button, message } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { useRef, useState } from 'react';
+import { getPasswordError as validatePassword } from '@/lib/password-policy';
+import { useState } from 'react';
+import { Pencil, Plus, ShieldCheck, Trash2, UserRound } from 'lucide-react';
+import { toast } from 'sonner';
+import { Choice, EditorDialog, Results, SearchField, writeContent } from '@/components/admin/ContentUI';
+import { ConfirmDelete, Field, ManagerPage, Pagination, Panel, managerRequest, useManagerData } from '@/components/admin/ManagerUI';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
-type UserItem = {
-  id: number;
-  username: string;
-  role: 'ADMIN' | 'EDITOR';
-  createdAt: string;
-  password?: string;
-};
+type User = { id: number; username: string; role: 'ADMIN' | 'EDITOR'; createdAt: string };
+const roles = { ADMIN: '管理员', EDITOR: '编辑' };
+const pageSize = 10;
 
-export default function UserManagement() {
-  const actionRef = useRef<ActionType>(null);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [currentRow, setCurrentRow] = useState<UserItem | undefined>(undefined);
-  const getPasswordError = (value: string) => {
-    if (value.length < 8 || value.length > 64) return '密码需为8-64位';
-    if (!/[A-Z]/.test(value)) return '密码需包含大写字母';
-    if (!/[a-z]/.test(value)) return '密码需包含小写字母';
-    if (!/\d/.test(value)) return '密码需包含数字';
-    if (!/[^A-Za-z0-9]/.test(value)) return '密码需包含特殊字符';
-    return '';
-  };
+function UserEditor({ user, close, refresh }: { user?: User; close: () => void; refresh: () => void }) {
+  const [username, setUsername] = useState(user?.username || '');
+  const [password, setPassword] = useState('');
+  const [role, setRole] = useState<string>(user?.role || 'EDITOR');
+  const issue = password && validatePassword(password);
 
-  const handleEdit = (record: UserItem) => {
-    setCurrentRow(record);
-    setModalVisible(true);
-  };
-
-  const handleAdd = () => {
-    setCurrentRow(undefined);
-    setModalVisible(true);
-  };
-
-  const handleSave = async (values: UserItem) => {
-    try {
-      const method = currentRow ? 'PUT' : 'POST';
-      const url = currentRow ? `/api/users/${currentRow.id}` : '/api/users';
-      const payload = { ...values };
-      if (currentRow && !payload.password) {
-        delete payload.password;
-      }
-      
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const result = await res.json().catch(() => ({}));
-
-      if (res.ok) {
-        message.success('保存成功');
-        setModalVisible(false);
-        actionRef.current?.reload();
-        return true;
-      } else {
-        message.error(result.error || '保存失败');
-        return false;
-      }
-    } catch (error) {
-      console.error(error);
-      message.error('保存失败');
-      return false;
+  async function save() {
+    if (!username.trim()) throw new Error('请输入用户名');
+    if (issue) throw new Error(issue);
+    const result = await writeContent<{ signInRequired?: boolean }>(user ? '/api/users/' + user.id : '/api/users', {
+      username: username.trim(),
+      password: password || undefined,
+      role,
+    }, user ? 'PUT' : 'POST');
+    if (result.signInRequired) {
+      toast.success('密码已更新，请重新登录');
+      window.location.replace('/manager/login');
+      return;
     }
-  };
-
-  const columns: ProColumns<UserItem>[] = [
-    {
-      title: '用户名',
-      dataIndex: 'username',
-      formItemProps: {
-        rules: [{ required: true, message: '必填项' }],
-      },
-    },
-    {
-      title: '角色',
-      dataIndex: 'role',
-      valueEnum: {
-        ADMIN: { text: '管理员', status: 'Success' },
-        EDITOR: { text: '编辑', status: 'Warning' },
-      },
-      formItemProps: {
-        rules: [{ required: true, message: '必填项' }],
-      },
-    },
-    {
-      title: '创建时间',
-      dataIndex: 'createdAt',
-      valueType: 'dateTime',
-      hideInForm: true,
-      search: false,
-    },
-    {
-      title: '操作',
-      valueType: 'option',
-      render: (_, record) => [
-        <Button
-          key="edit"
-          type="text"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        >
-          编辑
-        </Button>,
-        <Button
-          key="delete"
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          disabled={record.id === 1}
-          onClick={async () => {
-             try {
-               const res = await fetch(`/api/users/${record.id}`, { method: 'DELETE' });
-               if (res.ok) {
-                 message.success('删除成功');
-                 actionRef.current?.reload();
-               } else {
-                 const data = await res.json();
-                 message.error(data.error || '删除失败');
-               }
-             } catch {
-               message.error('删除失败');
-             }
-          }}
-        >
-          删除
-        </Button>,
-      ],
-    },
-  ];
+    toast.success(user ? '用户信息已保存' : '用户已创建');
+    refresh();
+  }
 
   return (
-    <PageContainer 
-      title="用户管理"
-      header={{
-        style: { paddingBottom: 16 }
-      }}
-    >
-      <ProTable<UserItem>
-        headerTitle="用户列表"
-        actionRef={actionRef}
-        rowKey="id"
-        search={false}
-        toolBarRender={() => [
-          <Button key="button" icon={<PlusOutlined />} type="primary" onClick={handleAdd}>
-            新增用户
-          </Button>,
-        ]}
-        request={async () => {
-          const res = await fetch('/api/users');
-          const result = await res.json();
-          return {
-            data: result.data,
-            success: result.success,
-          };
-        }}
-        columns={columns}
-      />
-      
-      <ModalForm<UserItem>
-        title={currentRow ? "编辑用户" : "新增用户"}
-        open={modalVisible}
-        onOpenChange={setModalVisible}
-        onFinish={handleSave}
-        initialValues={currentRow}
-      >
-        <ProFormText
-          name="username"
-          label="用户名"
-          placeholder="请输入用户名"
-          disabled={!!currentRow} 
-          rules={[{ required: true }]}
-        />
-        <ProFormText.Password
-          name="password"
-          label="密码"
-          placeholder={currentRow ? "留空则不修改" : "请输入密码"}
-          rules={[
-            {
-              validator: (_, value: string) => {
-                if (!value) {
-                  return currentRow ? Promise.resolve() : Promise.reject(new Error('请输入密码'));
-                }
-                const errorText = getPasswordError(value);
-                return errorText ? Promise.reject(new Error(errorText)) : Promise.resolve();
-              },
-            },
-          ]}
-        />
-        <ProFormSelect
-          name="role"
-          label="角色"
-          valueEnum={{
-            ADMIN: '管理员',
-            EDITOR: '编辑',
-          }}
-          rules={[{ required: true }]}
-        />
-      </ModalForm>
-    </PageContainer>
+    <EditorDialog title={user ? '编辑用户' : '新增用户'} confirm={user ? '保存更改' : '创建用户'}
+      description="管理员可访问全部功能，编辑仅可管理产品。" onSave={save} onClose={close}>
+      <Field label="用户名" htmlFor="username">
+        <Input required maxLength={80} id="username" value={username} disabled={!!user}
+          autoComplete="off" onChange={event => setUsername(event.target.value)} />
+      </Field>
+      <Field label={user ? '新密码' : '密码'} htmlFor="password"
+        hint="使用 8 至 64 位字符，包含大小写字母、数字和特殊字符。">
+        <Input type="password" id="password" value={password} required={!user}
+          placeholder={user ? '留空则保留当前密码' : '输入初始密码'} autoComplete="new-password"
+          onChange={event => setPassword(event.target.value)} aria-invalid={Boolean(issue)} />
+        {issue && <p className="text-sm text-destructive" aria-live="polite">{issue}</p>}
+      </Field>
+      <Choice label="角色" value={role} onChange={setRole}
+        options={Object.entries(roles).map(([value, label]) => ({ value, label }))} />
+    </EditorDialog>
+  );
+}
+
+export default function UserManagement() {
+  const { data, loading, error, refresh } = useManagerData<{ data: User[] }>('/api/users');
+  const [editing, setEditing] = useState<User | 'new' | null>(null);
+  const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const users = (data?.data || []).filter(user => user.username.toLowerCase().includes(query.trim().toLowerCase()));
+  const currentPage = Math.min(page, Math.max(1, Math.ceil(users.length / pageSize)));
+  const visible = users.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  async function remove(user: User) {
+    await managerRequest('/api/users/' + user.id, { method: 'DELETE' });
+    toast.success('用户已删除');
+    refresh();
+  }
+
+  return (
+    <ManagerPage title="用户管理" actions={<Button onClick={() => setEditing('new')}><Plus />新增用户</Button>}>
+      <Panel className="p-0 md:p-0">
+        <div className="border-b p-4 sm:px-5">
+          <SearchField label="搜索用户名" value={query} onChange={value => { setQuery(value); setPage(1); }} />
+        </div>
+        <Results loading={loading} error={error} refresh={refresh}
+          empty={!users.length ? (query ? '没有匹配的用户' : '暂无用户') : undefined}>
+          <ul className="divide-y">
+            {visible.map(user => {
+              const Icon = user.role === 'ADMIN' ? ShieldCheck : UserRound;
+              return (
+                <li key={user.id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5">
+                  <div className="hidden size-10 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground sm:grid" aria-hidden>
+                    <Icon className="size-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-medium">{user.username}</h2>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{roles[user.role]}</span>
+                    </div>
+                    <div className="mt-1 text-[0.8125rem] text-muted-foreground">
+                      创建于 <time dateTime={user.createdAt}>{new Date(user.createdAt).toLocaleString('zh-CN')}</time>
+                    </div>
+                  </div>
+                  <div className="flex gap-1">
+                    <Button variant="ghost" size="icon" aria-label={'编辑 ' + user.username} title="编辑" onClick={() => setEditing(user)}>
+                      <Pencil />
+                    </Button>
+                    <ConfirmDelete title="删除用户？" description={'「' + user.username + '」将无法再登录后台。删除后无法恢复。'}
+                      onConfirm={() => remove(user)}>
+                      <Button variant="ghost" size="icon" aria-label={'删除 ' + user.username}
+                        disabled={user.id === 1} title={user.id === 1 ? '无法删除初始管理员' : '删除'}
+                        className="text-destructive hover:text-destructive"><Trash2 /></Button>
+                    </ConfirmDelete>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <Pagination page={currentPage} pageSize={pageSize} total={users.length} onChange={setPage} />
+        </Results>
+      </Panel>
+      {editing && <UserEditor user={editing === 'new' ? undefined : editing} close={() => setEditing(null)} refresh={refresh} />}
+    </ManagerPage>
   );
 }

@@ -1,0 +1,27 @@
+# Only files required for the build enter the Docker context.
+**
+!package.json
+!package-lock.json
+!next.config.ts
+!tsconfig.json
+!postcss.config.mjs
+!components.json
+!src/
+!src/**
+!messages/
+!messages/**
+!prisma/
+!prisma/schema.prisma
+!prisma/migrations/
+!prisma/migrations/**
+!scripts/
+!scripts/build-dist.js
+!ecosystem.config.js
+!public/
+!public/**
+public/uploads/**
+**/.env*
+**/.private/**
+**/*.pem
+**/*.key
+**/*.log

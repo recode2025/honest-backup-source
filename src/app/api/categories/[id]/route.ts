@@ -1,15 +1,18 @@
+import { categoryFields, contentInput, checkParents } from '@/lib/content-policy';
+import { requestFailure } from '@/lib/request-policy';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { logOperation } from '@/lib/audit';
-import { verifyToken, getPayloadString } from '@/lib/auth';
+import { getPayloadString } from '@/lib/auth';
+import { readManager } from '@/lib/session';
 import { cookies } from 'next/headers';
 
 // PUT: Update category
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const categoryId = parseInt(id);
-    if (isNaN(categoryId)) {
+    const categoryId = Number(id);
+    if (!Number.isSafeInteger(categoryId) || categoryId <= 0 || categoryId > 2147483647) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
@@ -17,12 +20,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    const user = await verifyToken(token);
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const body = await request.json();
-    const { name, slug, description, order, parentId } = body;
+    const user = await readManager(token);
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
+    const { name, slug, description, order, parentId } = await contentInput(request, categoryFields.partial());
 
     // Check uniqueness if slug changed
     if (slug) {
@@ -32,21 +35,13 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
         }
     }
 
-    // Prevent circular reference if updating parentId
-    if (parentId && parentId === categoryId) {
-        return NextResponse.json({ error: 'Cannot set category as its own parent' }, { status: 400 });
-    }
-
-    const category = await prisma.category.update({
-      where: { id: categoryId },
-      data: {
-        name,
-        slug,
-        description,
-        order,
-        parentId,
-      },
-    });
+    const category = await prisma.$transaction(async tx => {
+      if (parentId !== undefined) {
+        const all = await tx.category.findMany({ select: { id: true, parentId: true } });
+        checkParents(all, [{ id: categoryId, parentId }]);
+      }
+      return tx.category.update({ where: { id: categoryId }, data: { name, slug, description, order, parentId } });
+    }, { isolationLevel: 'Serializable' });
 
     await logOperation({
       action: '更新分类',
@@ -59,8 +54,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({ success: true, data: category });
   } catch (error) {
-    console.error('Error updating category:', error);
-    return NextResponse.json({ success: false, error: 'Failed to update category' }, { status: 500 });
+    return requestFailure(error);
   }
 }
 
@@ -68,8 +62,8 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const categoryId = parseInt(id);
-    if (isNaN(categoryId)) {
+    const categoryId = Number(id);
+    if (!Number.isSafeInteger(categoryId) || categoryId <= 0 || categoryId > 2147483647) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
@@ -77,9 +71,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    const user = await verifyToken(token);
+
+    const user = await readManager(token);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     // Check if products exist in this category
     const productsCount = await prisma.product.count({

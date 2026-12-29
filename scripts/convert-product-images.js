@@ -3,17 +3,16 @@ const { PrismaClient } = require('@prisma/client');
 const prisma = new PrismaClient();
 
 function convertProxyUrlToDirectUrl(proxyUrl) {
-  if (!proxyUrl || !proxyUrl.includes('/api/oss/proxy/')) {
-    return proxyUrl; // 已经是直接URL或无效URL，不需要转换
-  }
-
-  // 提取对象路径：/api/oss/proxy/uploads/xxx.png-webp -> uploads/xxx.png-webp
-  const objectPath = proxyUrl.replace(/.*\/api\/oss\/proxy\//, '');
-
-  // 生成直接OSS URL
-  const directUrl = `https://resor-honest.oss-cn-beijing.aliyuncs.com/${objectPath}`;
-
-  return directUrl;
+  const prefix = '/api/oss/proxy/';
+  if (!proxyUrl?.startsWith(prefix)) return proxyUrl;
+  const objectPath = proxyUrl.slice(prefix.length);
+  const { publicImageKey, httpsOrigin } = require('../src/lib/media-policy.ts');
+  if (!publicImageKey(objectPath)) return proxyUrl;
+  const { OSS_CUSTOM_DOMAIN, OSS_BUCKET, OSS_REGION } = process.env;
+  const origin = httpsOrigin(OSS_CUSTOM_DOMAIN || (OSS_BUCKET && OSS_REGION &&
+    'https://' + OSS_BUCKET + '.' + OSS_REGION + '.aliyuncs.com'));
+  if (!origin) throw new Error('Configure OSS_CUSTOM_DOMAIN or OSS_BUCKET and OSS_REGION.');
+  return origin + '/' + objectPath;
 }
 
 async function convertProductImages(dryRun = true) {
@@ -130,38 +129,7 @@ async function convertProductImages(dryRun = true) {
       console.log();
     }
 
-    // 4. 转换询价附件
-    console.log('📎 处理询价附件...');
-    const inquiriesWithProxyDrawing = await prisma.inquiry.findMany({
-      where: {
-        drawingUrl: { contains: '/api/oss/proxy/' }
-      },
-      select: {
-        id: true,
-        name: true,
-        drawingUrl: true,
-        drawingName: true
-      }
-    });
-
-    for (const inquiry of inquiriesWithProxyDrawing) {
-      const newDrawingUrl = convertProxyUrlToDirectUrl(inquiry.drawingUrl);
-
-      updates.push({
-        table: 'Inquiry',
-        id: inquiry.id,
-        field: 'drawingUrl',
-        name: `${inquiry.name} - ${inquiry.drawingName}`,
-        oldValue: inquiry.drawingUrl,
-        newValue: newDrawingUrl
-      });
-
-      console.log(`  ID:${inquiry.id} - ${inquiry.name} (${inquiry.drawingName})`);
-      console.log(`    原URL: ${inquiry.drawingUrl}`);
-      console.log(`    新URL: ${newDrawingUrl}`);
-      console.log();
-    }
-
+    // Private customer drawings are never included in public media conversions.
     // 5. 执行更新或显示统计
     console.log(`📊 统计结果: 共 ${updates.length} 项需要更新`);
 
@@ -183,11 +151,7 @@ async function convertProductImages(dryRun = true) {
               where: { id: update.id },
               data: { [update.field]: update.newValue }
             });
-          } else if (update.table === 'Inquiry') {
-            await prisma.inquiry.update({
-              where: { id: update.id },
-              data: { [update.field]: update.newValue }
-            });
+
           }
 
           console.log(`✅ ${update.table} ID:${update.id} - ${update.name}`);
@@ -197,11 +161,12 @@ async function convertProductImages(dryRun = true) {
       }
 
       console.log(`\n🎉 转换完成! 成功更新 ${updates.length} 项记录`);
-      console.log('现在所有产品、新闻、询价图片都使用直接OSS URL了！');
+      console.log('现在产品和新闻图片都使用直接OSS URL了！');
     }
 
-  } catch (error) {
-    console.error('❌ 错误:', error);
+  } catch {
+    console.error("检查数据库和 OSS 配置后重试。");
+    process.exitCode = 1;
   } finally {
     await prisma.$disconnect();
   }

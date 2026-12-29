@@ -1,19 +1,10 @@
 import { headers } from 'next/headers';
 import { prisma } from './prisma';
 import { Prisma } from '@prisma/client';
+import { clientAddress } from './request-policy';
 
 export async function getClientIp() {
-  const headersList = await headers();
-  // Aliyun CDN usually uses 'x-forwarded-for' or 'ali-cdn-real-ip'
-  const aliRealIp = headersList.get('ali-cdn-real-ip');
-  if (aliRealIp) return aliRealIp;
-
-  const forwardedFor = headersList.get('x-forwarded-for');
-  if (forwardedFor) {
-    return forwardedFor.split(',')[0].trim();
-  }
-
-  return headersList.get('x-real-ip') || 'unknown';
+  return clientAddress(await headers());
 }
 
 export async function logOperation(params: {
@@ -27,7 +18,7 @@ export async function logOperation(params: {
   try {
     const ip = await getClientIp();
     const headersList = await headers();
-    const userAgent = headersList.get('user-agent') || undefined;
+    const userAgent = headersList.get('user-agent')?.slice(0, 512);
 
     await prisma.operationLog.create({
       data: {

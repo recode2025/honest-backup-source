@@ -1,63 +1,44 @@
+import { cookies } from "next/headers"
+import { prisma } from "@/lib/prisma"
+import { readManager } from "@/lib/session"
+import { logOperation } from "@/lib/audit"
+import { siteOrigin } from "@/lib/site-metadata"
+import { readJsonObject, RequestError, requestFailure } from "@/lib/request-policy"
 
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { cookies } from 'next/headers';
-import { verifyToken } from '@/lib/auth';
-import { logOperation } from '@/lib/audit';
-
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token')?.value;
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const user = await verifyToken(token);
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const { baiduToken, urls } = await req.json();
-    
-    if (!baiduToken || !urls) {
-      return NextResponse.json({ success: false, message: 'Missing token or URLs' }, { status: 400 });
+    const token = (await cookies()).get("admin_token")?.value
+    const user = token && await readManager(token)
+    if (!user || user.role !== "admin") throw new RequestError(401, "Unauthorized")
+    const { baiduToken, urls } = await readJsonObject(request, 256 * 1024)
+    const secret = baiduToken && baiduToken !== "******" ? baiduToken :
+      (await prisma.siteSetting.findUnique({ where: { key: "baidu_push_token" } }))?.value
+    if (!secret || typeof secret !== "string" || secret.length > 1024 || typeof urls !== "string") {
+      throw new RequestError(400, "请填写推送令牌和链接")
     }
-
-    const urlList = urls.split('\n').map((u: string) => u.trim()).filter((u: string) => u);
-    
-    if (urlList.length === 0) {
-      return NextResponse.json({ success: false, message: 'No valid URLs' });
-    }
-
-    // Get site domain from config or assume
-    // Ideally we should get it from SiteSetting or Env
-    const siteConfig = await prisma.siteSetting.findUnique({ where: { key: 'siteUrl' } });
-    const siteUrl = siteConfig?.value || 'https://honest-website.vercel.app'; // Fallback
-
-    // Push to Baidu
-    const baiduApi = `http://data.zz.baidu.com/urls?site=${siteUrl}&token=${baiduToken}`;
-    
-    const baiduRes = await fetch(baiduApi, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain' },
-      body: urlList.join('\n'),
-    });
-
-    const baiduResult = await baiduRes.json();
-
-// Log the operation
+    const origin = await siteOrigin()
+    const list = [...new Set(urls.split("\n").map(line => line.trim()).filter(Boolean))]
+    if (!list.length || list.length > 500 || list.some(link => {
+      if (!URL.canParse(link) || link.length > 2048 || /[\r\n]/.test(link)) return true
+      const url = new URL(link)
+      return url.origin !== origin || url.username || url.password || !/^\/(en|zh|ja)(\/|$)/.test(url.pathname)
+    })) throw new RequestError(400, "请填写当前站点的公开页面地址，每批最多 500 条")
+    const endpoint = new URL("https://data.zz.baidu.com/urls")
+    endpoint.searchParams.set("site", origin)
+    endpoint.searchParams.set("token", secret)
+    const response = await fetch(endpoint, {
+      method: "POST", headers: { "Content-Type": "text/plain" }, body: list.join("\n"),
+      redirect: "error", signal: AbortSignal.timeout(10000), cache: "no-store",
+    })
+    const data = await response.json()
+    const success = response.ok && !data?.error
     await logOperation({
-      action: 'SEO推送',
-      details: { baiduResult, urls: urlList },
-      status: baiduRes.ok ? 200 : 500,
-      operator: (user as { username?: string }).username || 'system',
-      method: 'POST',
-      path: '/api/seo/push',
-    });
-
-    return NextResponse.json({ 
-      success: true, 
-      result: baiduResult 
-    });
-
+      action: "SEO推送", details: { count: list.length }, status: success ? 200 : 502,
+      operator: user.username, method: "POST", path: "/api/seo/push",
+    })
+    if (!success) throw new RequestError(502, "推送失败，请检查站点地址和令牌")
+    return Response.json({ success, result: { success: typeof data.success === "number" ? data.success : undefined } })
   } catch (error) {
-    console.error('SEO Push error:', error);
-    return NextResponse.json({ success: false, message: 'Internal Error' }, { status: 500 });
+    return requestFailure(error)
   }
 }

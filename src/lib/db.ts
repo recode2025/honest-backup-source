@@ -21,15 +21,5 @@ const getPool = () => {
 };
 
 export const query = async (text: string, params?: unknown[]) => {
-  const start = Date.now();
-  const pool = getPool();
-  try {
-    const res = await pool.query(text, params);
-    const duration = Date.now() - start;
-    console.log('executed query', { text, duration, rows: res.rowCount });
-    return res;
-  } catch (error) {
-    console.error('Error executing query', { text, error });
-    throw error;
-  }
+  return getPool().query(text, params);
 };

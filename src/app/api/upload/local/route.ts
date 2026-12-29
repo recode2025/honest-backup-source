@@ -1,36 +1,18 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { writeFile, mkdir } from 'fs/promises';
-import path from 'path';
+import { managerRole } from "@/lib/session"
+import { saveLocalFile } from "@/lib/local-storage"
+import { parseFile, checkFile, reserveUpload, uploadFailure } from "@/lib/upload-policy"
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
+  if (!await managerRole()) return Response.json({ error: "Unauthorized" }, { status: 401 })
+  const release = reserveUpload()
+  if (!release) return Response.json({ error: "上传繁忙，请稍后重试" }, { status: 429 })
   try {
-    const formData = await request.formData();
-    const file = formData.get('file') as File;
-
-    if (!file) {
-      return NextResponse.json({ error: 'No file uploaded' }, { status: 400 });
-    }
-
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const ext = path.parse(file.name).ext || '';
-    const baseName = path.parse(file.name).name.replace(/[^a-zA-Z0-9.-]/g, '_');
-    const filename = `${Date.now()}_${baseName}${ext}`;
-    const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-    
-    // Ensure dir exists
-    try {
-        await mkdir(uploadDir, { recursive: true });
-    } catch (e) {
-        // ignore exists error
-    }
-
-    const filepath = path.join(uploadDir, filename);
-    
-    await writeFile(filepath, buffer);
-
-    return NextResponse.json({ url: `/uploads/${filename}` });
+    const { file } = await parseFile(request)
+    await checkFile(file, false)
+    return Response.json(await saveLocalFile(file))
   } catch (error) {
-    console.error('Local upload error:', error);
-    return NextResponse.json({ error: 'Upload failed' }, { status: 500 });
+    return uploadFailure(error)
+  } finally {
+    release()
   }
 }

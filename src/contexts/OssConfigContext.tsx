@@ -1,73 +1,23 @@
-'use client';
+"use client"
 
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from "react"
 
 interface OssConfig {
-  accessMode: 'direct' | 'proxy';
-  customDomain?: string;
-  isLoading: boolean;
+  accessMode: "direct" | "proxy"
+  customDomain?: string
+  isLoading: boolean
 }
+const OssConfigContext = createContext<OssConfig>({ accessMode: "direct", isLoading: false })
+export const useOssConfig = () => useContext(OssConfigContext)
 
-const OssConfigContext = createContext<OssConfig>({
-  accessMode: 'direct',
-  customDomain: undefined,
-  isLoading: true,
-});
-
-export const useOssConfig = () => useContext(OssConfigContext);
-
-interface OssConfigProviderProps {
-  children: ReactNode;
-}
-
-export function OssConfigProvider({ children }: OssConfigProviderProps) {
-  const [config, setConfig] = useState<OssConfig>({
-    accessMode: 'direct',
-    customDomain: undefined,
-    isLoading: true,
-  });
-
-  useEffect(() => {
-    const fetchConfig = async () => {
-      try {
-        const response = await fetch('/api/config');
-        if (response.ok) {
-          const data = await response.json();
-          setConfig({
-            accessMode: data.oss_access_mode === 'proxy' ? 'proxy' : 'direct',
-            customDomain: data.oss_domain || undefined,
-            isLoading: false,
-          });
-        } else {
-          setConfig(prev => ({ ...prev, isLoading: false }));
-        }
-      } catch (error) {
-        console.error('Failed to fetch OSS config:', error);
-        setConfig(prev => ({ ...prev, isLoading: false }));
-      }
-    };
-
-    fetchConfig();
-
-    // Listen for visibility change to refresh config when coming back from admin panel
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchConfig();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', fetchConfig);
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', fetchConfig);
-    };
-  }, []);
-
+export function OssConfigProvider({ children, initialMode, domain }: {
+  children: ReactNode; initialMode?: string; domain?: string
+}) {
   return (
-    <OssConfigContext.Provider value={config}>
+    <OssConfigContext.Provider value={{
+      accessMode: initialMode === "proxy" ? "proxy" : "direct", customDomain: domain, isLoading: false,
+    }}>
       {children}
     </OssConfigContext.Provider>
-  );
+  )
 }

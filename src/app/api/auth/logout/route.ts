@@ -1,35 +1,24 @@
-import { NextResponse } from 'next/server';
-import { logOperation } from '@/lib/audit';
-import { cookies } from 'next/headers';
-import { verifyToken, getPayloadString } from '@/lib/auth';
+import { NextRequest, NextResponse } from "next/server"
+import { logOperation } from "@/lib/audit"
+import { prisma } from "@/lib/prisma"
+import { validateSession } from "@/lib/session"
+import { allowedOrigin, sessionCookie } from "@/lib/request-policy"
 
-export async function POST() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_token')?.value;
-  let username = 'unknown';
-  
-  if (token) {
-    const user = await verifyToken(token);
-    if (user) {
-        username = getPayloadString(user, 'username') || 'unknown';
-    }
+export async function POST(request: NextRequest) {
+  if (!allowedOrigin(request.headers)) return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+  const token = request.cookies.get("admin_token")?.value
+  const user = token ? await validateSession(token) : null
+  if (user) {
+    // Invalidate the entire previous account version, including other devices.
+    await prisma.user.updateMany({
+      where: { id: user.id, updatedAt: new Date(user.version) },
+      data: { updatedAt: new Date(Math.max(Date.now(), user.version + 1)) },
+    })
+    await logOperation({
+      action: "管理员退出登录", status: 200, operator: user.username, method: "POST", path: "/api/auth/logout",
+    })
   }
-
-  await logOperation({
-      action: '管理员退出登录',
-      status: 200,
-      operator: username,
-      method: 'POST',
-      path: '/api/auth/logout'
-  });
-
-  const response = NextResponse.json({ success: true });
-  response.cookies.set('admin_token', '', {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production' && process.env.SECURE_COOKIES === 'true',
-    sameSite: 'lax',
-    maxAge: 0,
-    path: '/',
-  });
-  return response;
+  const response = NextResponse.json({ success: true })
+  response.cookies.set("admin_token", "", sessionCookie(0))
+  return response
 }

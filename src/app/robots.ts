@@ -1,26 +1,11 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next"
+import { siteOrigin } from "@/lib/site-metadata"
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.honest.ln.cn';
+export const dynamic = "force-dynamic"
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
-    rules: [
-      {
-        userAgent: '*',
-        allow: '/',
-        disallow: ['/manager/', '/api/'],
-      },
-      {
-        userAgent: 'Googlebot',
-        allow: '/',
-        disallow: ['/manager/', '/api/'],
-      },
-      {
-        userAgent: 'Bingbot',
-        allow: '/',
-        disallow: ['/manager/', '/api/'],
-      },
-    ],
-    sitemap: `${baseUrl}/sitemap.xml`,
-  };
+    rules: { userAgent: "*", allow: "/", disallow: ["/manager/", "/api/"] },
+    sitemap: (await siteOrigin()) + "/sitemap.xml",
+  }
 }

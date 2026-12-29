@@ -1,36 +1,32 @@
-import React from 'react';
-import AntdRegistry from '@/lib/AntdRegistry';
+import { cookies } from 'next/headers';
+import { validateSession } from '@/lib/session';
+import { getSiteConfig } from '@/lib/config';
+import { OssConfigProvider } from '@/contexts/OssConfigContext';
+import UrlCleaner from '@/components/UrlCleaner';
 import AdminClientLayout from './AdminClientLayout';
 import '../globals.css';
-import { getSiteConfig } from '@/lib/config';
-import UrlCleaner from "@/components/UrlCleaner";
-import { cookies } from 'next/headers';
-import { verifyToken } from '@/lib/auth';
+import './manager.css';
 
 export const metadata = {
-  title: '后台管理系统',
+  title: 'HONEST · 管理后台',
+  robots: { index: false, follow: false },
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const siteConfig = await getSiteConfig();
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_token')?.value;
-  let user = null;
+  const token = (await cookies()).get('admin_token')?.value;
+  const payload = token ? await validateSession(token) : null;
+  const user = payload && typeof payload.username === 'string' && (payload.role === 'admin' || payload.role === 'editor')
+    ? { username: payload.username, role: payload.role }
+    : null;
+  const config: Record<string, string> = user ? await getSiteConfig() : {};
 
-  if (token) {
-    const verifiedUser = await verifyToken(token);
-    if (verifiedUser) {
-        user = verifiedUser as { username: string; role: string; id: number };
-    }
-  }
-  
   return (
-    <html lang="zh" suppressHydrationWarning>
-      <body>
-        <AntdRegistry>
-          <UrlCleaner />
-          <AdminClientLayout siteConfig={siteConfig} user={user || undefined}>{children}</AdminClientLayout>
-        </AntdRegistry>
+    <html lang="zh-CN">
+      <body className="manager-root">
+        <UrlCleaner />
+        <OssConfigProvider initialMode={config.oss_access_mode} domain={config.oss_domain}>
+          <AdminClientLayout user={user}>{children}</AdminClientLayout>
+        </OssConfigProvider>
       </body>
     </html>
   );

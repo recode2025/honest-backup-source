@@ -1,18 +1,12 @@
+import { readJsonObject, sessionCookie, requestFailure } from '@/lib/request-policy';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import { logOperation } from '@/lib/audit';
 import { cookies } from 'next/headers';
-import { verifyToken, getPayloadString } from '@/lib/auth';
-
-const getPasswordError = (value: string) => {
-  if (value.length < 8 || value.length > 64) return '密码需为8-64位';
-  if (!/[A-Z]/.test(value)) return '密码需包含大写字母';
-  if (!/[a-z]/.test(value)) return '密码需包含小写字母';
-  if (!/\d/.test(value)) return '密码需包含数字';
-  if (!/[^A-Za-z0-9]/.test(value)) return '密码需包含特殊字符';
-  return '';
-};
+import { getPayloadString } from '@/lib/auth';
+import { readManager } from '@/lib/session';
+import { getPasswordError, validRole } from '@/lib/password-policy';
 
 export async function PUT(
   request: Request,
@@ -22,8 +16,8 @@ export async function PUT(
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    const user = await verifyToken(token);
+
+    const user = await readManager(token);
     const authRole = getPayloadString(user, 'role');
     if (!user || authRole !== 'admin') {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -31,24 +25,29 @@ export async function PUT(
 
     const { id } = await params;
     const idNum = Number(id);
-    if (isNaN(idNum)) {
+    if (!Number.isSafeInteger(idNum) || idNum <= 0) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
-    const body = await request.json();
+    const body = await readJsonObject(request);
     const { password, role } = body;
-    
-    const data: Record<string, unknown> = {};
+
+    if ((role !== undefined && !validRole(role)) || (password !== undefined && typeof password !== 'string')) {
+      return NextResponse.json({ error: '角色或密码无效' }, { status: 400 });
+    }
+    if (role === 'EDITOR' && (idNum === user.id || idNum === 1)) {
+      return NextResponse.json({ error: '不能降级当前账号或初始管理员' }, { status: 403 });
+    }
+    const data: { password?: string; role?: 'ADMIN' | 'EDITOR' } = {};
     if (password) {
         const passwordError = getPasswordError(password);
         if (passwordError) {
             return NextResponse.json({ error: passwordError }, { status: 400 });
         }
-        data.password = bcrypt.hashSync(password, 10);
+        data.password = await bcrypt.hash(password, 12);
     }
-    if (role) {
-        data.role = role;
-    }
+    if (role && user.id !== idNum) data.role = role;
+    if (!Object.keys(data).length) return NextResponse.json({ success: true });
 
     const updatedUser = await prisma.user.update({
       where: { id: idNum },
@@ -63,14 +62,17 @@ export async function PUT(
         method: 'PUT',
         path: `/api/users/${id}`
     });
-    
-    return NextResponse.json({
+
+    const signInRequired = idNum === user.id;
+    const response = NextResponse.json({
+      signInRequired,
       data: { id: updatedUser.id, username: updatedUser.username, role: updatedUser.role },
       success: true,
     });
+    if (signInRequired) response.cookies.set("admin_token", "", sessionCookie(0));
+    return response;
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to update user', success: false }, { status: 500 });
+    return requestFailure(error);
   }
 }
 
@@ -82,8 +84,8 @@ export async function DELETE(
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    const user = await verifyToken(token);
+
+    const user = await readManager(token);
     const authRole = getPayloadString(user, 'role');
     if (!user || authRole !== 'admin') {
         return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
@@ -91,13 +93,13 @@ export async function DELETE(
 
     const { id } = await params;
     const idNum = Number(id);
-    if (isNaN(idNum)) {
+    if (!Number.isSafeInteger(idNum) || idNum <= 0) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
     // Prevent deleting the root admin user (ID 1)
-    if (idNum === 1) {
-      return NextResponse.json({ error: '无法删除初始管理员用户' }, { status: 403 });
+    if (idNum === 1 || idNum === user.id) {
+      return NextResponse.json({ error: '无法删除当前账号或初始管理员' }, { status: 403 });
     }
 
     await prisma.user.delete({

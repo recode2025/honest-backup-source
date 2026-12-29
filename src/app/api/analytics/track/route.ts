@@ -1,43 +1,26 @@
+import { prisma } from "@/lib/prisma"
+import { allowedOrigin, clientAddress, readJsonObject, RequestError, requestFailure } from "@/lib/request-policy"
+import { rateLimit } from "@/lib/rate-limit"
 
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+const limiter = rateLimit({ interval: 60_000, uniqueTokenPerInterval: 2000 })
 
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const { path, locale } = await req.json();
-    
-    // Get IP address
-    let ip = req.headers.get('x-forwarded-for') || req.headers.get('x-real-ip');
-    if (ip && ip.includes(',')) {
-      ip = ip.split(',')[0].trim();
+    if (!allowedOrigin(request.headers)) throw new RequestError(403, "Forbidden")
+    if (!process.env.DATABASE_URL) return Response.json({ success: false })
+    const ip = clientAddress(request.headers)
+    if (!limiter.check(120, ip)) throw new RequestError(429, "Too many requests")
+    const { path, locale } = await readJsonObject(request, 4096)
+    if (typeof locale !== "string" || !["zh", "en", "ja"].includes(locale) ||
+        typeof path !== "string" || path.length > 512 || path.split("/")[1] !== locale ||
+        !/^\/(?:zh|en|ja)(?:\/(?:about|contact|news(?:\/\d+)?|products(?:\/\d+)?)?)?\/?$/.test(path)) {
+      throw new RequestError(400, "Invalid page")
     }
-    
-    // Fallback for local dev
-    if (!ip) {
-      ip = '127.0.0.1';
-    }
-
-    const userAgent = req.headers.get('user-agent') || '';
-
-    const pageView = (
-      prisma as unknown as {
-        pageView: {
-          create: (args: unknown) => Promise<unknown>;
-        };
-      }
-    ).pageView;
-    await pageView.create({
-      data: {
-        path,
-        locale,
-        ip,
-        userAgent,
-      },
-    });
-
-    return NextResponse.json({ success: true });
+    await prisma.pageView.create({
+      data: { path, locale, ip, userAgent: request.headers.get("user-agent")?.slice(0, 512) },
+    })
+    return Response.json({ success: true })
   } catch (error) {
-    console.error('Track error:', error);
-    return NextResponse.json({ success: false }, { status: 500 });
+    return requestFailure(error)
   }
 }

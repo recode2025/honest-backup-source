@@ -1,343 +1,225 @@
-'use client';
-
-import PageHeader from '@/components/PageHeader';
-import { useLocale } from 'next-intl';
+import { ArrowRight, Check, ClipboardCheck, PackageCheck, ScanLine } from 'lucide-react';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/routing';
 import { getLocalizedContent } from '@/utils/locale';
-import { GlobalOutlined, CheckCircleOutlined, WechatOutlined } from '@ant-design/icons';
-import Image from 'next/image';
+import { Button } from '@/components/ui/button';
+import SectionMark from '@/components/SectionMark';
+import PageHeader from '@/components/PageHeader';
+import CatalogImage from '@/components/CatalogImage';
 
-interface AboutClientProps {
-  siteConfig: Record<string, string>;
+type Entry = Record<string, unknown>;
+
+function list(value: string | undefined, fallback: Entry[]): Entry[] {
+  if (!value) return fallback;
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (Array.isArray(parsed)) return parsed.filter(item => item && typeof item === 'object');
+  } catch {
+    // Legacy text settings have no structured list.
+  }
+  return fallback;
 }
 
-interface Milestone {
-  year: string;
-  content: Record<string, string>;
-}
+const heading = 'text-[1.65rem] font-semibold leading-snug tracking-tight sm:text-3xl lg:text-4xl';
+const body = 'space-y-4 text-base leading-relaxed text-muted-foreground sm:text-[1.0625rem] sm:leading-[1.8]';
 
-interface CoreValue {
-  title: Record<string, string>;
-  desc: Record<string, string>;
-}
+export default async function About({ siteConfig }: { siteConfig: Record<string, string> }) {
+  const [locale, t] = await Promise.all([getLocale(), getTranslations()]);
+  const text = (value: unknown) => getLocalizedContent(value, locale);
+  const translate = (zh: string, en: string, ja: string) => text({ zh, en, ja });
+  const setting = (key: string, fallback: string) => text(siteConfig['about_' + key]) || fallback;
 
-export default function AboutClient({ siteConfig }: AboutClientProps) {
-  const locale = useLocale();
-  const backgroundImage = siteConfig?.hero_about_bg || undefined;
-  
-  // Helper to parse JSON or return default
-  const getList = <T,>(key: string, defaultList: T[]): T[] => {
-    if (siteConfig?.[key]) {
-      try {
-        const parsed = JSON.parse(siteConfig[key]);
-        if (Array.isArray(parsed)) return parsed;
-      } catch {
-        // console.error('Failed to parse config key:', key);
-      }
-    }
-    return defaultList;
-  };
-
-  const getText = (key: string, defaultText: string) => {
-    return (siteConfig?.[key] && getLocalizedContent(siteConfig[key], locale)) || defaultText;
-  };
-
-  // --- Defaults ---
-
-  const defaultMilestones: Milestone[] = [
-    { year: '2016', content: { zh: '建立精密加工实验线，形成核心工艺与质量标准。', en: 'Established precision machining pilot line.' } },
-    { year: '2019', content: { zh: '通过多项质量体系认证，进入航空与医疗行业供应链。', en: 'Passed multiple quality system certifications.' } },
-    { year: '2022', content: { zh: '完成数字化升级，产线实现实时监控与可追溯制造。', en: 'Completed digital upgrade for real-time monitoring.' } },
-    { year: '2025', content: { zh: '服务网络扩展至30+国家地区，交付能力持续提升。', en: 'Service network expanded to 30+ countries.' } },
-  ];
-
-  const defaultValues: CoreValue[] = [
-    { title: { zh: '精度优先', en: 'Precision First' }, desc: { zh: '以微米级标准规划工艺与检验，确保关键尺寸稳定可靠。', en: 'Planning process and inspection with micron-level standards.' } },
-    { title: { zh: '过程透明', en: 'Transparent Process' }, desc: { zh: '覆盖全流程数据记录与追溯，质量状态清晰可见。', en: 'Full-process data recording and traceability.' } },
-    { title: { zh: '交付可信', en: 'Reliable Delivery' }, desc: { zh: '标准化排产与供应链协同，让交期更可控。', en: 'Standardized scheduling and supply chain collaboration.' } },
-  ];
-
-  const milestones = getList<Milestone>('about_milestones', defaultMilestones);
-  const coreValues = getList<CoreValue>('about_values', defaultValues);
-  
-  // Intro
-  const introTitle = getText('about_intro_title', '让精密制造成为竞争力');
-  const introDesc1 = getText('about_intro_desc_1', '我们是一家深耕高精度零部件制造的技术型企业，服务航空航天、医疗设备、新能源与高端装备等行业。凭借稳定的工艺体系、完善的质量管理与快速响应能力，帮助客户把复杂结构一次做对。');
-  const introDesc2 = getText('about_intro_desc_2', '从材料选择、工艺评审到批量交付，我们坚持以数据驱动决策，以流程保障一致性。每一件零件都可追溯、可验证、可复制。');
-
-  // Stats
-  const stat1Val = siteConfig?.about_stat_1_val || '15+';
-  const stat1Label = getText('about_stat_1_label', '年行业经验');
-  const stat2Val = siteConfig?.about_stat_2_val || '50+';
-  const stat2Label = getText('about_stat_2_label', '高精度设备');
-  const stat3Val = siteConfig?.about_stat_3_val || '50+';
-  const stat3Label = getText('about_stat_3_label', '合作客户');
-  const stat4Val = siteConfig?.about_stat_4_val || '100%';
-  const stat4Label = getText('about_stat_4_label', '准时交付率');
-
-  // Capabilities
-  const capTitle = getText('about_cap_title', '能力与资质');
-  const capList = getList('about_capabilities', [
-    { text: { zh: '多轴联动加工、精密磨削、复杂表面处理与装配能力', en: 'Multi-axis machining, precision grinding, assembly.' } },
-    { text: { zh: '完备的尺寸检测与可靠性验证体系', en: 'Complete dimensional inspection and reliability verification.' } },
-    { text: { zh: '符合 ISO 9001、IATF 16949 等标准的质量流程', en: 'Quality processes compliant with ISO 9001, IATF 16949.' } },
-    { text: { zh: '可提供工艺评审、试制到批量交付的全周期支持', en: 'Full-cycle support from process review to batch delivery.' } }
+  const years = list(siteConfig.about_milestones, []);
+  const valueIcons = [ScanLine, ClipboardCheck, PackageCheck];
+  const values = list(siteConfig.about_values, [
+    {
+      title: translate('精度优先', 'Precision', '精度の追求'),
+      desc: translate('从图纸中识别配合面和关键公差，再确定装夹、切削与测量方式。', 'We identify mating surfaces and critical tolerances before planning workholding, machining and inspection.', 'はめ合い面と重要な公差を確認し、固定、切削、測定の方法を決めます。'),
+    },
+    {
+      title: translate('过程透明', 'Traceability', '工程の透明性'),
+      desc: translate('从原材料到成品，记录每道工序的加工和检验数据。', 'Trace each part back to its material, machining steps and inspection results.', '材料から完成品まで、各工程の加工・検査データを記録します。'),
+    },
+    {
+      title: translate('可靠交付', 'Reliable delivery', '確実な納品'),
+      desc: translate('将采购、排产和检测安排在同一份交付计划中。', 'We coordinate sourcing, production and testing against one delivery schedule.', '調達、生産、検査をひとつの納入計画にまとめます。'),
+    },
   ]);
-  
-  const capTags = getList('about_cap_tags', [
-    { text: { zh: '精密计量实验室', en: 'Metrology Lab' } },
-    { text: { zh: '全流程可追溯', en: 'Full Traceability' } },
-    { text: { zh: '快速试制交付', en: 'Rapid Prototyping' } },
-    { text: { zh: '稳定批量产能', en: 'Stable Mass Production' } }
+  const capabilities = list(siteConfig.about_capabilities, [
+    { text: translate('多轴联动加工、精密磨削、表面处理与装配', 'Multi-axis machining, precision grinding, finishing and assembly', '多軸加工、精密研削、表面処理、組み立て') },
+    { text: translate('尺寸检测与可靠性验证', 'Dimensional inspection and reliability testing', '寸法検査と信頼性評価') },
+    { text: translate('首件确认、批次抽检与尺寸记录', 'First article inspection, batch sampling and measurement records', '初品確認、ロット検査、寸法の記録') },
+    { text: translate('从工艺评审、试制到批量交付的技术支持', 'Engineering support from design review to volume production', '工程審査から試作・量産までの技術支援') },
   ]);
-
-  // Team
-  const teamTitle = getText('about_team_title', '团队与协作');
-  const teamDesc1 = getText('about_team_desc_1', '我们的工程团队由材料、工艺、质量与生产管理专家组成，能够在设计阶段提出可制造性建议，缩短验证周期并降低迭代成本。');
-  const teamDesc2 = getText('about_team_desc_2', '以客户目标为导向，我们建立跨部门协作机制，让研发、工艺与交付团队保持同一节奏。');
-
-  // Global Service
-  const globalTitle = getText('about_global_title', '全球服务与可持续');
-  const globalDesc = getText('about_global_desc', '覆盖亚太、欧洲与北美的合作伙伴网络，让我们能够快速响应区域交付需求，同时保持统一质量标准。');
-  const globalItem1Title = getText('about_global_item1_title', '绿色制造');
-  const globalItem1Desc = getText('about_global_item1_desc', '优化材料利用率与能耗结构，持续降低碳足迹。');
-  const globalItem2Title = getText('about_global_item2_title', '客户成功');
-  const globalItem2Desc = getText('about_global_item2_desc', '提供快速响应与持续改进机制，保障项目稳定推进。');
-
-  const breadcrumbItems = [
-    { title: getText('about_page_title', '关于我们') }
+  const tags = list(siteConfig.about_cap_tags, [
+    { text: translate('精密计量实验室', 'Metrology lab', '精密測定室') },
+    { text: translate('全程可追溯', 'Full traceability', '全工程の追跡') },
+    { text: translate('快速试制', 'Rapid prototyping', '短納期試作') },
+    { text: translate('批量生产', 'Volume production', '量産対応') },
+  ]);
+  const configured = [1, 2, 3, 4].map(i => [
+    setting('stat_' + i + '_val', ''), setting('stat_' + i + '_label', ''),
+  ]).filter(([value]) => value);
+  const stats = configured.length ? configured : [
+    ['CNC', translate('多轴精密加工', 'Multi-axis machining', '多軸精密加工')],
+    ['EDM', translate('电火花加工', 'Electrical discharge machining', '放電加工')],
+    ['CMM', translate('三坐标检测', 'Coordinate inspection', '三次元測定')],
+    ['CAD', translate('图纸与模型评审', 'Drawing review', '図面とモデルの確認')],
   ];
 
   return (
-    <div className="bg-white">
-      <PageHeader
-        title={getText('about_page_title', '关于我们')}
-        subtitle={getText('about_page_subtitle', '以精密工艺驱动质量，以数据透明保障交付，做您值得信赖的制造伙伴。')}
-        breadcrumbItems={breadcrumbItems}
-        backgroundImage={backgroundImage}
+    <div className="wrap-anywhere">
+      <PageHeader section="about"
+        title={setting('page_title', t('Navbar.about'))}
+        subtitle={setting('page_subtitle', translate(
+          '从图纸评审到零件交付，我们把设计中的关键尺寸落实到每一道加工和检测工序。',
+          'From drawing review to delivery, we carry critical dimensions through each machining and inspection step.',
+          '図面の検討から納入まで、設計上の重要な寸法を加工・検査の各工程で確認します。',
+        ))}
+        backgroundImage={siteConfig.hero_about_bg}
       />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-32 space-y-32 sm:space-y-40">
-          {/* Intro Section */}
-          <section className="grid gap-16 lg:grid-cols-2 lg:items-center">
-            <div className="space-y-8">
-              {/* Section Badge */}
-              <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-xs font-semibold">
-                <CheckCircleOutlined />
-                <span>About Us</span>
-              </div>
-
-              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
-                {introTitle}
-              </h2>
-
-              <div className="space-y-6">
-                <p className="text-lg text-gray-700 leading-relaxed border-l-4 border-blue-500 pl-6 bg-blue-50 py-4 rounded-r">
-                  {introDesc1}
-                </p>
-                <p className="text-base text-gray-600 leading-relaxed">
-                  {introDesc2}
-                </p>
-              </div>
+      <div className="site-width">
+        <dl className={'grid gap-x-5 gap-y-8 border-b py-9 sm:py-12 ' +
+          (stats.length === 1 ? 'grid-cols-1' : stats.length === 2 ? 'grid-cols-2' : stats.length === 3 ? 'grid-cols-2 md:grid-cols-3' : 'grid-cols-2 md:grid-cols-4')}>
+          {stats.map(([value, label], i) => (
+            <div key={i} className="flex min-w-0 flex-col-reverse justify-end gap-2 text-center md:border-l md:first:border-0">
+              <dt className="text-sm text-muted-foreground sm:text-base">{label}</dt>
+              <dd className="text-[2rem] font-semibold tracking-[-.04em] text-primary tabular-nums sm:text-[2.65rem]">{value}</dd>
             </div>
+          ))}
+        </dl>
+        <section className="grid gap-6 py-14 sm:py-20 lg:grid-cols-[1fr_1.4fr] lg:gap-14">
+          <div>
+            <SectionMark>Engineering</SectionMark>
+            <h2 className="section-title mt-4">{setting('intro_title', translate('从一张图纸到批量交付', 'From drawing to delivery', '図面から量産まで'))}</h2>
+          </div>
+          <div className={body}>
+            <p>{setting('intro_desc_1', translate(
+              '在零件成形前，工程师会先评审图纸中的材料、装配关系与关键公差，找出复杂结构的加工难点，与客户确认可行的工艺方案。',
+              'Before machining, our engineers review the material, assembly interfaces and critical tolerances on each drawing. Together with the customer, we decide how to make the most complex features.',
+              '加工前に、図面から材料、組み立ての条件、重要公差を確認します。複雑な形状の加工方法はお客様と協議して決めます。',
+            ))}</p>
+            <p>{setting('intro_desc_2', translate(
+              '试制时记录刀具、工序和检测结果。进入量产后，这些记录让不同批次的零件也能达到一致的装配要求。',
+              'Tooling, operations and measurements from the first prototypes guide production so parts from different batches fit the same assembly.',
+              '試作時の工具、加工手順、測定結果を記録し、量産でもロットごとの組み立て精度を保ちます。',
+            ))}</p>
+          </div>
+        </section>
+      </div>
 
-            {/* Stats Grid */}
-            <div className="bg-gray-50 rounded-xl border border-gray-200 p-6 shadow-sm">
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  { val: stat1Val, label: stat1Label },
-                  { val: stat2Val, label: stat2Label },
-                  { val: stat3Val, label: stat3Label },
-                  { val: stat4Val, label: stat4Label }
-                ].map((stat, idx) => (
-                  <div
-                    key={idx}
-                    className="group bg-white rounded-lg border border-gray-200 hover:border-blue-300 p-8 transition-all hover:shadow-md"
-                  >
-                    <div className="text-4xl font-bold text-blue-600 mb-2">
-                      {stat.val}
-                    </div>
-                    <div className="text-sm text-gray-600 group-hover:text-gray-900 transition-colors">
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
+      {values.length > 0 && (
+        <section className="bg-[#0b1626] py-14 text-white sm:py-20">
+          <div className="site-width">
+            <h2 className={heading}>{setting('values_title', translate('我们的核心价值', 'Our principles', '大切にすること'))}</h2>
+            <ul className="mt-8 grid gap-8 sm:mt-12 md:grid-cols-3 md:gap-12">
+              {values.map((value, i) => {
+                const Icon = valueIcons[i % valueIcons.length];
+                return (
+                  <li key={i} className="border-t border-white/20 pt-6">
+                    <Icon className="mb-5 size-7 text-[#83b9ff]" aria-hidden />
+                    <h3 className="mb-3 text-xl font-semibold sm:text-2xl">{text(value.title)}</h3>
+                    <p className="leading-7 text-[#ccd8ec]">{text(value.desc)}</p>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <div className="site-width divide-y">
+        {(years.length > 0 || capabilities.length > 0 || tags.length > 0) && (
+          <div className="grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-2 lg:gap-16">
+            <div className="relative aspect-[1.38] overflow-hidden rounded-[1.6rem] bg-muted">
+              <CatalogImage src="/images/honest-hobbing.webp" width={1200} sizes="(min-width:1024px) 46vw, 100vw"
+                className="object-cover object-[90%_50%]" alt={t('Home.method3')} />
             </div>
-          </section>
+            {years.length > 0 && (
+              <section className="order-last lg:col-span-2">
+                <h2 className={heading}>{setting('milestones_title', translate('发展里程碑', 'Milestones', '沿革'))}</h2>
+                <ol className="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-4">
+                  {years.map((item, i) => (
+                    <li key={i} className="flex flex-col gap-3 border-t pt-5">
+                      <span className="text-3xl font-semibold tabular-nums text-primary">{String(item.year ?? '')}</span>
+                      <span className="leading-relaxed text-muted-foreground">{text(item.content)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+            {(capabilities.length > 0 || tags.length > 0) && (
+              <section id="capabilities">
+                <SectionMark>Capabilities</SectionMark>
+                <h2 className="section-title mt-4">{setting('cap_title', translate('制造与检测能力', 'Machining and inspection', '加工・検査技術'))}</h2>
+                <ul className="mt-8 space-y-5">
+                  {capabilities.map((item, i) => (
+                    <li key={i} className="flex items-start gap-3 leading-relaxed text-muted-foreground">
+                      <Check className="mt-1 size-5 shrink-0 text-primary" aria-hidden />{text(item.text)}
+                    </li>
+                  ))}
+                </ul>
+                <ul className="mt-7 flex flex-wrap gap-2">
+                  {tags.map((item, i) => <li key={i} className="rounded-full bg-muted px-4 py-2 text-sm">{text(item.text)}</li>)}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
 
-          {/* Core Values */}
+        <div className="grid gap-12 py-14 sm:py-20 lg:grid-cols-2 lg:gap-20">
           <section>
-            {/* Section Header */}
-            <div className="text-center mb-12">
-              <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-2">
-                {getText('about_values_title', '我们的核心价值')}
-              </h3>
-              <p className="text-gray-600">Our guiding principles</p>
-            </div>
-
-            {/* Value Cards */}
-            <div className="grid md:grid-cols-3 gap-8">
-              {coreValues.map((item, idx) => (
-                <div
-                  key={idx}
-                  className="group bg-gray-50 hover:bg-white border border-gray-200 hover:border-blue-300 rounded-xl p-8 transition-all hover:shadow-lg"
-                >
-                  {/* Number Badge */}
-                  <div className="inline-flex items-center justify-center w-12 h-12 bg-blue-600 text-white font-bold text-lg rounded-lg mb-6 group-hover:bg-blue-700 transition-colors">
-                    {idx + 1}
-                  </div>
-
-                  {/* Content */}
-                  <div className="text-xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors">
-                    {getLocalizedContent(item.title, locale)}
-                  </div>
-                  <p className="text-gray-600 leading-relaxed">
-                    {getLocalizedContent(item.desc, locale)}
-                  </p>
-                </div>
-              ))}
+            <h2 className={heading}>{setting('team_title', translate('团队与协作', 'Our engineering team', 'チーム体制'))}</h2>
+            <div className={body + ' mt-6'}>
+              <p>{setting('team_desc_1', translate(
+                '材料、工艺、质量与生产管理工程师共同参与设计评审，尽早发现制造问题，减少反复试制。',
+                'Materials, process, quality and production engineers review designs together to catch manufacturing issues before prototyping.',
+                '材料・工程・品質・生産管理の技術者が設計審査に参加し、製造上の課題を早期に発見します。',
+              ))}</p>
+              <p>{setting('team_desc_2', translate(
+                '从研发到交付，各团队共享图纸版本、进度和检测结果。',
+                'Design, machining and delivery teams share drawings, schedules and inspection records.',
+                '開発から納入まで、図面の改訂情報、進捗、検査結果を共有します。',
+              ))}</p>
             </div>
           </section>
-
-          <section className="grid gap-16 lg:grid-cols-2">
-            {/* Milestones - Technical Timeline */}
-            <div>
-              <h3 className="text-2xl font-bold text-zinc-900 mb-10 font-mono uppercase border-b border-zinc-200 pb-4 inline-block">
-                {getText('about_milestones_title', '发展里程碑')}
-              </h3>
-              <div className="relative border-l border-zinc-300 ml-2 space-y-12 py-2">
-                {milestones.map((item, idx) => (
-                  <div key={idx} className="relative pl-10 group">
-                    <span className="absolute -left-[5px] top-2 h-[9px] w-[9px] bg-white border border-zinc-400 group-hover:border-blue-600 group-hover:bg-blue-600 transition-colors rotate-45" />
-                    <div className="flex flex-col gap-1">
-                      <span className="text-xl font-bold text-zinc-900 font-mono group-hover:text-blue-600 transition-colors">{item.year}</span>
-                      <span className="text-zinc-600 leading-relaxed">{getLocalizedContent(item.content, locale)}</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Capabilities - Spec Sheet Style */}
-            <div className="bg-zinc-50 p-8 md:p-10 border border-zinc-200">
-              <h3 className="text-2xl font-bold text-zinc-900 mb-8 font-mono uppercase">
-                {capTitle}
-              </h3>
-              <div className="space-y-6">
-                {capList.map((item: { text: Record<string, string> }, idx: number) => (
-                  <div key={idx} className="flex items-start gap-4 group">
-                     <div className="mt-1.5 w-1.5 h-1.5 bg-blue-600 flex-shrink-0" />
-                     <span className="text-zinc-700 group-hover:text-zinc-900 transition-colors">
-                       {getLocalizedContent(item.text, locale)}
-                     </span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-10 pt-8 border-t border-zinc-200 grid grid-cols-2 gap-4">
-                {capTags.map((item: { text: Record<string, string> }, idx: number) => (
-                  <div key={idx} className="bg-white border border-zinc-200 p-3 text-center text-sm font-mono text-zinc-600 uppercase tracking-wide hover:border-blue-600 hover:text-blue-600 transition-colors cursor-default">
-                    {getLocalizedContent(item.text, locale)}
-                  </div>
-                ))}
-              </div>
+          <section>
+            <h2 className={heading}>{setting('global_title', translate('交付与服务', 'Delivery and service', '納入とサポート'))}</h2>
+            <div className={body + ' mt-6'}>
+              <p>{setting('global_desc', translate(
+                '根据零件特性和交货地点选择包装与运输方案，确认每一批的交付要求。',
+                'We select packaging and shipping methods to suit the parts and their destination.',
+                '部品の特性や納入先に合わせて梱包方法や輸送手段を選び、ロットごとの納入条件を確認します。',
+              ))}</p>
+              <p>
+                <strong className="mr-3 font-semibold text-foreground">{setting('global_item1_title', translate('绿色制造', 'Sustainability', '環境への配慮'))}</strong>
+                {setting('global_item1_desc', translate('提高材料利用率，减少生产能耗。', 'We reduce material waste and energy consumption.', '材料の歩留まりを向上し、消費エネルギーを削減します。'))}
+              </p>
+              <p>
+                <strong className="mr-3 font-semibold text-foreground">{setting('global_item2_title', translate('客户支持', 'Customer support', 'お客様サポート'))}</strong>
+                {setting('global_item2_desc', translate('及时跟进客户反馈，持续改进工艺。', 'Customer feedback guides process improvements.', 'お客様の声を工程改善に生かします。'))}
+              </p>
             </div>
           </section>
+        </div>
 
-          {/* Team & Global */}
-          <section className="grid lg:grid-cols-2 gap-8">
-            {/* Team Section */}
-            <div className="bg-blue-50 rounded-xl p-12 border border-blue-100">
-              {/* Content */}
+        <div className="flex flex-wrap items-center justify-between gap-8 py-10 sm:py-14">
+          <Button asChild className="h-auto min-h-12 rounded-full text-base has-[>svg]:px-7">
+            <Link href="/contact#inquiry">{t('Home.drawingQuote')} <ArrowRight aria-hidden /></Link>
+          </Button>
+          {siteConfig.wechatQr && (
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="relative size-32 rounded-xl bg-white">
+                <CatalogImage src={siteConfig.wechatQr} width={480} sizes="128px" alt={t('Contact.wechatQr')} className="object-contain p-1" />
+              </div>
               <div>
-                <div className="inline-flex items-center gap-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">
-                  <CheckCircleOutlined />
-                  <span>Team</span>
-                </div>
-                <h3 className="text-3xl font-bold text-gray-900 mb-6">
-                  {teamTitle}
-                </h3>
-                <div className="space-y-4">
-                  <p className="text-gray-700 leading-relaxed border-l-4 border-blue-500 pl-6 py-2">
-                    {teamDesc1}
-                  </p>
-                  <p className="text-gray-600 leading-relaxed">
-                    {teamDesc2}
-                  </p>
-                </div>
+                <h2 className="font-semibold">{setting('wechat_title', t('Contact.wechat'))}</h2>
+                {siteConfig.wechat && <p className="mt-1 text-muted-foreground">{siteConfig.wechat}</p>}
               </div>
             </div>
-
-            {/* Global Section */}
-            <div className="bg-gray-50 rounded-xl p-12 border border-gray-200">
-              {/* Content */}
-              <div>
-                <div className="inline-flex items-center gap-2 bg-gray-200 text-gray-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">
-                  <GlobalOutlined />
-                  <span>Global</span>
-                </div>
-                <h3 className="text-3xl font-bold text-gray-900 mb-6">
-                  {globalTitle}
-                </h3>
-                <p className="text-gray-600 mb-8 leading-relaxed">
-                  {globalDesc}
-                </p>
-
-                {/* Service Items */}
-                <div className="space-y-6">
-                  <div className="group">
-                    <div className="flex items-start gap-3 mb-2">
-                      <div className="mt-1.5 w-2 h-2 bg-blue-600 rounded-full flex-shrink-0"></div>
-                      <div className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
-                        {globalItem1Title}
-                      </div>
-                    </div>
-                    <p className="text-gray-600 pl-5">
-                      {globalItem1Desc}
-                    </p>
-                  </div>
-
-                  <div className="group">
-                    <div className="flex items-start gap-3 mb-2">
-                      <div className="mt-1.5 w-2 h-2 bg-blue-600 rounded-full flex-shrink-0"></div>
-                      <div className="text-lg font-bold text-gray-900 group-hover:text-blue-600 transition-colors">
-                        {globalItem2Title}
-                      </div>
-                    </div>
-                    <p className="text-gray-600 pl-5">
-                      {globalItem2Desc}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* WeChat QR Code */}
-          {siteConfig?.wechatQr && (
-            <section className="flex flex-col items-center text-center">
-              <div className="inline-flex items-center gap-2 bg-green-100 text-green-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">
-                <WechatOutlined />
-                <span>WeChat</span>
-              </div>
-              <h3 className="text-2xl font-bold text-gray-900 mb-8">
-                {getText('about_wechat_title', locale === 'zh' ? '微信联系我们' : locale === 'ja' ? 'WeChatでお問い合わせ' : 'Contact Us on WeChat')}
-              </h3>
-              <div className="w-56 h-56 bg-white border-2 border-gray-200 rounded-xl p-2 shadow-sm">
-                <Image
-                  src={siteConfig.wechatQr}
-                  alt="WeChat QR Code"
-                  width={208}
-                  height={208}
-                  className="w-full h-full object-contain"
-                  unoptimized
-                />
-              </div>
-              {siteConfig?.wechat && (
-                <p className="mt-4 text-gray-500 text-sm font-mono">{siteConfig.wechat}</p>
-              )}
-            </section>
           )}
         </div>
+      </div>
     </div>
   );
 }

@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import svgCaptcha from 'svg-captcha';
-import { signToken } from '@/lib/auth';
+import { createCaptchaToken } from '@/lib/auth';
+import { rateLimit } from '@/lib/rate-limit';
+import { clientAddress } from '@/lib/request-policy';
 import path from 'path';
 
 export const dynamic = 'force-dynamic';
+const limiter = rateLimit({ interval: 60_000, uniqueTokenPerInterval: 1000 });
 
 // Fix for svg-captcha font loading in Next.js
 // We explicitly point to the font file in node_modules
@@ -14,24 +17,22 @@ try {
   console.warn('Failed to load font for svg-captcha:', e);
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (!limiter.check(30, clientAddress(request.headers))) {
+    return NextResponse.json({ error: '刷新过于频繁，请稍后重试' }, { status: 429 });
+  }
   try {
     const captcha = svgCaptcha.create({
       size: 4,
       ignoreChars: '0o1i',
       noise: 1,
-      color: true,
+      color: false,
       width: 120,
       height: 40,
       fontSize: 45,
     });
 
-    // Sign the captcha text into a short-lived token
-    // Using 5 minutes expiration for captcha
-    const token = await signToken({ 
-      captcha: captcha.text.toLowerCase(),
-      type: 'captcha'
-    }, '5m'); 
+    const token = await createCaptchaToken(captcha.text);
 
     return NextResponse.json({
       svg: captcha.data,
@@ -43,8 +44,7 @@ export async function GET() {
         'Expires': '0',
       }
     });
-  } catch (error) {
-    console.error('Captcha generation error:', error);
-    return NextResponse.json({ error: '验证码生成失败' }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: '验证码暂不可用' }, { status: 503 });
   }
 }

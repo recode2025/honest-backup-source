@@ -1,179 +1,68 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getMessages } from 'next-intl/server';
-import { notFound } from 'next/navigation';
-import { routing } from '@/i18n/routing';
-import type { Metadata } from "next";
-import "../globals.css";
-import UrlCleaner from "@/components/UrlCleaner";
-import StyledComponentsRegistry from "@/lib/AntdRegistry";
-import AppProgressBar from "@/components/ProgressBar";
-import AnalyticsTracker from "@/components/AnalyticsTracker";
-import ErrorBoundary from "@/components/ErrorBoundary";
-import { OssConfigProvider } from "@/contexts/OssConfigContext";
-import { ConfigProvider, App } from "antd";
-import zhCN from "antd/locale/zh_CN";
-import enUS from "antd/locale/en_US";
-import jaJP from "antd/locale/ja_JP";
-import { getSiteConfig } from '@/lib/config';
+import type { Metadata } from "next"
+import { headers } from "next/headers"
+import { hasLocale, NextIntlClientProvider } from "next-intl"
+import { getMessages, getTranslations } from "next-intl/server"
+import { notFound } from "next/navigation"
+import { Toaster } from "sonner"
+import { routing } from "@/i18n/routing"
+import { getSiteConfig } from "@/lib/config"
+import { siteOrigin } from "@/lib/site-metadata"
+import { getLocalizedContent } from "@/utils/locale"
+import UrlCleaner from "@/components/UrlCleaner"
+import AnalyticsTracker from "@/components/AnalyticsTracker"
+import { OssConfigProvider } from "@/contexts/OssConfigContext"
+import "../globals.css"
 
-import { getLocalizedContent } from '@/utils/locale';
+type Params = Promise<{ locale: string }>
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const siteConfig = await getSiteConfig();
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.honest.ln.cn';
-
-  // Get localized site title if available, otherwise fallback
-  const rawTitle = siteConfig.siteTitle || siteConfig.title || "Precision Components | 高精密组件制造";
-  // Parse JSON if needed, ensuring we don't display raw JSON
-  let title = getLocalizedContent(rawTitle, locale);
-  if (title.trim().startsWith('{') || title.trim().startsWith('"')) {
-    // If parsing failed and it still looks like JSON, fallback to a default or clean string
-    try {
-        const parsed = JSON.parse(title);
-        title = (typeof parsed === 'object' && parsed !== null) ? (parsed[locale] || parsed['en'] || parsed['zh'] || '') : title;
-    } catch (error) {
-        console.error(error);
-        title = "Precision Components";
-    }
-  }
-
-  const description = getLocalizedContent(siteConfig.siteDescription, locale) || "专业的高精密组件制造商，提供CNC加工、压铸等服务";
-  const siteName = title;
-
+export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) notFound()
+  const t = await getTranslations({ locale, namespace: "Metadata" })
+  const config = await getSiteConfig()
+  const title = getLocalizedContent(config.siteTitle || config.title, locale) || "HONEST"
+  const description = getLocalizedContent(config.siteDescription || config.description, locale) || t("description")
+  const images = [config.logo || "/images/impeller.webp"]
   return {
-    metadataBase: new URL(baseUrl),
-    title: {
-      template: `%s | ${title}`,
-      default: title,
-    },
+    metadataBase: new URL(await siteOrigin()),
+    title: { template: "%s | " + title, default: title },
     description,
-    keywords: ['CNC加工', '精密制造', '高精度组件', '压铸', '机械加工', 'precision machining', 'CNC manufacturing', 'die casting'],
-    authors: [{ name: siteName }],
-    creator: siteName,
-    publisher: siteName,
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        'en': '/en',
-        'zh': '/zh',
-        'ja': '/ja',
-      },
-    },
-    openGraph: {
-      type: 'website',
-      locale: locale,
-      alternateLocale: ['en', 'zh', 'ja'].filter(l => l !== locale),
-      url: baseUrl,
-      title,
-      description,
-      siteName,
-      images: [
-        {
-          url: siteConfig.logo || `${baseUrl}/logo.png`,
-          width: 1200,
-          height: 630,
-          alt: title,
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: [siteConfig.logo || `${baseUrl}/logo.png`],
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-video-preview': -1,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
-    verification: {
-      // Add your verification codes here when available
-      // google: 'your-google-verification-code',
-      // yandex: 'your-yandex-verification-code',
-      // bing: 'your-bing-verification-code',
-    },
-  };
+    authors: [{ name: title }], creator: title, publisher: title,
+    keywords: ["CNC加工", "精密制造", "高精度组件", "压铸", "机械加工", "precision machining", "CNC manufacturing", "die casting"],
+    openGraph: { type: "website", locale, alternateLocale: routing.locales.filter(l => l !== locale),
+      title, description, siteName: title, images },
+    twitter: { card: "summary_large_image", title, description, images },
+    robots: { index: !!process.env.DATABASE_URL, follow: true, googleBot: { "max-image-preview": "large" } },
+  }
 }
 
-export default async function RootLayout({
-  children,
-  params
-}: {
-  children: React.ReactNode;
-  params: Promise<{ locale: string }>;
-}) {
-  const { locale } = await params;
-
-  // Ensure that the incoming `locale` is valid
-  // @ts-expect-error valid locale check
-  if (!routing.locales.includes(locale)) {
-    notFound();
+export default async function RootLayout({ children, params }: { children: React.ReactNode; params: Params }) {
+  const { locale } = await params
+  if (!hasLocale(routing.locales, locale)) notFound()
+  const [messages, config] = await Promise.all([getMessages(), getSiteConfig()])
+  const organization = {
+    "@context": "https://schema.org", "@type": "Organization",
+    name: getLocalizedContent(config.title, locale) || "HONEST",
+    url: await siteOrigin(),
+    logo: config.logo || "/icon.svg",
+    description: getLocalizedContent(config.description, locale),
+    contactPoint: { "@type": "ContactPoint", contactType: "customer service", email: config.email },
   }
-
-  // Providing all messages to the client
-  // side is the easiest way to get started
-  const messages = await getMessages();
-  const siteConfig = await getSiteConfig();
-
   return (
     <html lang={locale}>
-      <head>
-        <meta charSet="utf-8" />
-      </head>
-      <body
-        className={`antialiased flex flex-col min-h-[100dvh] bg-gray-50`}
-      >
-        <NextIntlClientProvider messages={messages}>
-          <OssConfigProvider>
+      <body className="flex min-h-dvh flex-col">
+        <NextIntlClientProvider messages={messages} locale={locale}>
+          <OssConfigProvider initialMode={config.oss_access_mode} domain={config.oss_domain}>
             <UrlCleaner />
-            <AnalyticsTracker />
-            <AppProgressBar />
-            <script
-              type="application/ld+json"
-              dangerouslySetInnerHTML={{
-                __html: JSON.stringify({
-                  '@context': 'https://schema.org',
-                  '@type': 'Organization',
-                  name: siteConfig.title || 'Precision Components',
-                  url: 'https://honest-website.vercel.app',
-                  logo: siteConfig.logo || 'https://honest-website.vercel.app/logo.png',
-                  description: siteConfig.description,
-                  contactPoint: {
-                    '@type': 'ContactPoint',
-                    contactType: 'customer service',
-                    email: siteConfig.email,
-                  },
-                }),
-              }}
-            />
-            <StyledComponentsRegistry>
-              <ConfigProvider
-                locale={locale === 'zh' ? zhCN : locale === 'ja' ? jaJP : enUS}
-                theme={{
-                  token: {
-                    colorPrimary: siteConfig.theme_primary_color || '#1677ff',
-                    borderRadius: 4,
-                  },
-                }}
-              >
-                <App>
-                  <ErrorBoundary>
-                    {children}
-                  </ErrorBoundary>
-                </App>
-              </ConfigProvider>
-            </StyledComponentsRegistry>
+            {process.env.DATABASE_URL && <AnalyticsTracker />}
+            <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{
+              __html: JSON.stringify(organization).replace(/</g, "\\u003c"),
+            }} />
+            {children}
+            <Toaster theme="system" position="top-center" />
           </OssConfigProvider>
         </NextIntlClientProvider>
       </body>
     </html>
-  );
+  )
 }

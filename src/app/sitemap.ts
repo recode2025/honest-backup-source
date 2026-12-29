@@ -1,16 +1,18 @@
 import { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
+import { siteOrigin } from '@/lib/site-metadata';
+import { routing } from '@/i18n/routing';
 
 export const dynamic = 'force-dynamic';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://honest.ln.cn';
-const locales = ['zh', 'en', 'ja'];
+const locales = routing.locales;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const baseUrl = await siteOrigin();
   let products: { id: number; updatedAt: Date }[] = [];
   let news: { id: number; updatedAt: Date }[] = [];
 
-  try {
+  if (process.env.DATABASE_URL) try {
     products = await prisma.product.findMany({
       where: { status: 'active' },
       select: { id: true, updatedAt: true },
@@ -57,6 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static pages for all locales
   const staticPages = [
     { path: '', priority: 1.0, changeFrequency: 'daily' as const },
+    { path: '/about', priority: 0.8, changeFrequency: 'monthly' as const },
     { path: '/products', priority: 0.9, changeFrequency: 'daily' as const },
     { path: '/news', priority: 0.8, changeFrequency: 'daily' as const },
     { path: '/contact', priority: 0.7, changeFrequency: 'monthly' as const },

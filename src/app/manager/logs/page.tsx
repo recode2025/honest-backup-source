@@ -1,123 +1,113 @@
 'use client';
 
-import { ProTable, ActionType, ModalForm, ProFormText } from '@ant-design/pro-components';
-import { Tag, Button, message } from 'antd';
-import { DeleteOutlined } from '@ant-design/icons';
-import { useRef, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { RefreshCw, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { Results, writeContent } from '@/components/admin/ContentUI';
+import { ManagerPage, Panel, Field, Pagination, TableWrap, useManagerData } from '@/components/admin/ManagerUI';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 
-export default function LogsPage() {
-  const actionRef = useRef<ActionType | undefined>(undefined);
-  const [modalVisible, setModalVisible] = useState(false);
+type Log = {
+  id: number; action: string; operator: string; ip?: string; method?: string; status?: number; createdAt: string;
+};
+const pageSize = 20;
+
+function ClearLogs({ onCleared }: { onCleared: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState('');
+
+  async function clear(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+    const password = new FormData(event.currentTarget).get('password');
+    setPending(true);
+    setFailure('');
+    try {
+      await writeContent('/api/logs', { password }, 'DELETE');
+      setOpen(false);
+      toast.success('日志已清空');
+      onCleared();
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : '清空失败，请重试');
+    } finally {
+      setPending(false);
+    }
+  }
 
   return (
-    <>
-      <ProTable
-        headerTitle="Operation Logs"
-        actionRef={actionRef}
-        toolBarRender={() => [
-          <Button 
-              key="clear" 
-              danger 
-              icon={<DeleteOutlined />} 
-              onClick={() => setModalVisible(true)}
-          >
-              清空日志
-          </Button>
-        ]}
-        request={async (params) => {
-        const response = await fetch(`/api/logs?current=${params.current}&pageSize=${params.pageSize}`);
-        const result = await response.json();
-        return {
-          data: result.data,
-          total: result.total,
-          success: result.success,
-        };
-      }}
-      columns={[
-        {
-          title: 'ID',
-          dataIndex: 'id',
-          width: 80,
-          search: false,
-        },
-        {
-          title: 'Action',
-          dataIndex: 'action',
-        },
-        {
-          title: 'Operator',
-          dataIndex: 'operator',
-        },
-        {
-          title: 'IP',
-          dataIndex: 'ip',
-        },
-        {
-          title: 'Method',
-          dataIndex: 'method',
-          search: false,
-          render: (_, record) => record.method ? <Tag>{record.method}</Tag> : '-',
-        },
-        {
-          title: 'Status',
-          dataIndex: 'status',
-          search: false,
-          render: (_, record) => (
-            <Tag color={record.status && record.status < 400 ? 'success' : 'error'}>
-              {record.status}
-            </Tag>
-          ),
-        },
-        {
-          title: 'Time',
-          dataIndex: 'createdAt',
-          valueType: 'dateTime',
-          search: false,
-        },
-      ]}
-      rowKey="id"
-      search={false}
-      pagination={{
-        pageSize: 20,
-      }}
-    />
-    <ModalForm
-        title="清空日志确认"
-        open={modalVisible}
-        onOpenChange={setModalVisible}
-        onFinish={async (values) => {
-            try {
-                const res = await fetch('/api/logs', {
-                    method: 'DELETE',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(values),
-                });
-                const data = await res.json();
-                if (data.success) {
-                    message.success('日志已清空');
-                    actionRef.current?.reload();
-                    return true;
-                } else {
-                    message.error(data.message || '清空失败');
-                    return false;
-                }
-            } catch (error) {
-                message.error('请求失败');
-                return false;
-            }
-        }}
-      >
-        <div className="mb-4 text-red-500">
-            警告：此操作将永久删除所有操作日志，且不可恢复！
-            <br />
-            请输入管理员密码以确认。
-        </div>
-        <ProFormText.Password
-            name="password"
-            label="管理员密码"
-            rules={[{ required: true, message: '请输入密码' }]}
-        />
-      </ModalForm>
-    </>
+    <Dialog open={open} onOpenChange={value => { if (!pending) { setOpen(value); setFailure(''); } }}>
+      <DialogTrigger asChild>
+        <Button variant="outline" className="text-destructive hover:text-destructive"><Trash2 />清空日志</Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>清空所有操作日志？</DialogTitle>
+          <DialogDescription>全部历史记录将被永久删除，无法恢复。输入管理员密码以确认。</DialogDescription>
+        </DialogHeader>
+        <form className="grid gap-5" onSubmit={clear}>
+          <Field label="管理员密码" htmlFor="password">
+            <Input required id="password" name="password" type="password" autoComplete="current-password" />
+          </Field>
+          {failure && <p role="alert" className="text-sm text-destructive">{failure}</p>}
+          <DialogFooter>
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setOpen(false)}>取消</Button>
+            <Button type="submit" variant="destructive" disabled={pending}>{pending ? '正在清空…' : '永久清空'}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export default function LogsPage() {
+  const [page, setPage] = useState(1);
+  const { loading, error, data, refresh } = useManagerData<{ data: Log[]; total: number }>(
+    '/api/logs?current=' + page + '&pageSize=' + pageSize);
+  const logs = data?.data || [];
+
+  return (
+    <ManagerPage title="操作日志" actions={
+      <>
+        <Button variant="outline" disabled={loading} onClick={refresh}><RefreshCw />刷新</Button>
+        <ClearLogs onCleared={() => { setPage(1); refresh(); }} />
+      </>
+    }>
+      <Panel className="p-0 md:p-0">
+        <Results loading={loading} error={error} refresh={refresh} empty={!logs.length ? '暂无操作日志' : undefined}>
+          <TableWrap>
+            <table>
+              <thead>
+                <tr>
+                  <th>编号</th><th>操作</th><th>操作人</th><th>IP 地址</th><th>方法</th><th>状态码</th><th>时间</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map(log => (
+                  <tr key={log.id}>
+                    <td className="tabular-nums text-muted-foreground">{log.id}</td>
+                    <td className="min-w-36 font-medium">{log.action}</td>
+                    <td className="min-w-24">{log.operator}</td>
+                    <td className="whitespace-nowrap text-muted-foreground">{log.ip || '—'}</td>
+                    <td className="font-mono text-[0.8125rem] whitespace-nowrap">{log.method || '—'}</td>
+                    <td className="whitespace-nowrap tabular-nums">
+                      {log.status ? (
+                        <span className={log.status >= 400 ? 'font-medium text-destructive' : ''}>
+                          {log.status >= 400 && '失败 · '}{log.status}
+                        </span>
+                      ) : '—'}
+                    </td>
+                    <td className="whitespace-nowrap text-muted-foreground"><time dateTime={log.createdAt}>{new Date(log.createdAt).toLocaleString('zh-CN')}</time></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableWrap>
+        </Results>
+        {data && <Pagination page={page} pageSize={pageSize} total={data.total} onChange={setPage} />}
+      </Panel>
+    </ManagerPage>
   );
 }

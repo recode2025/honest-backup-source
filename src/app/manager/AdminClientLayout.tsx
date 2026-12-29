@@ -1,243 +1,182 @@
 'use client';
 
-import { ProLayout } from '@ant-design/pro-components';
-import { Dropdown, theme, App } from 'antd';
-import { 
-  LogoutOutlined, 
-  DashboardOutlined, 
-  ShoppingOutlined, 
-  FileTextOutlined,
-  MailOutlined,
-  SettingOutlined,
-  MenuOutlined,
-  UserOutlined,
-  AppstoreOutlined
-} from '@ant-design/icons';
-import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { NextIntlClientProvider, useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
+import { useState, type ReactNode } from 'react';
+import { NextIntlClientProvider } from 'next-intl';
+import { MotionConfig, motion } from 'motion/react';
+import { Toaster, toast } from 'sonner';
+import {
+  ArrowUpRight, Box, ChevronDown, FileText, Globe, LayoutDashboard, ListTree,
+  LogOut, Mail, Menu, MenuSquare, PanelLeft, ScrollText, Settings2, Users,
+} from 'lucide-react';
+import { Brand } from '@/components/Brand';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
 import zhMessages from '../../../messages/zh.json';
-import { ConfigProvider } from 'antd';
-import zhCN from 'antd/locale/zh_CN';
-import { useEffect, useState } from 'react';
 
-// Inner component to access translations
-function AdminLayoutInner({ children, user: initialUser }: { children: React.ReactNode, user?: { username: string; role: string; id: number } }) {
+type User = { username: string; role: string };
+
+const sections = [
+  { name: '', links: [
+    { path: 'dashboard', label: '仪表盘', icon: LayoutDashboard, tab: '概览' },
+    { path: 'inquiries', label: '询盘管理', icon: Mail, tab: '询盘' },
+  ] },
+  { name: '内容管理', links: [
+    { path: 'products', label: '产品管理', icon: Box, tab: '产品' },
+    { path: 'categories', label: '分类管理', icon: ListTree, tab: '' },
+    { path: 'news', label: '新闻管理', icon: FileText, tab: '新闻' },
+    { path: 'navbar', label: '导航管理', icon: MenuSquare, tab: '' },
+  ] },
+  { name: '系统管理', links: [
+    { path: 'users', label: '用户管理', icon: Users, tab: '' },
+    { path: 'logs', label: '操作日志', icon: ScrollText, tab: '' },
+    { path: 'settings', label: '网站设置', icon: Settings2, tab: '' },
+  ] },
+];
+
+function Navigation({ admin, close }: { admin: boolean; close?: () => void }) {
   const pathname = usePathname();
-  const router = useRouter();
-  const t = useTranslations('Admin');
-  const settings = {
-    fixSiderbar: true,
-    layout: 'mix' as const,
-    splitMenus: false,
-  };
-  const { token } = theme.useToken();
-  const user = initialUser;
+  return (
+    <nav className="grid gap-6" aria-label="管理后台">
+      {sections.map(({ name, links }) => {
+        const allowed = admin ? links : links.filter(link => link.path === 'products');
+        if (!allowed.length) return null;
+        return (
+          <div key={name} className="grid gap-1">
+            {name && <h2 className="px-3 pb-1 text-[0.8125rem] font-medium text-muted-foreground">{name}</h2>}
+            {allowed.map(({ path, label, icon: Icon }) => {
+              const href = '/manager/' + path;
+              const active = pathname === href || pathname.startsWith(href + '/');
+              return (
+                <Link key={path} href={href} aria-current={active ? 'page' : undefined} onClick={close}
+                  className={cn('relative isolate flex min-h-11 items-center gap-3 rounded-xl px-3 text-[0.9375rem] transition-colors',
+                    active ? 'font-semibold text-primary' : 'hover:bg-muted')}>
+                  {active && <motion.span layoutId={close ? 'sheet-link' : 'sidebar-link'}
+                    transition={{ duration: 0.2 }} className="absolute inset-0 -z-10 rounded-xl bg-primary/10" />}
+                  <Icon className="size-[1.1875rem]" aria-hidden />
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
 
-  // If it's the login page, render children directly without the layout
-  if (pathname === '/manager/login') {
-    return <>{children}</>;
-  }
+function MobileTabs() {
+  const pathname = usePathname();
+  return (
+    <nav aria-label="常用功能" className="manager-glass manager-tabs fixed left-1/2 z-30 flex w-[92%] max-w-[23rem] -translate-x-1/2 gap-1 rounded-[1.65rem] border p-1 shadow-md lg:hidden">
+      {sections.flatMap(section => section.links).filter(link => link.tab).map(({ path, icon: Icon, tab }) => {
+        const href = '/manager/' + path;
+        const active = pathname === href || pathname.startsWith(href + '/');
+        return (
+          <Link key={path} href={href} aria-current={active ? 'page' : undefined}
+            className={cn('flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-[1.4rem] text-xs font-medium',
+              active ? 'bg-primary/10 font-semibold text-primary' : 'text-muted-foreground hover:bg-muted')}>
+            <Icon className="size-5" aria-hidden />{tab}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
-  const allRoutes = [
-    {
-      path: '/manager/dashboard',
-      name: t('dashboard'),
-      icon: <DashboardOutlined />,
-      key: 'dashboard',
-    },
-    {
-      type: 'divider',
-      key: 'divider-1',
-    },
-    {
-      name: '内容管理',
-      type: 'group',
-      key: 'group-content',
-      children: [
-        {
-          path: '/manager/products',
-          name: t('products'),
-          icon: <ShoppingOutlined />,
-          key: 'products',
-        },
-        {
-          path: '/manager/categories',
-          name: '分类管理',
-          icon: <AppstoreOutlined />,
-          key: 'categories',
-        },
-        {
-          path: '/manager/news',
-          name: t('news'),
-          icon: <FileTextOutlined />,
-          key: 'news',
-        },
-      ],
-    },
-    {
-      type: 'divider',
-      key: 'divider-2',
-    },
-    {
-      name: '运营中心',
-      type: 'group',
-      key: 'group-operations',
-      children: [
-        {
-          path: '/manager/inquiries',
-          name: t('inquiries'),
-          icon: <MailOutlined />,
-          key: 'inquiries',
-        },
-        {
-          path: '/manager/navbar',
-          name: t('navbar'),
-          icon: <MenuOutlined />,
-          key: 'navbar',
-        },
-        {
-          path: '/manager/logs',
-          name: '操作日志',
-          icon: <FileTextOutlined />,
-          key: 'logs',
-        },
-      ],
-    },
-    {
-      type: 'divider',
-      key: 'divider-3',
-    },
-    {
-      name: '系统管理',
-      type: 'group',
-      key: 'group-system',
-      children: [
-        {
-          path: '/manager/users',
-          name: '用户管理',
-          icon: <UserOutlined />,
-          key: 'users',
-        },
-        {
-          path: '/manager/settings',
-          name: '系统设置',
-          icon: <SettingOutlined />,
-          key: 'settings',
-        },
-      ],
-    },
-  ];
-
-  const filterRoutes = (routes: any[], role: string): any[] => {
-    return routes.map(route => {
-      const children = route.children || route.routes;
-      if (children) {
-        const filteredChildren = filterRoutes(children, role);
-        if (filteredChildren.length > 0) {
-          return { ...route, children: filteredChildren, routes: filteredChildren };
-        }
-        return null;
-      }
-      // Leaf node
-      if (role === 'admin') return route;
-      if (role === 'editor') {
-         return route.path === '/manager/products' ? route : null;
-      }
-      return null;
-    }).filter(Boolean);
-  };
-
-  const filteredRoutes = user ? filterRoutes(allRoutes, user.role) : [];
-
-  const handleLogout = async () => {
+function AccountMenu({ user }: { user: User }) {
+  const [pending, setPending] = useState(false);
+  async function logout() {
+    setPending(true);
     try {
-      await fetch('/api/auth/logout', { method: 'POST' });
-    } catch (error) {
-      console.error('Logout failed:', error);
-    } finally {
-      // Force full page reload to ensure cookies are cleared and URL is clean (no ?_rsc=)
-      window.location.href = '/manager/login';
+      const response = await fetch('/api/auth/logout', { method: 'POST' });
+      if (!response.ok) throw new Error();
+      window.location.replace('/manager/login');
+    } catch {
+      setPending(false);
+      toast.error('退出登录失败，请重试');
     }
-  };
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="gap-2 rounded-full px-2 max-[24rem]:size-11 max-[24rem]:px-0" disabled={pending} aria-label={user.username + ' 的账号菜单'}>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 font-semibold text-primary" aria-hidden>
+            {user.username.slice(0, 1).toUpperCase()}
+          </span>
+          <span className="hidden max-w-36 truncate sm:block">{user.username}</span>
+          <ChevronDown className="size-3.5 text-muted-foreground max-[24rem]:hidden" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="max-w-[80vw] min-w-40 rounded-xl p-1.5">
+        <DropdownMenuLabel className="truncate">{user.username} · {user.role === 'admin' ? '管理员' : '编辑'}</DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={logout} className="min-h-11 cursor-pointer"><LogOut />退出所有设备</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ManagerShell({ user, children }: { user: User; children: ReactNode }) {
+  const [collapsed, setCollapsed] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const admin = user.role === 'admin';
 
   return (
-    <div style={{ height: '100vh' }}>
-      <ProLayout
-        title="后台管理系统"
-        logo={null}
-        {...settings}
-        location={{
-          pathname,
-        }}
-        menuItemRender={(item, dom) => (
-          <Link href={item.path || '/manager/dashboard'}>{dom}</Link>
-        )}
-        route={{
-          routes: filteredRoutes,
-        }}
-        actionsRender={() => [
-          <Dropdown
-            key="avatar"
-            menu={{
-              items: [
-                {
-                  key: 'logout',
-                  icon: <LogoutOutlined />,
-                  label: t('logout'),
-                  onClick: handleLogout,
-                },
-              ],
-            }}
-          >
-            <div className="flex items-center cursor-pointer px-4">
-              <span className="mr-2">{user?.username || '管理员'}</span>
-            </div>
-          </Dropdown>,
-        ]}
-      >
-        {children}
-      </ProLayout>
+    <div className="flex min-h-dvh">
+      <a className="sr-only focus:fixed focus:top-2 focus:left-3 focus:z-50 focus:not-sr-only focus:rounded-lg focus:bg-card focus:p-3" href="#page">跳到主要内容</a>
+      <aside id="sidebar" className={cn('manager-sidebar sticky top-0 hidden h-dvh w-60 shrink-0 overflow-y-auto px-4 pb-6 xl:w-[15.75rem]', !collapsed && 'lg:block')}>
+        <Link href={admin ? '/manager/dashboard' : '/manager/products'} className="mx-2 mb-5 flex min-h-20 items-center border-b border-white/10 px-1 text-white">
+          <Brand />
+        </Link>
+        <Navigation admin={admin} />
+      </aside>
+      <div className="min-w-0 flex-1">
+        <header className="manager-glass sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b px-2 sm:gap-2 sm:px-6 lg:px-8">
+          <Button variant="ghost" size="icon" className="hidden lg:inline-flex" aria-label={collapsed ? '展开侧边栏' : '收起侧边栏'}
+            aria-expanded={!collapsed} aria-controls="sidebar" onClick={() => setCollapsed(!collapsed)}><PanelLeft className="size-5" /></Button>
+          <Dialog open={menu} onOpenChange={setMenu}>
+            <DialogTrigger asChild>
+              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="打开导航菜单"><Menu className="size-5" /></Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-sm" aria-describedby={undefined}>
+              <DialogTitle className="text-left">管理后台</DialogTitle>
+              <Navigation admin={admin} close={() => setMenu(false)} />
+            </DialogContent>
+          </Dialog>
+          <span className="truncate text-sm font-semibold max-[20rem]:hidden"><span className="max-[24rem]:hidden">管理</span>后台</span>
+          <Button asChild variant="ghost" className="ml-auto text-muted-foreground max-[24rem]:size-11 max-[24rem]:px-0">
+            <Link href="/zh" target="_blank" rel="noopener" aria-label="查看网站">
+              <Globe className="size-5 min-[24rem]:hidden" />
+              <span className="max-[24rem]:sr-only">查看网站</span><ArrowUpRight className="max-[24rem]:hidden" />
+            </Link>
+          </Button>
+          <AccountMenu user={user} />
+        </header>
+        <main id="page" className={cn('manager-content px-4 py-6 sm:px-7 lg:px-10 lg:py-8', admin && 'manager-has-tabs')}>
+          {children}
+        </main>
+      </div>
+      {admin && <MobileTabs />}
     </div>
   );
 }
 
-interface AdminClientLayoutProps {
-  children: React.ReactNode;
-  siteConfig?: Record<string, string>;
-  user?: { username: string; role: string; id: number };
-}
-
-export default function AdminClientLayout({ children, siteConfig, user }: AdminClientLayoutProps) {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
-
-  if (!mounted) {
-    return <div className="h-screen w-full flex items-center justify-center bg-gray-50"></div>;
-  }
-
+export default function AdminClientLayout({ children, user }: { children: ReactNode; user: User | null }) {
+  const pathname = usePathname();
   return (
-    <ConfigProvider 
-      locale={zhCN}
-      theme={{
-        token: {
-          colorPrimary: siteConfig?.theme_primary_color || '#334155',
-          colorBgLayout: '#f5f7fb',
-          colorBgContainer: '#ffffff',
-          borderRadius: 10,
-          colorBorderSecondary: '#eef1f6',
-        },
-      }}
-    >
-      <NextIntlClientProvider locale="zh" messages={zhMessages}>
-        <App>
-          <AdminLayoutInner user={user}>{children}</AdminLayoutInner>
-        </App>
-      </NextIntlClientProvider>
-    </ConfigProvider>
+    <NextIntlClientProvider locale="zh" messages={zhMessages} timeZone="Asia/Shanghai">
+      <MotionConfig reducedMotion="user">
+        {pathname === '/manager/login' || !user
+          ? children
+          : <ManagerShell user={user}>{children}</ManagerShell>}
+        <Toaster theme="system" position="top-center" />
+      </MotionConfig>
+    </NextIntlClientProvider>
   );
 }

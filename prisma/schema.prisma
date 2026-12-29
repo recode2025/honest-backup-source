@@ -95,7 +95,7 @@ model NavbarItem {
   id        String   @id @default(uuid())
   label     Json     // { zh: string, en: string, ja: string }
   href      String
-  icon      String?  // Ant Design icon name
+  icon      String?  // Lucide icon name, or null for automatic matching by href
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

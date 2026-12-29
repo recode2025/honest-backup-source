@@ -1,35 +1,57 @@
-version: '3.8'
-
 services:
   app:
     container_name: honest_website_app
     build:
       context: .
-      dockerfile: Dockerfile
-    restart: always
+      target: runner
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     environment:
-      - NODE_ENV=production
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      - JWT_SECRET=${JWT_SECRET}
-      # Add other environment variables here if needed
-      # - NEXT_PUBLIC_API_URL=https://your-domain.com
+      DATABASE_URL: ${DATABASE_URL:?Set an encoded PostgreSQL URL with host postgres}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      APP_ORIGIN: ${APP_ORIGIN:?Set the external HTTPS origin}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      CRON_SECRET: ${CRON_SECRET:-}
+      SECURE_COOKIES: "true"
+      MEDIA_ROOT: /var/lib/honest
+    volumes:
+      - app_media:/var/lib/honest
+    security_opt:
+      - no-new-privileges:true
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
 
   postgres:
     image: postgres:15-alpine
     container_name: honest_website_db_prod
-    restart: always
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
     volumes:
       - postgres_data_prod:/var/lib/postgresql/data
-    ports:
-      - "5432:5432" # Optional: Only expose if you need to access DB from outside
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 8
+
+  migrate:
+    profiles: ["maintenance"]
+    build:
+      context: .
+      target: deps
+    command: ["./node_modules/.bin/prisma", "migrate", "deploy"]
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set an encoded PostgreSQL URL with host postgres}
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   postgres_data_prod:
+  app_media:

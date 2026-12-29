@@ -1,67 +1,25 @@
+import { strict as assert } from "node:assert"
 
-import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
-const BASE_URL = 'http://localhost:3000/api';
-
+// Read-only smoke test for the local production build. Never dump account or
+// inquiry contents to a terminal or bind the check to a production database.
 async function verifyApis() {
-  console.log('Starting API verification...');
-  const getErrorMessage = (error: unknown) => error instanceof Error ? error.message : String(error);
-
-  try {
-    // 1. Check Stats API (was 500 error)
-    console.log('Checking Stats API...');
-    try {
-        const statsRes = await fetch(`${BASE_URL}/manager/dashboard/stats`);
-        if (statsRes.ok) {
-            console.log('Stats API OK:', statsRes.status);
-        } else {
-            console.error('Stats API Failed:', statsRes.status, await statsRes.text());
-        }
-    } catch (e) {
-        console.error('Stats API Error:', getErrorMessage(e));
-    }
-
-    // 2. Check OSS Sign API
-    console.log('Checking OSS Sign API...');
-    try {
-        const signRes = await fetch(`${BASE_URL}/oss/sign?scope=public`);
-        if (signRes.ok) {
-            const data = await signRes.json();
-            console.log('OSS Sign Public OK:', signRes.status, data.dir === 'public/inquiries/' ? 'Dir Correct' : 'Dir Incorrect');
-        } else {
-            console.error('OSS Sign Public Failed:', signRes.status);
-        }
-    } catch (e) {
-        console.error('OSS Sign Public Error:', getErrorMessage(e));
-    }
-
-    // 3. Check Config API (Read)
-    console.log('Checking Config API...');
-    try {
-        const configRes = await fetch(`${BASE_URL}/config`);
-        if (configRes.ok) {
-            console.log('Config API OK:', configRes.status);
-        } else {
-            console.error('Config API Failed:', configRes.status);
-        }
-    } catch (e) {
-        console.error('Config API Error:', getErrorMessage(e));
-    }
-
-    // 4. Verify Operation Logs exist
-    console.log('Verifying Operation Logs...');
-    const logs = await prisma.operationLog.findMany({
-        take: 5,
-        orderBy: { createdAt: 'desc' }
-    });
-    console.log('Recent Logs:', logs.map(l => `${l.action} by ${l.operator}`));
-
-  } catch (error) {
-    console.error('Verification script error:', error);
-  } finally {
-    await prisma.$disconnect();
-  }
+  const base = "http://127.0.0.1:" + (process.env.PORT || "3000")
+  const load = (path: string) => fetch(base + path, { redirect: "manual", signal: AbortSignal.timeout(10000) })
+  const config = await load("/api/config")
+  assert.equal(config.status, 200)
+  const settings = await config.json()
+  for (const key of Object.keys(settings)) assert.doesNotMatch(key, /pass|token|secret|access_key|smtp_/i)
+  assert.equal((await load("/api/manager/dashboard/stats")).status, 403)
+  assert.equal((await load("/api/inquiries")).status, 401)
+  assert.equal((await load("/api/auth/me")).status, 401)
+  assert.equal((await load("/api/oss/sign")).status, 410)
+  const home = await load("/zh")
+  assert.equal(home.status, 200)
+  assert.match(home.headers.get("content-security-policy") || "", /nonce-/)
+  console.log("Local public page, config and access checks passed.")
 }
 
-verifyApis();
+verifyApis().catch(() => {
+  console.error("Local checks failed. Verify the release server and PORT.")
+  process.exitCode = 1
+})

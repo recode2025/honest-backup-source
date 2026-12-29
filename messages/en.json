@@ -5,33 +5,54 @@
   },
   "Home": {
     "metaTitle": "Home",
-    "metaDescription": "Professional manufacturer of high precision components, offering CNC machining, die casting services.",
-    "heroTitle": "Pursuing Ultimate Precision, Forging the Soul of Industry",
-    "heroDesc": "We specialize in providing high-precision mechanical components for global high-end manufacturing, committed to micron-level quality from prototyping to mass production.",
+    "metaDescription": "Precision CNC machining, mill-turn services and part inspection, from prototypes through production.",
+    "heroTitle": "Precision parts.\nMade to order.",
+    "heroDesc": "From prototypes to production, we machine metal and plastic parts to your drawings.",
     "consultNow": "Consult Now",
-    "exploreProducts": "Explore Products",
-    "coreCompetitiveness": "Core Competitiveness",
-    "coreDesc": "Combining cutting-edge technology with craftsmanship to provide irreplaceable manufacturing solutions.",
-    "cncTitle": "CNC Precision Machining",
-    "cncDesc": "Utilizing advanced 5-axis CNC machines to achieve micron-level precision for complex parts.",
-    "qualityTitle": "Quality Certification",
-    "qualityDesc": "ISO 9001, IATF 16949 certified, ensuring every product meets the highest standards.",
-    "supplyChainTitle": "Global Supply Chain",
-    "supplyChainDesc": "Serving 30+ countries, providing critical components for aerospace, medical, and automotive industries.",
+    "exploreProducts": "View products",
+    "coreCompetitiveness": "From machining to delivery",
+    "coreDesc": "Each batch starts with your drawings, material requirements and critical dimensions.",
+    "cncTitle": "Complex geometries",
+    "cncDesc": "5-axis machining and mill-turn operations reduce the number of setups for complex shapes.",
+    "qualityTitle": "Dimensional inspection",
+    "qualityDesc": "We check critical dimensions and geometric tolerances against your drawings using a coordinate measuring machine.",
+    "supplyChainTitle": "Production runs",
+    "supplyChainDesc": "From first article approval through production, we plan packing and delivery around your project.",
     "yearsExperience": "Years Experience",
     "equipmentCount": "High-Precision Equipment",
     "clientsServed": "Clients Served",
     "deliveryRate": "On-Time Delivery",
-    "capabilitiesTitle": "Capabilities Showcase",
-    "capabilitiesDesc": "Our workshop is equipped with the latest automated production lines, capable of handling difficult-to-machine materials from aluminum and stainless steel to titanium and engineering plastics.",
+    "capabilitiesTitle": "Inside the workshop",
+    "capabilitiesDesc": "Our team chooses machining and inspection methods to match your drawing, from titanium and aluminum to engineering plastics.",
     "cap1": "5-Axis CNC Machining Centers",
     "cap2": "High-Precision Turn-Mill Compound",
     "cap3": "Precision EDM Machining",
     "cap4": "CMM Quality Inspection",
     "viewDeviceList": "View Equipment List",
-    "readyToStart": "Ready to Start Your Project?",
-    "uploadDesc": "Upload your drawings or CAD files, and our engineering team will provide a professional evaluation and quote within 24 hours.",
-    "getQuote": "Get Free Quote"
+    "readyToStart": "Start with a drawing.",
+    "uploadDesc": "Send a drawing, material, quantity and target date for machining advice and a quote.",
+    "getQuote": "Request a quote",
+    "quote": "Get a quote",
+    "learn": "About us",
+    "previous": "Previous image",
+    "next": "Next image",
+    "gallery": "Machining examples",
+    "more": "View details",
+    "capAction": "View products",
+    "part1": "Titanium impeller",
+    "part2": "Flange housing",
+    "part3": "Helical gear",
+    "method1": "5-axis CNC machining",
+    "method2": "Turn-milling",
+    "method3": "Precision hobbing",
+    "skip": "Skip to content",
+    "missing": "Page not found",
+    "forbidden": "Access denied",
+    "retry": "Try again",
+    "error": "This page couldn’t load",
+    "home": "Back to home",
+    "loading": "Loading",
+    "drawingQuote": "Upload drawing"
   },
   "Navbar": {
     "home": "Home",
@@ -40,29 +61,40 @@
     "contact": "Contact",
     "menu": "Menu",
     "language": "Language",
+    "search": "Site search",
+    "searchHint": "Search products, models or news",
+    "noResults": "No results. Try a different search term.",
+    "searchError": "Search is temporarily unavailable.",
+    "retry": "Try again",
+    "loading": "Loading…",
     "news": "News"
   },
   "News": {
     "title": "Company News",
-    "subtitle": "Stay updated with our latest developments, industry insights, and company announcements.",
+    "subtitle": "Manufacturing insights, new equipment and events from the team.",
     "readMore": "Read More",
     "items": {
-        "n1": {
-            "title": "Company Wins Best Precision Manufacturing Award",
-            "date": "2023-10-15",
-            "summary": "We are honored to receive this award at the annual industry summit for our excellence in machining precision and delivery."
-        },
-        "n2": {
-            "title": "New 5-Axis Machining Centers Installed",
-            "date": "2023-09-28",
-            "summary": "To further boost capacity and complex part capabilities, we have installed two new top-tier 5-axis machines."
-        },
-        "n3": {
-            "title": "Exhibiting at International Industry Fair 2023",
-            "date": "2023-08-10",
-            "summary": "We will be exhibiting at the International Industry Fair in Shanghai next month. Visit our booth to learn more."
-        }
-    }
+      "n1": {
+        "title": "Company Wins Best Precision Manufacturing Award",
+        "date": "2023-10-15",
+        "summary": "We are honored to receive this award at the annual industry summit for our excellence in machining precision and delivery."
+      },
+      "n2": {
+        "title": "New 5-Axis Machining Centers Installed",
+        "date": "2023-09-28",
+        "summary": "To further boost capacity and complex part capabilities, we have installed two new top-tier 5-axis machines."
+      },
+      "n3": {
+        "title": "Exhibiting at International Industry Fair 2023",
+        "date": "2023-08-10",
+        "summary": "We will be exhibiting at the International Industry Fair in Shanghai next month. Visit our booth to learn more."
+      }
+    },
+    "featured": "Latest news",
+    "more": "More news",
+    "previous": "Previous article",
+    "next": "Next article",
+    "back": "All news"
   },
   "Components": {
     "OssUpload": {
@@ -151,7 +183,8 @@
     "email": "Email",
     "message": "Message",
     "drawing": "Drawing / CAD File",
-    "drawingHint": "Supported: DWG, DXF, STEP, IGES, STL, OBJ or images",
+    "drawingHint": "DWG, DXF, STEP, IGES, STL, OBJ or raster images. Up to 10 files, 50 MB each.",
+    "attachmentExpired": "The attachment has expired. Remove it and upload the file again.",
     "captcha": "Captcha",
     "captchaRequired": "Please enter the captcha",
     "send": "Send Message",
@@ -159,9 +192,9 @@
     "scanQr": "Scan QR Code",
     "contactInfo": "Contact Info",
     "infoTitle": "Contact",
-    "infoDesc": "Reach us directly or send a message.",
-    "formTitle": "Send a Message",
-    "formDesc": "Tell us about your project and we will respond shortly.",
+    "infoDesc": "Share a drawing or describe your part for a quote, manufacturing advice and lead time.",
+    "formTitle": "Request a quote",
+    "formDesc": "Leave a way for our engineers to reach you about the details.",
     "emailLabel": "Email",
     "phoneLabel": "Phone",
     "addressLabel": "Address",
@@ -172,8 +205,8 @@
     "namePlaceholder": "Your name",
     "emailPlaceholder": "name@example.com",
     "companyPlaceholder": "Company (optional)",
-    "messagePlaceholder": "Tell us about your needs",
-    "success": "Message sent successfully!",
+    "messagePlaceholder": "Include the material, quantity, tolerances and delivery date…",
+    "success": "We received your request and will follow up using the contact details you provided.",
     "failed": "Failed to send message.",
     "nameRequired": "Please enter your name",
     "emailInvalid": "Please enter a valid email",
@@ -181,7 +214,15 @@
     "contactMethodTip": "Contact Method (At least one)",
     "wechatPlaceholder": "WeChat ID",
     "messageRequired": "Please enter your message",
-    "captchaError": "Invalid captcha, please try again"
+    "captchaError": "Invalid captcha, please try again",
+    "prep": "Before you request a quote",
+    "drawingTitle": "Part drawings",
+    "drawingDescription": "Share a drawing or 3D model and identify critical dimensions and tolerances.",
+    "specTitle": "Material and finish",
+    "specDescription": "Specify the material grade and any finish, such as anodizing or bead blasting.",
+    "qtyTitle": "Quantity and timeline",
+    "qtyDescription": "Include the number of prototypes or production parts and a target delivery date.",
+    "secure": "Only authorized staff can access drawings in the dashboard."
   },
   "Process": {
     "title": "Production Process",
@@ -189,11 +230,16 @@
     "step2": "Material Selection",
     "step3": "Precision Machining",
     "step4": "Quality Control",
-    "step5": "Delivery"
+    "step5": "Delivery",
+    "detail1": "Review the drawing and tolerances.",
+    "detail2": "Choose materials for the application.",
+    "detail3": "Plan the process and machine samples.",
+    "detail4": "Check critical dimensions and finish.",
+    "detail5": "Pack and ship to your requirements."
   },
   "Footer": {
     "companyName": "Precision Components Co., Ltd.",
-    "aboutDesc": "Dedicated to providing highest quality precision manufacturing solutions for global clients.",
+    "aboutDesc": "Custom metal and engineering plastic parts, from prototypes to production.",
     "quickLinks": "Quick Links",
     "contactInfo": "Contact Info",
     "address": "888 High-Tech Park, Pudong New Area, Shanghai, China",
@@ -206,9 +252,9 @@
   },
   "Products": {
     "title": "Products",
-    "subtitle": "Explore our precision machining product line designed for high-end manufacturing needs across industries.",
+    "subtitle": "Explore machined parts by category and select the ones you want to quote.",
     "featuredTitle": "Featured Products",
-    "viewAll": "View All Products",
+    "viewAll": "View all",
     "description": "Description",
     "specifications": "Specifications",
     "contactUs": "Request Quote",
@@ -231,6 +277,10 @@
         "name": "Precision Optical Lens Mount",
         "desc": "Micron-level tolerance control ensuring perfect optical alignment."
       }
-    }
+    },
+    "moreProducts": "Related parts",
+    "otherProducts": "Explore more parts",
+    "quoteThis": "Request a quote",
+    "drawingTip": "You can include drawings, material and quantity in your request."
   }
 }

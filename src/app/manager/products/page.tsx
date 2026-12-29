@@ -1,332 +1,162 @@
 'use client';
 
-import { PageContainer, ActionType, ProColumns, ModalForm, ProFormText, ProFormSelect, DragSortTable } from '@ant-design/pro-components';
-import { Button, Image, message, Form } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined, DragOutlined } from '@ant-design/icons';
-import { useRef, useState } from 'react';
-import { useTranslations, useLocale } from 'next-intl';
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import OssUpload from '@/components/OssUpload';
-import MultiLangInput, { MultiLangValue } from '@/components/admin/MultiLangInput';
-import MultiLangMarkdownEditor from '@/components/admin/MarkdownEditor';
-import { getLocalizedContent } from '@/utils/locale';
-import { getOptimizedOssUrl } from '@/utils/image';
-import { useOssConfig } from '@/contexts/OssConfigContext';
+import { Field, LoadError, ManagerPage, Panel, managerRequest, useManagerData } from '@/components/admin/ManagerUI';
+import { type Category, Choice, EditorDialog, ItemActions, OrderControls, Results, SearchField, Thumbnail, useUploadTracker, writeContent } from '@/components/admin/ContentUI';
+import MultiLangInput, { displayText, hasTranslation, type Language, LanguagePicker, translations } from '@/components/admin/MultiLangInput';
 
-type ProductItem = {
-    id: number;
-    name: MultiLangValue;
-    categoryId?: number;
-    categoryRel?: { name: MultiLangValue };
-    status: string;
-    image: string;
-    updatedAt: number;
-    description?: MultiLangValue;
-    summary?: MultiLangValue;
-    order?: number;
-  };
+type Product = {
+  id: number;
+  name: unknown;
+  categoryId: number | null;
+  categoryRel?: Category;
+  image: string | null;
+  images: string[];
+  summary: unknown;
+  description: unknown;
+  status: string;
+};
+
+function ProductEditor({ item, onClose, refresh }: {
+  item: Product | null;
+  onClose: () => void;
+  refresh: () => void;
+}) {
+  const [language, setLanguage] = useState<Language>('zh');
+  const [name, setName] = useState(translations(item?.name));
+  const [summary, setSummary] = useState(translations(item?.summary));
+  const [description, setDescription] = useState(translations(item?.description));
+  const [categoryId, setCategoryId] = useState(item?.categoryId?.toString() || 'none');
+  const [status, setStatus] = useState(item?.status || 'active');
+  const [image, setImage] = useState(item?.image || '');
+  const [images, setImages] = useState(item?.images || []);
+  const { uploading, trackUpload } = useUploadTracker();
+  const categories = useManagerData<{ data: Category[] }>('/api/categories');
+  const options = categories.data?.data || [];
+  const categoryOptions = options.map(category => {
+    const parent = options.find(entry => entry.id === category.parentId);
+    return { value: String(category.id), label: [parent && displayText(parent.name), displayText(category.name)].filter(Boolean).join(' / ') };
+  });
+  async function save() {
+    if (uploading) throw new Error('图片上传完成后即可保存。');
+    if (!hasTranslation(name)) throw new Error('请至少填写一种语言的产品名称。');
+    await writeContent(item ? `/api/products/${item.id}` : '/api/products', {
+      name, summary, description, status, image, images, categoryId: categoryId === 'none' ? null : Number(categoryId),
+    }, item ? 'PUT' : 'POST');
+    toast.success('已保存产品');
+    refresh();
+  }
+  return (
+    <EditorDialog title={item ? '编辑产品' : '添加产品'} description="至少填写一种语言的产品名称。分类、状态和图片适用于所有语言。"
+      onClose={onClose} onSave={save}>
+      <LanguagePicker value={language} onChange={setLanguage} />
+      <MultiLangInput label="产品名称" language={language} value={name} onChange={setName} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Choice label="分类" value={categoryId} onChange={setCategoryId}
+          disabled={categories.loading || !!categories.error}
+          options={[{ value: 'none', label: '未分类' }, ...categoryOptions]} />
+        <Choice label="状态" value={status} onChange={setStatus}
+          options={[{ value: 'active', label: '已发布' }, { value: 'draft', label: '草稿' }]} />
+      </div>
+      {categories.error && <LoadError message="分类加载失败" retry={categories.refresh} />}
+      <MultiLangInput label="简述" language={language} value={summary} isTextArea onChange={setSummary} />
+      <MultiLangInput label="产品描述" language={language} value={description} isTextArea onChange={setDescription} />
+      <Field label="封面图片">
+        <OssUpload onUploadingChange={trackUpload} value={image} onChange={url => setImage(Array.isArray(url) ? url[0] || '' : url)} />
+      </Field>
+      <Field label="详情图集" hint="未添加详情图片时，使用封面图片。">
+        <OssUpload onUploadingChange={trackUpload} maxCount={Math.max(8, images.length)} value={images}
+          onChange={urls => setImages(Array.isArray(urls) ? urls : urls ? [urls] : [])} />
+      </Field>
+    </EditorDialog>
+  );
+}
 
 export default function ProductManagement() {
-  const t = useTranslations('Admin');
-  const locale = useLocale();
-  const ossConfig = useOssConfig();
-  const actionRef = useRef<ActionType>(null);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [currentRow, setCurrentRow] = useState<ProductItem | undefined>(undefined);
-  const [form] = Form.useForm();
-  
-  const handleEdit = (record: ProductItem) => {
-    setCurrentRow(record);
-    setModalVisible(true);
-    form.setFieldsValue({
-        ...record,
-        name: record.name,
-        description: record.description,
-        summary: record.summary,
-        categoryId: record.categoryId
-    });
-  };
+  const { data, loading, error, refresh } = useManagerData<{ data: Product[] }>('/api/products');
+  const [editing, setEditing] = useState<Product | null>();
+  const [query, setQuery] = useState('');
+  const [sorting, setSorting] = useState(false);
+  const [dragging, setDragging] = useState<number>();
+  const [target, setTarget] = useState<number>();
+  const filter = query.trim().toLowerCase();
+  const products = data?.data || [];
+  const visible = filter ? products.filter(product =>
+    [...Object.values(translations(product.name)), ...Object.values(translations(product.categoryRel?.name))]
+      .some(value => value.toLowerCase().includes(filter))
+  ) : products;
 
-  const handleAdd = () => {
-    setCurrentRow(undefined);
-    setModalVisible(true);
-    form.resetFields();
-  };
-
-  const handleSave = async (values: ProductItem) => {
+  async function move(from: number, to: number) {
+    if (sorting || filter || from === to || !products[from] || !products[to]) return;
+    const next = products.slice();
+    next.splice(to, 0, ...next.splice(from, 1));
+    setSorting(true);
     try {
-      const method = currentRow ? 'PUT' : 'POST';
-      const url = currentRow ? `/api/products/${currentRow.id}` : '/api/products';
-      
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-
-      if (res.ok) {
-        message.success(t('saveSuccess'));
-        setModalVisible(false);
-        actionRef.current?.reload();
-        return true;
-      } else {
-        message.error(t('saveFailed'));
-        return false;
-      }
-    } catch (error) {
-      console.error(error);
-      message.error(t('saveFailed'));
-      return false;
+      await writeContent('/api/products/reorder', { updates: next.map(({ id }, order) => ({ id, order })) });
+      toast.success('已更新产品排序');
+      refresh();
+    } catch {
+      toast.error('排序未保存，请重试。');
+    } finally {
+      setSorting(false);
     }
-  };
-
-  const handleDragSortEnd = async (
-    beforeIndex: number,
-    afterIndex: number,
-    newDataSource: ProductItem[],
-  ) => {
-    try {
-      const updates = newDataSource.map((item, index) => ({
-        id: item.id,
-        order: index,
-      }));
-
-      const res = await fetch('/api/products/reorder', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ updates }),
-      });
-
-      if (res.ok) {
-        message.success('Sort updated');
-        actionRef.current?.reload();
-      } else {
-        message.error('Failed to update sort');
-      }
-    } catch (error) {
-      console.error(error);
-      message.error('Failed to update sort');
-    }
-  };
-
-  const columns: ProColumns<ProductItem>[] = [
-    {
-      title: 'Sort',
-      dataIndex: 'sort',
-      width: 48,
-      className: 'drag-visible',
-      render: () => <DragOutlined className="cursor-grab text-gray-400" />,
-    },
-    {
-      title: t('productName'),
-      dataIndex: 'name',
-      render: (_, record) => {
-        const val = getLocalizedContent(record.name, locale);
-        return <span className="font-medium">{val}</span>;
-      },
-      formItemProps: {
-        rules: [{ required: true, message: 'Please enter product name' }],
-      },
-    },
-    {
-      title: 'Image',
-      dataIndex: 'image',
-      hideInSearch: true,
-      render: (_, record) => (
-        <div className="border rounded-md overflow-hidden bg-gray-50 inline-block">
-          <Image
-            src={
-              record.image
-                ? getOptimizedOssUrl(
-                    record.image,
-                    { width: 64, height: 64, format: 'webp', quality: 80 },
-                    ossConfig.accessMode === 'direct',
-                    ossConfig.customDomain
-                  )
-                : "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"
-            }
-            width={64}
-            height={64}
-            className="object-cover"
-            fallback="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23f0f0f0'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='10' fill='%23999' dominant-baseline='middle' text-anchor='middle'%3ENo Img%3C/text%3E%3C/svg%3E"
-            alt={getLocalizedContent(record.name, locale) || 'product image'}
-          />
-        </div>
-      ),
-    },
-    {
-      title: '分类',
-      dataIndex: 'categoryId',
-      valueType: 'select',
-      request: async () => {
-        const res = await fetch('/api/categories');
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-            const categories = json.data;
-            const catMap = new Map();
-            categories.forEach((c: any) => catMap.set(c.id, c));
-            
-            return categories.map((cat: any) => {
-                let label = getLocalizedContent(cat.name, locale);
-                if (cat.parentId && catMap.has(cat.parentId)) {
-                    const parentName = getLocalizedContent(catMap.get(cat.parentId).name, locale);
-                    label = `${parentName} > ${label}`;
-                }
-                return {
-                    label,
-                    value: cat.id
-                };
-            });
-        }
-        return [];
-      },
-      render: (_, record) => record.categoryRel ? getLocalizedContent(record.categoryRel.name, locale) : '-',
-    },
-    {
-      title: t('status'),
-      dataIndex: 'status',
-      valueEnum: {
-        active: { text: 'Active', status: 'Success' },
-        draft: { text: 'Draft', status: 'Default' },
-      },
-    },
-    {
-      title: t('actions'),
-      valueType: 'option',
-      render: (_, record) => [
-        <Button
-          key="edit"
-          type="text"
-          icon={<EditOutlined />}
-          onClick={() => handleEdit(record)}
-        >
-          {t('edit')}
-        </Button>,
-        <Button
-          key="delete"
-          type="text"
-          danger
-          icon={<DeleteOutlined />}
-          onClick={async () => {
-             try {
-               await fetch(`/api/products/${record.id}`, { method: 'DELETE' });
-               message.success(t('saveSuccess'));
-               actionRef.current?.reload();
-             } catch {
-               message.error(t('saveFailed'));
-             }
-          }}
-        >
-          {t('delete')}
-        </Button>,
-      ],
-    },
-  ];
+  }
 
   return (
-    <PageContainer 
-      title={t('productsTitle')}
-      header={{
-        style: { paddingBottom: 16 }
-      }}
-    >
-      <DragSortTable<ProductItem>
-        headerTitle={t('productsTitle')}
-        columns={columns}
-        actionRef={actionRef}
-        cardBordered
-        dragSortKey="sort"
-        onDragSortEnd={handleDragSortEnd}
-        request={async () => {
-            const res = await fetch('/api/products');
-            const result = await res.json();
-            
-            // Helper to parse potential stringified JSON
-            const safeParse = (val: unknown) => {
-                if (typeof val === 'string') {
-                    try { return JSON.parse(val); } catch { return val; }
-                }
-                return val;
-            };
-
-            const data = Array.isArray(result.data) ? result.data.map((item: any) => ({
-                ...item,
-                name: safeParse(item.name),
-                description: safeParse(item.description),
-                summary: safeParse(item.summary),
-                categoryRel: item.categoryRel ? {
-                    ...item.categoryRel,
-                    name: safeParse(item.categoryRel.name)
-                } : undefined
-            })) : [];
-
-            return {
-                data,
-                success: result.success,
-            };
-        }}
-        rowKey="id"
-        search={false}
-        toolBarRender={() => [
-          <Button
-            key="button"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-            type="primary"
-          >
-            {t('addProduct')}
-          </Button>,
-        ]}
-      />
-      <ModalForm
-        title={currentRow ? t('editProduct') : t('addProduct')}
-        open={modalVisible}
-        onOpenChange={setModalVisible}
-        form={form}
-        onFinish={handleSave}
-        modalProps={{ destroyOnClose: true }}
-      >
-        <Form.Item name="name" label={t('productName')} rules={[{ required: true }]}>
-          <MultiLangInput placeholder={t('productName')} />
-        </Form.Item>
-
-        <ProFormSelect
-            name="categoryId"
-            label="分类"
-            request={async () => {
-                const res = await fetch('/api/categories');
-                const json = await res.json();
-                if (json.success && Array.isArray(json.data)) {
-                    return json.data.map((cat: any) => ({
-                        label: getLocalizedContent(cat.name, locale),
-                        value: cat.id
-                    }));
-                }
-                return [];
-            }}
-        />
-
-        <Form.Item name="summary" label={t('summary')}>
-          <MultiLangInput isTextArea placeholder={t('summary')} />
-        </Form.Item>
-
-        <Form.Item name="description" label={t('description')}>
-          <MultiLangInput isTextArea placeholder={t('description')} />
-        </Form.Item>
-        
-        <Form.Item name="image" label={t('image')}>
-            <OssUpload />
-        </Form.Item>
-
-        <ProFormSelect
-          name="status"
-          label={t('status')}
-          valueEnum={{
-            active: 'Active',
-            draft: 'Draft',
-          }}
-          initialValue="active"
-        />
-      </ModalForm>
-    </PageContainer>
+    <ManagerPage title="产品管理" actions={<Button onClick={() => setEditing(null)}><Plus />添加产品</Button>}>
+      <Panel title={`产品目录 · ${visible.length}`} description={filter ? '清空搜索后可调整顺序。' : '拖动产品或使用箭头调整展示顺序。'}
+        actions={<SearchField label="搜索产品或分类" value={query} onChange={setQuery} />}>
+        <Results error={error} loading={loading} refresh={refresh} empty={visible.length ? undefined : filter ? '没有匹配的产品' : '暂无产品'}>
+          <ul className="divide-y border-t" aria-busy={sorting}>
+            {visible.map((product, index) => {
+              const name = displayText(product.name);
+              return (
+                <li key={product.id} draggable={!filter && !sorting}
+                  onDragStart={event => {
+                    event.dataTransfer.setData('text/plain', String(product.id));
+                    event.dataTransfer.effectAllowed = 'move';
+                    setDragging(index);
+                  }}
+                  onDragOver={event => { if (dragging != null) { event.preventDefault(); setTarget(index); } }}
+                  onDragEnd={() => { setDragging(undefined); setTarget(undefined); }}
+                  onDrop={event => {
+                    if (dragging == null) return;
+                    event.preventDefault();
+                    void move(dragging, index);
+                    setDragging(undefined);
+                    setTarget(undefined);
+                  }}
+                  data-target={target === index}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3 data-[target=true]:bg-muted md:cursor-grab md:active:cursor-grabbing">
+                  <div className="flex min-w-0 basis-full items-center gap-3 md:flex-1">
+                    <Thumbnail src={product.image || product.images?.[0]} name={name} />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium wrap-anywhere">{name}</p>
+                      <p className="text-sm wrap-anywhere text-muted-foreground">
+                        {product.categoryRel ? displayText(product.categoryRel.name) : '未分类'}
+                      </p>
+                    </div>
+                    <span className="rounded-lg bg-muted px-2.5 py-1 text-sm">
+                      {product.status === 'active' ? '已发布' : '草稿'}
+                    </span>
+                  </div>
+                  {!filter && <OrderControls name={name} index={index} count={products.length} move={to => move(index, to)} disabled={sorting} />}
+                  <ItemActions name={name} disabled={sorting} edit={() => setEditing(product)}
+                    remove={async () => {
+                      await managerRequest(`/api/products/${product.id}`, { method: 'DELETE' });
+                      refresh();
+                    }} />
+                </li>
+              );
+            })}
+          </ul>
+        </Results>
+      </Panel>
+      {editing !== undefined && <ProductEditor item={editing} onClose={() => setEditing(undefined)} refresh={refresh} />}
+    </ManagerPage>
   );
 }

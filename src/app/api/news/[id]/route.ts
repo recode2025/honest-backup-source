@@ -1,7 +1,10 @@
+import { articleFields, contentInput } from '@/lib/content-policy';
+import { requestFailure } from '@/lib/request-policy';
+import { managerRole, readManager } from '@/lib/session';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
-import { verifyToken, getPayloadString } from '@/lib/auth';
+import { getPayloadString } from '@/lib/auth';
 import { logOperation } from '@/lib/audit';
 
 export async function GET(
@@ -11,20 +14,19 @@ export async function GET(
   try {
     const { id } = await params;
     const idNum = Number(id);
-    if (isNaN(idNum)) {
+    if (!Number.isSafeInteger(idNum) || idNum <= 0 || idNum > 2147483647) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
     const newsItem = await prisma.news.findUnique({
-      where: { id: idNum },
+      where: { id: idNum, status: await managerRole() === 'admin' ? undefined : 'published' },
     });
-    
+
     if (!newsItem) {
       return NextResponse.json({ error: 'News not found' }, { status: 404 });
     }
     return NextResponse.json(newsItem);
-  } catch (error) {
-    console.error(error);
+  } catch {
     return NextResponse.json({ error: 'Failed to fetch news' }, { status: 500 });
   }
 }
@@ -37,29 +39,18 @@ export async function PUT(
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const user = await verifyToken(token);
+    const user = await readManager(token);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const { id } = await params;
     const idNum = Number(id);
-    if (isNaN(idNum)) {
+    if (!Number.isSafeInteger(idNum) || idNum <= 0 || idNum > 2147483647) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
-    const body = await request.json();
-    const updateData = { ...body };
-    delete updateData.id;
-    delete updateData.createdAt;
-    delete updateData.updatedAt;
-
-    if (updateData.date) {
-        updateData.date = new Date(updateData.date);
-    }
-
-    const updatedNews = await prisma.news.update({
-      where: { id: idNum },
-      data: updateData,
-    });
+    const data = await contentInput(request, articleFields.partial());
+    const updatedNews = await prisma.news.update({ where: { id: idNum }, data });
 
     await logOperation({
       action: '更新新闻',
@@ -69,14 +60,13 @@ export async function PUT(
       method: 'PUT',
       path: `/api/news/${id}`
     });
-    
+
     return NextResponse.json({
       data: updatedNews,
       success: true,
     });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to update news', success: false }, { status: 500 });
+    return requestFailure(error);
   }
 }
 
@@ -88,12 +78,13 @@ export async function DELETE(
     const cookieStore = await cookies();
     const token = cookieStore.get('admin_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const user = await verifyToken(token);
+    const user = await readManager(token);
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
     const { id } = await params;
     const idNum = Number(id);
-    if (isNaN(idNum)) {
+    if (!Number.isSafeInteger(idNum) || idNum <= 0 || idNum > 2147483647) {
       return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
     }
 
@@ -111,8 +102,7 @@ export async function DELETE(
     });
 
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error(error);
+  } catch {
     return NextResponse.json({ error: 'News not found or failed to delete' }, { status: 404 });
   }
 }

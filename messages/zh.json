@@ -5,33 +5,54 @@
   },
   "Home": {
     "metaTitle": "首页",
-    "metaDescription": "专业的高精密组件制造商，提供CNC加工、压铸等服务",
-    "heroTitle": "追求极致精度，铸就工业之魂",
-    "heroDesc": "我们专注于为全球高端制造业提供高精密机械组件，从原型设计到批量生产，始终坚持微米级的品质承诺。",
+    "metaDescription": "从样件试制到批量生产，提供五轴 CNC、车铣复合加工和精密零件检测。",
+    "heroTitle": "精密零件，\n从打样到量产。",
+    "heroDesc": "专注五轴 CNC 加工与车铣复合，按图定制金属和工程塑料零件。",
     "consultNow": "立即咨询",
     "exploreProducts": "探索产品",
-    "coreCompetitiveness": "核心竞争力",
-    "coreDesc": "结合尖端技术与匠心工艺，为您提供不可替代的制造解决方案",
-    "cncTitle": "CNC 精密加工",
-    "cncDesc": "采用先进的五轴联动数控机床，实现微米级精度的复杂零件加工。",
-    "qualityTitle": "质量体系认证",
-    "qualityDesc": "通过 ISO 9001, IATF 16949 等国际质量体系认证，确保每一件产品都符合最高标准。",
-    "supplyChainTitle": "全球供应链",
-    "supplyChainDesc": "服务覆盖全球 30+ 国家和地区，为航空航天、医疗、汽车等行业提供关键组件。",
+    "coreCompetitiveness": "从加工到交付",
+    "coreDesc": "每一批零件，都从核对图纸、材料和关键尺寸开始。",
+    "cncTitle": "复杂曲面加工",
+    "cncDesc": "根据零件结构选择五轴联动或车铣复合工艺，减少重复装夹。",
+    "qualityTitle": "关键尺寸检测",
+    "qualityDesc": "按图纸核对尺寸与形位公差，使用三坐标测量机检查关键部位。",
+    "supplyChainTitle": "批量交付",
+    "supplyChainDesc": "从首件确认到批量生产，按项目要求安排包装和交付。",
     "yearsExperience": "年行业经验",
     "equipmentCount": "高精度设备",
     "clientsServed": "服务客户",
     "deliveryRate": "准时交付率",
-    "capabilitiesTitle": "精密制造能力展示",
-    "capabilitiesDesc": "我们的制造车间配备了最新的自动化生产线，能够处理从铝合金、不锈钢到钛合金、工程塑料等各种难加工材料。",
+    "capabilitiesTitle": "走进制造车间",
+    "capabilitiesDesc": "从铝合金、不锈钢、钛合金到工程塑料，根据材料特性和图纸要求选择加工与检测方案。",
     "cap1": "五轴 CNC 加工中心",
     "cap2": "高精度车铣复合",
     "cap3": "精密电火花 (EDM) 加工",
     "cap4": "三坐标测量机 (CMM) 质量检测",
     "viewDeviceList": "查看详细设备列表",
-    "readyToStart": "准备好开始您的项目了吗？",
-    "uploadDesc": "上传您的图纸或 CAD 文件，我们的工程师团队将在 24 小时内为您提供专业的评估和报价。",
-    "getQuote": "获取免费报价"
+    "readyToStart": "有图纸，就可以开始。",
+    "uploadDesc": "发送图纸、材料、数量和交期要求，获取加工建议与报价。",
+    "getQuote": "提交询价",
+    "quote": "获取报价",
+    "learn": "了解我们",
+    "previous": "上一张",
+    "next": "下一张",
+    "gallery": "加工实例",
+    "more": "查看详情",
+    "capAction": "查看产品",
+    "part1": "钛合金叶轮",
+    "part2": "精密法兰壳体",
+    "part3": "斜齿传动齿轮",
+    "method1": "五轴 CNC 加工",
+    "method2": "车铣复合加工",
+    "method3": "精密滚齿加工",
+    "skip": "跳到主要内容",
+    "missing": "找不到这个页面",
+    "forbidden": "无权访问此页面",
+    "retry": "重试",
+    "error": "页面暂时无法加载",
+    "home": "返回首页",
+    "loading": "正在加载",
+    "drawingQuote": "上传图纸询价"
   },
   "Navbar": {
     "home": "首页",
@@ -40,29 +61,40 @@
     "contact": "联系我们",
     "menu": "菜单",
     "language": "语言",
+    "search": "站内搜索",
+    "searchHint": "搜索产品、型号或公司动态",
+    "noResults": "没有找到相关内容，请尝试其他关键词。",
+    "searchError": "暂时无法加载搜索内容。",
+    "retry": "重试",
+    "loading": "正在加载…",
     "news": "公司动态"
   },
   "News": {
     "title": "公司动态",
-    "subtitle": "了解我们的最新发展、行业见解和公司新闻。",
+    "subtitle": "从车间到展会，了解最新的工艺、设备和公司动态。",
     "readMore": "阅读更多",
     "items": {
-        "n1": {
-            "title": "公司荣获年度最佳精密制造奖",
-            "date": "2023-10-15",
-            "summary": "凭借卓越的加工精度和完美的交付记录，我们在年度行业峰会上荣获此殊荣。"
-        },
-        "n2": {
-            "title": "引进全新五轴联动加工中心",
-            "date": "2023-09-28",
-            "summary": "为了进一步提升产能和加工复杂零件的能力，我们最新引进了两台顶级五轴设备。"
-        },
-        "n3": {
-            "title": "参加2023国际工业博览会",
-            "date": "2023-08-10",
-            "summary": "我们将于下月参加在上海举办的国际工业博览会，诚邀各位莅临展位参观交流。"
-        }
-    }
+      "n1": {
+        "title": "公司荣获年度最佳精密制造奖",
+        "date": "2023-10-15",
+        "summary": "凭借卓越的加工精度和完美的交付记录，我们在年度行业峰会上荣获此殊荣。"
+      },
+      "n2": {
+        "title": "引进全新五轴联动加工中心",
+        "date": "2023-09-28",
+        "summary": "为了进一步提升产能和加工复杂零件的能力，我们最新引进了两台顶级五轴设备。"
+      },
+      "n3": {
+        "title": "参加2023国际工业博览会",
+        "date": "2023-08-10",
+        "summary": "我们将于下月参加在上海举办的国际工业博览会，诚邀各位莅临展位参观交流。"
+      }
+    },
+    "featured": "最新动态",
+    "more": "更多动态",
+    "next": "下一篇",
+    "previous": "上一篇",
+    "back": "全部动态"
   },
   "Components": {
     "OssUpload": {
@@ -151,14 +183,15 @@
     "email": "邮箱",
     "message": "留言",
     "drawing": "图纸 / CAD 文件",
-    "drawingHint": "支持：DWG、DXF、STEP、IGES、STL、OBJ 或图片",
+    "drawingHint": "支持 DWG、DXF、STEP、IGES、STL、OBJ 和常用位图，最多 10 个文件，每个不超过 50 MB。",
+    "attachmentExpired": "附件已失效，请移除后重新上传。",
     "captcha": "验证码",
     "captchaRequired": "请输入验证码",
     "send": "发送消息",
     "wechat": "微信联系",
     "scanQr": "扫描二维码",
     "contactInfo": "联系方式",
-    "success": "消息发送成功！",
+    "success": "已收到您的询价，我们会通过您留下的联系方式回复。",
     "failed": "消息发送失败。",
     "nameRequired": "请输入姓名",
     "emailInvalid": "请输入有效的邮箱地址",
@@ -168,9 +201,9 @@
     "messageRequired": "请输入留言内容",
     "captchaError": "验证码错误，请重新输入",
     "infoTitle": "联系我们",
-    "infoDesc": "欢迎通过以下方式联系，或直接提交表单。",
-    "formTitle": "发送需求",
-    "formDesc": "填写表单，我们会尽快回复您。",
+    "infoDesc": "提供图纸或描述零件需求，获取加工建议、报价与交期。",
+    "formTitle": "提交询价",
+    "formDesc": "留下联系方式，方便工程师与您确认加工细节。",
     "emailLabel": "邮箱",
     "phoneLabel": "电话",
     "addressLabel": "地址",
@@ -181,7 +214,15 @@
     "namePlaceholder": "请输入姓名",
     "emailPlaceholder": "name@example.com",
     "companyPlaceholder": "公司名称（选填）",
-    "messagePlaceholder": "请简要描述您的需求"
+    "messagePlaceholder": "请描述材料、数量、精度及期望交期…",
+    "prep": "询价前准备",
+    "drawingTitle": "零件图纸",
+    "drawingDescription": "上传二维图纸或三维模型，注明关键尺寸与公差。",
+    "specTitle": "材料与表面处理",
+    "specDescription": "说明材料牌号以及阳极氧化、喷砂等处理要求。",
+    "qtyTitle": "数量与交期",
+    "qtyDescription": "请写明样件或批量需求、数量及期望收货日期。",
+    "secure": "图纸仅供授权人员在后台查看。"
   },
   "Process": {
     "title": "生产流程",
@@ -189,11 +230,16 @@
     "step2": "材料甄选",
     "step3": "精密加工",
     "step4": "质量检测",
-    "step5": "按时交付"
+    "step5": "按时交付",
+    "detail1": "核对图纸、尺寸与公差。",
+    "detail2": "根据工况选择材料。",
+    "detail3": "确认工艺并加工样件。",
+    "detail4": "检测关键尺寸和外观。",
+    "detail5": "按要求包装和发运。"
   },
   "Footer": {
     "companyName": "精密组件制造有限公司",
-    "aboutDesc": "致力于为全球客户提供最高质量的精密制造解决方案。",
+    "aboutDesc": "从样件试制到批量生产，按图加工金属与工程塑料零件。",
     "quickLinks": "快速链接",
     "contactInfo": "联系方式",
     "address": "中国上海市浦东新区高科技园区 888 号",
@@ -206,7 +252,7 @@
   },
   "Products": {
     "title": "产品展示",
-    "subtitle": "探索我们的精密加工产品系列，满足各行业的高端制造需求。",
+    "subtitle": "按零件类型浏览加工实例，选择产品加入询价清单。",
     "featuredTitle": "精选产品",
     "viewAll": "查看所有产品",
     "description": "产品描述",
@@ -231,6 +277,10 @@
         "name": "精密光学镜头座",
         "desc": "微米级公差控制，确保光学系统的完美对准。"
       }
-    }
+    },
+    "moreProducts": "同类产品",
+    "otherProducts": "更多产品",
+    "quoteThis": "咨询这款产品",
+    "drawingTip": "可在询价时附上图纸、材料和数量要求。"
   }
 }
