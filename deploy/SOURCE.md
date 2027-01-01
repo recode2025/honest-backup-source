@@ -71,14 +71,19 @@ git checkout main
 
 宝塔用户在 PostgreSQL 中创建数据库 `honest_website` 和普通用户 `honest`，把数据库所有者设为 `honest`。保存数据库密码。已有同名空库和用户时，直接进入配置环节。
 
-Ubuntu 新装的 PostgreSQL 可用 [createuser](https://www.postgresql.org/docs/18/app-createuser.html) 和 [createdb](https://www.postgresql.org/docs/18/app-createdb.html)。第一条命令会请你输入两次新密码。
+Ubuntu 新装的 PostgreSQL 可用 [createuser](https://www.postgresql.org/docs/18/app-createuser.html) 和 [createdb](https://www.postgresql.org/docs/18/app-createdb.html)。先在密码管理器里生成并保存一个新密码。运行下面这组命令，等终端分别显示 `Enter password for new role` 和 `Enter it again` 时，各粘贴一次相同的密码并按回车。输入时屏幕不会显示字符。
 
 ```bash
-sudo -u postgres createuser --pwprompt --no-superuser --no-createdb --no-createrole honest
-sudo -u postgres createdb --owner=honest --encoding=UTF8 honest_website
+sudo -u postgres createuser --pwprompt --no-superuser --no-createdb --no-createrole honest &&
+  sudo -u postgres createdb --owner=honest --encoding=UTF8 honest_website
 ```
 
-接下来在服务器的项目根目录执行。域名只填主机名，按提示输入刚才的数据库密码。
+只有用户创建成功，才会继续建库。两条命令成功时通常没有输出。
+
+- 出现 `Passwords didn't match.` 表示两次输入不同，用户未创建。重新运行上面整组命令即可。若之前还看到了 `role "honest" does not exist`，也按这个办法处理。
+- 如果用户已经创建成功，只有建库失败，先确认 `honest` 是刚为本站创建的用户。排除报错后，只重试第二行的 `sudo -u postgres createdb ...` 命令。请勿删除已有用户或数据库。
+
+接下来在服务器的项目根目录执行。把 `www.example.com` 换成自己的域名，只填主机名。按提示输入刚才保存的数据库密码。后台登录密码会由脚本另外生成。
 
 ```bash
 cd "$HOME/honest"
