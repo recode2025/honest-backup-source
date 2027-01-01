@@ -14,3 +14,7 @@ data/db.json
 test-results
 playwright-report
 *.tsbuildinfo
+**/.env*
+deploy/
+**/*.dump
+**/*.tar.gz

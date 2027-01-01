@@ -2,6 +2,10 @@
 
 网站使用 Next.js、React、Ant Design、Motion、next-intl 和 PostgreSQL。前台提供[中文](http://127.0.0.1:3000/zh)、[英语](http://127.0.0.1:3000/en)和[日语](http://127.0.0.1:3000/ja)三个版本。[管理后台](http://127.0.0.1:3000/manager/login)可维护轮播图、导航图标、产品与分类、企业动态、素材、询价和网站设置。
 
+## 服务器部署
+
+[官网与 PostgreSQL 18 部署教程](deploy/README.md)包含全新建站、迁移本机数据、域名与 HTTPS、更新和备份恢复。服务器使用 `deploy/compose.yaml`。在本机运行 `bash deploy/pack.sh` 可以从最近一次 Git 提交生成 `build/honest-deploy.tar.gz`，包里包括企业初始资料。若要保留本机后台改动，请按教程的第 3B 步另行导出并恢复数据。
+
 ## 本地启动
 
 推荐使用 Node.js 24 和 npm。请安装 PostgreSQL，并确保终端能找到 `initdb`、`pg_ctl`、`psql`、`createdb` 和 `pg_dump`。在项目根目录运行以下命令。

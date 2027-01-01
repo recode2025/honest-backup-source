@@ -1,0 +1,7 @@
+{$HONEST_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy app:3000 {
+		header_up -Ali-Cdn-Real-Ip
+		header_up -X-Real-IP
+	}
+}

@@ -50,3 +50,4 @@ dist/
 /playwright-report/
 /public/uploads/
 !.env.example
+/deploy/backups/

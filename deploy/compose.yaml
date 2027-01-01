@@ -1,0 +1,80 @@
+name: honest-prod
+
+services:
+  postgres:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: honest_website
+      POSTGRES_PASSWORD: ${HONEST_PG_PASSWORD:?Run deploy/site.sh init first}
+      HONEST_DB_PASSWORD: ${HONEST_DB_PASSWORD:?Missing application database password}
+    volumes:
+      - database:/var/lib/postgresql
+      - ./init-db.sql:/docker-entrypoint-initdb.d/10-honest.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$${HONEST_DB_PASSWORD} psql -h 127.0.0.1 -U honest -d honest_website -X -c 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 15s
+
+  dbtools:
+    profiles: [tools]
+    build:
+      context: ..
+      target: dbtools
+    environment:
+      DATABASE_URL: &db_url postgresql://honest:${HONEST_DB_PASSWORD:?Missing application database password}@postgres:5432/honest_website
+      ADMIN_USERNAME: ${HONEST_ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${HONEST_ADMIN_PASSWORD:-}
+      NEXT_PUBLIC_SITE_URL: https://${HONEST_DOMAIN:?Set HONEST_DOMAIN}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  app:
+    build:
+      context: ..
+      args:
+        PG_MAJOR: "18"
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${HONEST_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: *db_url
+      JWT_SECRET: ${HONEST_JWT_SECRET:?Missing session signing key}
+      SECURE_COOKIES: "true"
+    volumes:
+      - uploads:/app/.local/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/config').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      start_period: 20s
+      timeout: 6s
+      retries: 5
+
+  caddy:
+    profiles: [https]
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      HONEST_DOMAIN: ${HONEST_DOMAIN:?Set HONEST_DOMAIN}
+    ports:
+      - "${HONEST_HTTP_BIND:-80}:80"
+      - "${HONEST_HTTPS_BIND:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+volumes:
+  database:
+  uploads:
+  certificates:
+  caddy_config:
