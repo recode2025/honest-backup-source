@@ -1,0 +1,6 @@
+.manager { min-height: 100svh; background: #f5f6f8; color: #1c2027; }
+.manager a { color: inherit; }
+.manager svg.lucide { display: inline-block; vertical-align: middle; }
+.manager .ant-input-prefix { color: #828a96; margin-inline-end: 10px; }
+.manager .ant-btn { display: inline-flex; align-items: center; }
+.manager .ant-btn-primary { color: #fff; }

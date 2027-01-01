@@ -39,11 +39,11 @@ img { display: block; }
 .honest-original img:last-child { position: absolute; inset: 0; clip-path: inset(0 69% 0 0); }
 
 .code-entry { display: grid; grid-template-columns: minmax(0,1fr) 148px; gap: 12px; align-items: start; }
-.code-image { margin-top: 30px; height: 42px; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: space-around; gap: 3px; background: #eff4fb; color: #425c7a; font-size: .86rem; padding-right: 6px; }
+.code-image { margin-top: 30px; height: 42px; border-radius: 10px; overflow: hidden; display: grid; grid-template-columns: minmax(0,1fr) 14px; place-items: center; gap: 3px; background: #eff4fb; color: #425c7a; font-size: .86rem; padding-right: 6px; }
 .code-image img { width: 116px; }
 .code-compact .code-image { margin-top: 0; height: 46px; }
-.code-image svg { transition: transform .35s var(--move); }
-.code-image:hover svg { transform: rotate(90deg); }
+.code-image > svg { transition: transform .35s var(--move); }
+.code-image:hover > svg { transform: rotate(90deg); }
 @media(max-width: 420px) {
   .code-entry { grid-template-columns: minmax(0,1fr) 119px; gap: 8px; }
   .code-image img { width: 91px; }

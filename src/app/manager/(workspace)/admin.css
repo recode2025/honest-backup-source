@@ -1,32 +1,3 @@
-.manager { min-height: 100svh; background: #f5f6f8; color: #1c2027; }
-.manager a { color: inherit; }
-.manager svg.lucide { display: inline-block; vertical-align: middle; }
-.manager .ant-input-prefix { color: #828a96; margin-inline-end: 10px; }
-.manager .ant-btn { display: inline-flex; align-items: center; }
-.sign-in { min-height: 100svh; position: relative; isolation: isolate; overflow: clip; background: #081522; color: #fff; display: flex; flex-direction: column; }
-.sign-photo, .sign-in::before { position: absolute; inset: 0; z-index: -2; }
-.sign-photo img { object-fit: cover; object-position: center 47%; }
-.sign-photo { right: 22%; }
-.sign-in::before { content: ""; z-index: -1; background: linear-gradient(0deg,#030e1cde,transparent 42%,#07112416 76%,#07111d90),linear-gradient(90deg,#091a304c,transparent 36%,#0d1d2a 79%); }
-.sign-in header, .sign-layout, .sign-in footer { width: min(88%,1440px); margin-inline: auto; }
-.sign-in header { display: flex; align-items: center; justify-content: space-between; padding: 36px 0; }
-.sign-in .honest-original img:first-child { filter: none; }
-.sign-in header a { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; background: #ecf5ff12; border: 1px solid #ffffff42; padding: 9px 17px; border-radius: 30px; transition: background .22s; }
-.sign-in header a:hover { color: white; background: #ecf5ff34; }
-.sign-layout { display: flex; align-items: center; justify-content: space-between; gap: 32px; flex: 1; padding-block: 36px 105px; }
-.sign-caption { align-self: flex-end; }
-.sign-caption span { font-size: 14px; letter-spacing: .23em; font-weight: 550; }
-.sign-caption h1 { font-size: clamp(40px,5vw,74px); font-weight: 630; line-height: 1.18; letter-spacing: -.04em; margin: 14px 0 10px; }
-.sign-caption p { font-size: clamp(15px,1.3vw,20px); color: #ecf3ffcf; }
-.sign-panel { flex: 0 0 min(425px,100%); width: min(425px,100%); border-radius: 28px; box-shadow: 0 30px 90px #0308142e,0 2px 6px #03112814; background: #fafcffef; backdrop-filter: blur(32px) saturate(1.4); border: 1px solid #ffffffb0; padding: clamp(30px,3.1vw,48px); margin-right: 4%; color: #17191e; }
-.sign-panel h2 { font-size: 31px; font-weight: 620; line-height: 1.4; letter-spacing: -.035em; }
-.sign-panel p { margin: 6px 0 30px; color: #646b75; font-size: 15px; }
-.sign-panel .ant-alert { margin-bottom: 16px; }
-.sign-panel .ant-form-item { margin-bottom: 20px; }
-.sign-panel .ant-btn { font-size: 16px; }
-.sign-panel .ant-checkbox-wrapper { color: #565d66; }
-.sign-in footer { display: none; }
-
 .admin-shell { --side-size: 238px; display: grid; grid-template-columns: var(--side-size) minmax(0,1fr); transition: grid-template-columns .28s var(--move); }
 .admin-shell[data-compact=true] { --side-size: 80px; }
 .admin-sidebar { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; z-index: 26; background: linear-gradient(155deg,#f2f6fb 0,#ecf0f5 39%,#f0f2f6); border-right: 1px solid #0000000d; overflow: hidden; }
@@ -73,11 +44,9 @@
   .admin-brand { height: 65px; }
   .nav-group + .nav-group { margin-top: 13px; }
   .manager .nav-group a { height: 38px; }
-  .sign-layout { padding-block: 20px 55px; }
 }
 @media (max-width: 1080px) {
   .admin-shell { --side-size: 199px; }
-  .sign-panel { margin-right: 0; }
 }
 @media(max-width: 900px) {
   .admin-shell { display: block; }
@@ -85,26 +54,15 @@
   .manager .admin-bar .admin-mobile { display: inline-flex; margin-left: -8px; margin-right: 11px; }
   .admin-bar { height: 60px; padding-inline: 20px; }
   .admin-main { padding: 26px 20px 50px; }
-  .sign-photo { right: 0; }
-  .sign-caption { display: none; }
-  .sign-in footer { display: block; text-align: center; color: #ffffffe3; padding-bottom: 24px; font-size: 12px; }
-  .sign-layout { padding-block: 20px 45px; justify-content: center; }
-  .sign-in header { padding: 24px 0; }
-  .sign-in::before { background: linear-gradient(0deg,#030e1ce0,transparent 45%,#07112433 65%,#07111d97); }
 }
 @media(max-width: 560px) {
-  .sign-layout { width: calc(100% - 32px); }
-  .sign-panel { padding: 29px 22px; border-radius: 22px; }
-  .sign-panel h2 { font-size: 27px; }
-  .sign-in header a { font-size: 12px; padding: 7px 12px; }
-  .sign-in .honest-logo { width: 116px; }
   .admin-bar { padding-inline: 15px; }
   .manager .admin-crumb span, .manager .admin-crumb svg,.admin-account > span:nth-child(2) { display: none; }
   .admin-bar-actions { gap: 13px; }
   .admin-main { padding: 22px 14px 45px; }
 }
 @media(prefers-reduced-transparency: reduce) {
-  .sign-panel,.admin-bar { background: #f8f9fb; backdrop-filter: none; }
+  .admin-bar { background: #f8f9fb; backdrop-filter: none; }
 }
 
 .admin-title,.box-heading,.title-actions,.admin-toolbar,.row-actions,.admin-status,.admin-thumb,.admin-record,.button-row { display: flex; align-items: center; }
@@ -113,7 +71,6 @@
 .admin-title h1 { font-size: clamp(25px,2.2vw,35px); letter-spacing: -.035em; line-height: 1.25; font-weight: 635; }
 .admin-title p { margin-top: 8px; font-size: 14px; color: #747c87; }
 .title-actions,.button-row { gap: 10px; flex-wrap: wrap; }
-.manager .ant-btn-primary { color: #fff; }
 .admin-main .ant-alert { margin-bottom: 16px; }
 .admin-card { background: white; border-radius: 20px; box-shadow: 0 1px 2px #15263806,0 5px 20px #26313d03; border: 1px solid #14202c0b; min-width: 0; }
 .box-heading h2 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; }

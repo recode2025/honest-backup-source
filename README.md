@@ -32,8 +32,11 @@ npm run typecheck
 npm audit --registry=https://registry.npmjs.org/
 npm run test:api
 npm run test:nav
+npm run test:login
 ```
 
-后两项检查使用已启动的网站，可通过 `BASE_URL` 指定本地地址。导航测试使用默认菜单和本机 Chrome，可通过 `CHROME_PATH` 指定浏览器可执行文件。测试覆盖桌面、窄屏和手机上的滚动切页、搜索回车、语言菜单、抽屉及遮罩位置。
+后三项检查使用已启动的网站，可通过 `BASE_URL` 指定本地地址。导航与登录页测试使用本机 Chrome，可通过 `CHROME_PATH` 指定浏览器可执行文件。导航测试覆盖默认菜单的滚动切页、搜索回车、语言菜单、抽屉及遮罩位置。登录页测试在桌面和手机上延迟加载脚本，检查首次访问和刷新时的表单样式与位置。
+
+升级 Ant Design 时请运行 `npm ls @ant-design/cssinjs`，确认组件库、样式工具和 Next.js 注册器共用同一份依赖，避免首屏缺少主题变量。
 
 运行 `npm run build:dist` 可生成 `build/release`。请在与目标服务器兼容的系统上构建，单独提供运行环境变量和可持久化的 `UPLOAD_DIR`，再从发布目录运行 `node server.js`。发布包不包含本机的 `.env`、数据库和上传目录。数据库导出需要兼容服务端版本的 `pg_dump`。仓库中的旧 `dist` 和 `postgres_data` 保留作历史备份，本地启动和打包均不会读取它们。

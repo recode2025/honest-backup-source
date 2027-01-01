@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@ant-design/cssinjs':
+        specifier: 2.1.2
+        version: 2.1.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       '@ant-design/icons':
         specifier: ^6.1.0
         version: 6.1.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
@@ -3677,10 +3680,10 @@ snapshots:
 
   '@ant-design/cssinjs@2.1.2(react-dom@19.2.9(react@19.2.9))(react@19.2.9)':
     dependencies:
-      '@babel/runtime': 7.28.6
+      '@babel/runtime': 7.29.20
       '@emotion/hash': 0.8.0
       '@emotion/unitless': 0.7.5
-      '@rc-component/util': 1.9.0(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
+      '@rc-component/util': 1.14.1(react-dom@19.2.9(react@19.2.9))(react@19.2.9)
       clsx: 2.1.1
       csstype: 3.2.3
       react: 19.2.9

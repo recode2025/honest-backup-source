@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, createContext, useContext } from 'react'
+import { useState, createContext, useContext } from 'react'
 import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { App, Avatar, Button, Drawer, Dropdown, Tooltip } from 'antd'
@@ -31,23 +31,14 @@ const groups = [
 const SessionContext = createContext<Session | null>(null)
 export const useOperator = () => useContext(SessionContext)
 
-export default function AdminClientLayout({ user, logo, children }: { user: Session | null; logo: string; children: React.ReactNode }) {
+export default function AdminClientLayout({ user, logo, children }: { user: Session; logo: string; children: React.ReactNode }) {
   const pathname = usePathname()
-  const login = pathname === '/manager/login'
   const [drawer, setDrawer] = useState(false)
   const [collapsed, setCollapsed] = useState(false)
   const { message } = App.useApp()
   const page = pathname.split('/')[2]
   const group = groups.find(group => group.items.some(i => i.path === page))
   const item = group?.items.find(i => i.path === page)
-
-  useEffect(() => {
-    if (!login && !user) window.location.replace('/manager/login')
-    if (login && user) window.location.replace(user.role === 'admin' ? '/manager/dashboard' : '/manager/products')
-  }, [login, user])
-
-  if (login) return children
-  if (!user) return null
 
   async function logout() {
     try {
@@ -61,13 +52,13 @@ export default function AdminClientLayout({ user, logo, children }: { user: Sess
     const compact = !mobile && collapsed
     return <>
       <div className="admin-brand">
-        <Link href={user?.role === 'admin' ? '/manager/dashboard' : '/manager/products'} onClick={() => setDrawer(false)} aria-label="返回管理首页">
+        <Link href={user.role === 'admin' ? '/manager/dashboard' : '/manager/products'} onClick={() => setDrawer(false)} aria-label="返回管理首页">
           <Brand src={logo} />
         </Link>
       </div>
       <nav aria-label="后台导航" className="admin-nav">
         {groups.map(section => {
-          const items = section.items.filter(n => user?.role === 'admin' || ['products', 'media'].includes(n.path))
+          const items = section.items.filter(n => user.role === 'admin' || ['products', 'media'].includes(n.path))
           if (!items.length) return null
           return <div className="nav-group" key={section.label}>
             <h2>{section.label}</h2>
