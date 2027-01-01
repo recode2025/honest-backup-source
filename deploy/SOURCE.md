@@ -1,6 +1,6 @@
 # 奥内斯特官网源码部署
 
-在同一台服务器上运行 Node.js 24 和 PostgreSQL 18，宝塔或 Nginx 负责域名和 HTTPS。官网和后台共用一个进程，默认监听 `127.0.0.1:3000`。不需要安装 Docker。
+在同一台服务器上运行 Node.js 和 PostgreSQL 18，宝塔或 Nginx 负责域名和 HTTPS。官网和后台共用一个进程，默认监听 `127.0.0.1:3000`。不需要安装 Docker。
 
 **先选好要用的数据。** 新站和迁移旧站都从空库开始。第 3 步只运行其中一条命令。
 
@@ -28,7 +28,7 @@ sudo apt-get install -y postgresql-18 postgresql-client-18
 sudo systemctl enable --now postgresql nginx
 ```
 
-用网站运行账号检查环境。`node -v` 应显示 `v24.x`，下面三个数据库工具应显示 `18.x`。
+用网站运行账号检查环境。建议使用 Node.js 24，已有 Node.js 22.12 或更高版本可继续使用。确认 `npm -v` 能显示版本，下面三个数据库工具应显示 `18.x`。
 
 ```bash
 node -v
@@ -37,6 +37,8 @@ psql --version
 pg_dump --version
 pg_restore --version
 ```
+
+如果 Ubuntu 的系统软件源已安装 Node.js，但提示 `npm: command not found`，可以运行 `sudo apt-get install --no-remove --no-install-recommends npm`。遇到依赖冲突时，检查 Node.js 的安装来源，避免混用多套安装方式。
 
 **方式 A，上传源码包。** 在本机项目根目录执行以下命令。打包读取最近一次 Git 提交，跳过本机密钥、运行数据、依赖和历史备份。用宝塔上传时，可以省去 `scp`。
 
@@ -128,6 +130,27 @@ node deploy/source.mjs restore "$HOME/honest-import"
 ```
 
 `database.dump` 包含账号、询价和附件，`uploads.tar.gz` 包含本地上传文件。启用了 OSS 的站点还需保留原存储桶及访问配置。请勿把备份、`.env` 或管理员密码提交到 GitHub。
+
+### 编译中断后继续
+
+如果已经看到 `Creating an optimized production build` 或 `Running TypeScript`，说明前面的建表和数据导入或恢复已经完成。保留数据库、`.env` 和 `node_modules`。别同时启动第二次构建。
+
+在另一个 SSH 窗口运行下面几条命令，检查磁盘、可用内存、构建进程和最近的内存不足记录。
+
+```bash
+df -hT /
+free -h
+ps -eo pid,ppid,stat,etime,pcpu,rss,comm --sort=-rss | head -15
+sudo journalctl -k -b --no-pager | grep -Ei 'out of memory|oom-kill|killed process' | tail -5
+```
+
+如果编译进程还在使用 CPU，先等它完成。若已显示 `Killed`、报错退出或手动停止，确认上一次构建已结束后，在项目目录执行下面这条命令。使用旧版源码的 Git 用户先运行 `git pull --ff-only origin main`，源码包用户先解压新版源码包。
+
+```bash
+HONEST_LOW_MEMORY=1 node deploy/source.mjs build
+```
+
+`build` 只重新生成 Prisma 客户端、编译和打包，保留已安装的依赖与数据库内容。源码部署脚本在内存上限不超过 2 GiB 时自动启用低内存模式，使用 [Next.js 的 Webpack 构建进程](https://nextjs.org/docs/app/guides/memory-usage)，保留完整的 TypeScript 检查。构建期间每 30 秒显示一次等待时长。如果持续出现内核内存不足记录，先补充可用内存或交换空间再重试。
 
 ## 4. 启动并检查
 
@@ -260,7 +283,7 @@ node deploy/source.mjs check
 | --- | --- |
 | 提示数据库认证失败 | 用 `psql -h 127.0.0.1 -U honest -d honest_website -W` 确认密码和端口。初始化失败时不会写入新配置。 |
 | 提示数据库已有表 | 先核对 `.env`。已有站点用 `update`，恢复备份时另建空库。请勿清空原库。 |
-| 首次导入成功但构建中断 | 修复报错后从项目目录运行 `npm run build`，成功后再启动。 |
+| 首次导入成功但构建中断 | 按第 3 步末尾的说明运行 `node deploy/source.mjs build`，成功后再启动。 |
 | 代理返回 502 | 查看 `sudo journalctl -u honest -n 80 --no-pager` 或面板日志，确认进程已启动、代理端口一致。 |
 | 登录后立即退出 | 确认使用 HTTPS，代理转发了 `Host` 和 `X-Forwarded-Proto`，运行账号能读取 `.env`。 |
 | 后台导出失败 | 确认网站运行账号的 `PATH` 中有兼容服务器版本的 `pg_dump`。 |

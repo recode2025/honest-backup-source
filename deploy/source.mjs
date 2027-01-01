@@ -1,4 +1,6 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
+import { once } from 'node:events'
+import { totalmem } from 'node:os'
 import { randomBytes } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -84,9 +86,47 @@ function restore({ client, uploads }, { dump, files }) {
   }
 }
 
+async function build() {
+  const memory = Math.min(totalmem(), process.constrainedMemory?.() || Infinity)
+  const small = process.env.HONEST_LOW_MEMORY === '1' || memory <= 2 * 1024 ** 3
+  if (!existsSync('node_modules/.bin/next') || !existsSync('node_modules/.bin/prisma')) {
+    throw new Error('构建依赖不完整。请先运行 npm ci --include=dev，再执行 node deploy/source.mjs build。')
+  }
+
+  if (small) {
+    console.log('使用低内存构建，编译和类型检查分开运行。')
+    run('./node_modules/.bin/prisma', ['generate'])
+  }
+  const start = Date.now()
+  const child = small
+    ? spawn('./node_modules/.bin/next', ['build', '--webpack'], {
+        stdio: 'inherit',
+        env: {
+          ...process.env,
+          HONEST_LOW_MEMORY: '1',
+          RAYON_NUM_THREADS: '1',
+          NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' --max-old-space-size=640').trim(),
+        },
+      })
+    : spawn('npm', ['run', 'build'], { stdio: 'inherit' })
+  const progress = setInterval(() => {
+    console.log(`构建进程 ${child.pid} 尚未退出，已等待 ${Math.round((Date.now() - start) / 1000)} 秒。`)
+  }, 30000)
+  try {
+    const [code, signal] = await once(child, 'exit')
+    if (code !== 0) {
+      throw new Error(`构建中断（${signal || code}）。处理报错后用 node deploy/source.mjs build 重试，无需重新建库。`)
+    }
+  } finally {
+    clearInterval(progress)
+  }
+  if (small) run(process.execPath, ['scripts/prepare-standalone.mjs'])
+  console.log('构建完成。运行 npm start 或启动网站服务，再执行 node deploy/source.mjs check。')
+}
+
 async function main() {
-  if (!['init', 'install', 'update', 'restore', 'check'].includes(action)) {
-    throw new Error('可用命令有 init 域名 [网站端口] [数据库端口] [数据库用户]、install、restore 备份目录、update 和 check。')
+  if (!['init', 'install', 'update', 'restore', 'build', 'check'].includes(action)) {
+    throw new Error('可用命令有 init 域名 [网站端口] [数据库端口] [数据库用户]、install、restore 备份目录、update、build 和 check。')
   }
   if (['.env.local', '.env.production', '.env.production.local'].some(existsSync)) {
     throw new Error('检测到额外的环境配置。请先检查并统一使用项目根目录的 .env。')
@@ -98,6 +138,8 @@ async function main() {
   if (Object.keys(settings).some(key => process.env[key] !== undefined && process.env[key] !== settings[key])) {
     throw new Error('当前进程的环境变量与 .env 不一致，请先移除重复设置。')
   }
+  // Build retries never reinstall dependencies, migrate, seed or restore data.
+  if (action === 'build') return build()
   if (action === 'check') {
     const address = 'http://127.0.0.1:' + (settings.PORT || '3000')
     // systemd can report the service as active before the HTTP server starts listening.
@@ -120,7 +162,7 @@ async function main() {
     }
     run(process.execPath, ['deploy/export-local.mjs'])
   } else if (query(client, `SELECT count(*) FROM pg_tables WHERE schemaname='public'`) !== '0') {
-    throw new Error('目标数据库已有表，已停止。已有站点请用 update。')
+    throw new Error('目标数据库已有表，已停止。构建中断请用 build 重试，已有站点升级请用 update。')
   }
   const backup = action === 'restore' ? readBackup(config.uploads) : null
   run('npm', ['ci', '--include=dev'])
@@ -130,8 +172,7 @@ async function main() {
   } else {
     run('./node_modules/.bin/prisma', ['migrate', 'deploy'])
   }
-  run('npm', ['run', 'build'])
-  console.log('构建完成。运行 npm start 或启动网站服务，再执行 node deploy/source.mjs check。')
+  return build()
 }
 
 main().catch(error => {
