@@ -284,6 +284,16 @@ dig @1.1.1.1 +noall +answer honest.ln.cn SOA
 选一台能返回 `honest.ln.cn. ... IN SOA dns11.hichina.com.` 这类结果的服务器。重点看记录名和类型，只有 CNAME 的结果不够。在申请节点的高级设置中把「DNS 递归服务器」改成选中的 IP，发布后重试。保留域名的 NS 和 CDN 解析。若日志中的区域已经正确，核对 DNS 账号和该域名的读写权限。参见 [Certimate 故障排查](https://docs.certimate.me/zh-CN/docs/reference/faq/)。
 
 3. 签发后为同一份证书配置两个[部署目标](https://docs.certimate.me/zh-CN/docs/reference/providers/)。一个选「阿里云 CDN」，精确匹配加速域名。另一个把完整证书链和私钥部署到新服务器的 Nginx。Certimate 在别的机器上时可使用 SSH。容器部署时，先核对挂载路径，确保文件能被宿主机上的 Nginx 读取。私钥只允许必要的账号读取，勿存放在网站公开目录。
+
+**用阿里云系统策略给部署节点授权。** 如果部署时报 `403 NoPermission`，先看日志中的 `AuthAction`。遇到 `yundun-cert:ListUserCertificateOrder`，检查 Certimate **部署节点**所用的 RAM 用户。申请节点可能用的是另一套凭据。按 [Certimate 授权说明](https://docs.certimate.me/zh-CN/docs/tutorial/credentials/) 和 [RAM 用户授权步骤](https://help.aliyun.com/zh/ram/user-guide/grant-permissions-to-the-ram-user)，由 RAM 管理员进入「身份管理 → 用户 → 新增授权」，资源范围选「账号级别」，在「系统策略」中搜索并补齐所需权限。
+
+| 部署步骤 | 系统策略 |
+| --- | --- |
+| 查询和上传证书 | [`AliyunYundunCertFullAccess`](https://help.aliyun.com/zh/ram/developer-reference/aliyunyunduncertfullaccess) |
+| 将证书绑定到阿里云 CDN | [`AliyunCDNFullAccess`](https://help.aliyun.com/zh/ram/developer-reference/aliyuncdnfullaccess) |
+
+这两项策略允许管理账号下对应服务的全部资源，证书权限还允许[读取可导出的私钥](https://help.aliyun.com/zh/ssl-certificate/developer-reference/api-cas-2020-04-07-getusercertificatedetail)。只授予受信任的专用用户。保留已有的 DNS 权限，授权后用已签发的证书重试部署。请勿把 AccessKey、私钥或完整诊断报文贴到公开日志。
+
 4. 新服务器先运行 `node deploy/source.mjs check`。确认网站检查通过、证书文件到位后，把上面 Nginx 示例中的 `listen 80;` 替换成下列配置。路径要与 Certimate 实际写入的位置一致。
 
 ```nginx
