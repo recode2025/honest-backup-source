@@ -233,7 +233,7 @@ node deploy/source.mjs check
 
 ## 5. 接入域名与 HTTPS
 
-将域名解析到服务器，网站对外只需 TCP 80 和 443。保留 SSH 管理通道，网站进程和数据库端口留在本机。按 [Next.js 自托管建议](https://nextjs.org/docs/app/guides/self-hosting)，使用 [Nginx 反向代理](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) 转发请求。
+**已有阿里云 CDN 并使用 Certimate 时，保留当前 CNAME 和旧源站，按下文 5B 操作。** 直接访问新服务器的站点按 5A 操作。两种方式都保留 SSH 管理通道，网站进程和数据库端口留在本机。按 [Next.js 自托管建议](https://nextjs.org/docs/app/guides/self-hosting)，使用 [Nginx 反向代理](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) 转发请求。
 
 使用 Ubuntu 默认 Nginx 且没有现成站点时，创建 `/etc/nginx/sites-available/honest`，替换示例域名和端口。已有站点则在对应配置中合并以下规则，避免重复定义 `location /`。
 
@@ -247,6 +247,8 @@ server {
         proxy_pass http://127.0.0.1:3000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -255,7 +257,9 @@ server {
 }
 ```
 
-Ubuntu 新站启用配置后，按 [Certbot 的 Nginx 指南](https://certbot.eff.org/instructions?ws=nginx&os=snap) 安装 Certbot 并申请证书。已有宝塔证书的站点跳过以下命令。
+### 5A. 域名直连服务器
+
+把域名解析到服务器，放行 TCP 80 和 443。Ubuntu 新站启用配置后，按 [Certbot 的 Nginx 指南](https://certbot.eff.org/instructions?ws=nginx&os=snap) 安装 Certbot 并申请证书。已有宝塔证书的站点跳过以下命令。
 
 ```bash
 sudo ln -s /etc/nginx/sites-available/honest /etc/nginx/sites-enabled/honest
@@ -263,6 +267,61 @@ sudo nginx -t && sudo systemctl reload nginx
 sudo certbot --nginx -d www.example.com --redirect
 sudo certbot renew --dry-run
 ```
+
+### 5B. 保留阿里云 CDN，用 Certimate 签发证书并更换源站
+
+下文以 `honest.ln.cn` 为例。上方 Nginx 的 `server_name` 和 `.env` 里 `NEXT_PUBLIC_SITE_URL` 的主机名要与它一致。访客先连接 CDN，CDN 再通过 HTTPS 连接新服务器。两处都需要有效证书。**可以先更新 CDN 证书，在新源站验证通过前保留旧的回源地址。**
+
+1. 在 Certimate 的工作流中打开「申请」节点，填写网站域名，验证方式选 `DNS-01`，提供商选阿里云云解析 DNS。确认授权凭据能管理域名所在的解析区域。发布更改后试运行。使用自动 DNS 验证时，Certimate 负责增删 TXT 记录。
+2. 如果出现 `zone ... not found in AliDNS`，先对比日志中的区域和阿里云控制台里的域名。比如 `honest.ln.cn` 独立托管时，程序找到 `ln.cn` 就会失败。可在运行 Certimate 的机器上比较以下查询结果。
+
+```bash
+dig +noall +answer honest.ln.cn SOA
+dig @223.5.5.5 +noall +answer honest.ln.cn SOA
+dig @1.1.1.1 +noall +answer honest.ln.cn SOA
+```
+
+选一台能返回 `honest.ln.cn. ... IN SOA dns11.hichina.com.` 这类结果的服务器。重点看记录名和类型，只有 CNAME 的结果不够。在申请节点的高级设置中把「DNS 递归服务器」改成选中的 IP，发布后重试。保留域名的 NS 和 CDN 解析。若日志中的区域已经正确，核对 DNS 账号和该域名的读写权限。参见 [Certimate 故障排查](https://docs.certimate.me/zh-CN/docs/reference/faq/)。
+
+3. 签发后为同一份证书配置两个[部署目标](https://docs.certimate.me/zh-CN/docs/reference/providers/)。一个选「阿里云 CDN」，精确匹配加速域名。另一个把完整证书链和私钥部署到新服务器的 Nginx。Certimate 在别的机器上时可使用 SSH。容器部署时，先核对挂载路径，确保文件能被宿主机上的 Nginx 读取。私钥只允许必要的账号读取，勿存放在网站公开目录。
+4. 新服务器先运行 `node deploy/source.mjs check`。确认网站检查通过、证书文件到位后，把上面 Nginx 示例中的 `listen 80;` 替换成下列配置。路径要与 Certimate 实际写入的位置一致。
+
+```nginx
+    listen 443 ssl;
+    ssl_certificate /etc/nginx/ssl/honest/fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/honest/privkey.pem;
+```
+
+新的 Ubuntu 站点只需创建一次启用链接。已有链接或面板托管的站点跳过第一行。首次启用和每次续期后都要在 **Nginx 所在主机** 上测试配置并重载，续期可在 Certimate 中配置部署后执行命令。
+
+```bash
+sudo ln -s /etc/nginx/sites-available/honest /etc/nginx/sites-enabled/honest
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+5. 在新服务器上用真实域名直接检查本机 HTTPS。下面的 `--resolve` 只影响本次请求，保留证书校验，不改公网 DNS。三项都应返回 200。若只监听 80，先检查 Nginx 是否启用了上面的配置。
+
+```bash
+domain=honest.ln.cn
+for route in /zh /manager/login /api/config; do
+  curl --noproxy '*' --resolve "$domain:443:127.0.0.1" --max-time 10 \
+    -fsS -o /dev/null -w "$route HTTP %{http_code}\n" "https://$domain$route"
+done
+```
+
+6. 确认 CDN 能访问新服务器的 443 端口，保存旧源站地址、端口和回源规则以便回退。按[缓存规则](https://help.aliyun.com/zh/cdn/user-guide/configure-the-cdn-cache-expiration-time)将 `/api/`、`/manager/` 的缓存时间设为 0 秒，关闭「忽略源站不缓存标头」。保留查询参数、Cookie 和 `Set-Cookie`，确认登录、询价和后台编辑所需的 POST、PUT、DELETE 请求能转发。`/_next/static/` 和 `/media/` 可以缓存。
+7. 在阿里云 CDN 的「域名管理」中选择加速域名，按下表配置。源站地址填新服务器的公网 IP，填加速域名本身会造成回源循环。
+
+| 配置项 | 本站示例 |
+| --- | --- |
+| [源站信息](https://help.aliyun.com/zh/cdn/user-guide/configure-an-origin-server/) | IP 类型，填写新 ECS 的公网 IP |
+| [回源协议](https://help.aliyun.com/zh/cdn/user-guide/configure-the-origin-protocol-policy)和端口 | HTTPS，`443` |
+| [回源 HOST](https://help.aliyun.com/zh/cdn/user-guide/configure-the-default-origin-host) | `honest.ln.cn` |
+| [回源 SNI](https://help.aliyun.com/zh/cdn/user-guide/configure-sni) | `honest.ln.cn` |
+
+切换后刷新 CDN 已缓存的旧页面。从外网去掉 `--resolve` 再测一次，并在新服务器的 Nginx 访问日志中核对回源请求。若出现 502，先回退旧源站配置，再排查新机 443、证书链、HOST 和 SNI。
+
+### 上线核对
 
 通过 HTTPS 打开 `/zh`、`/en`、`/ja` 和 `/manager/login`。登录后上传一张图片并刷新，检查它能否打开。网站已启用安全 Cookie，正式后台请使用 HTTPS 域名。更改域名后要更新 `.env` 里的 `NEXT_PUBLIC_SITE_URL`，重新构建并重启。
 
