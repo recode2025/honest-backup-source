@@ -133,7 +133,7 @@ node deploy/source.mjs restore "$HOME/honest-import"
 
 ### 编译中断后继续
 
-如果已经看到 `Creating an optimized production build` 或 `Running TypeScript`，说明前面的建表和数据导入或恢复已经完成。保留数据库、`.env` 和 `node_modules`。别同时启动第二次构建。
+`Creating an optimized production build` 和 `Running TypeScript` 只表示编译进度。单独执行 `npm ci` 和 `build` 会跳过建表和导入。先保留数据库、`.env` 和 `node_modules`，别同时启动第二次构建。
 
 在另一个 SSH 窗口运行下面几条命令，检查磁盘、可用内存、构建进程和最近的内存不足记录。
 
@@ -154,18 +154,34 @@ HONEST_LOW_MEMORY=1 node deploy/source.mjs build
 
 ## 4. 启动并检查
 
-先在项目目录前台启动。看到 `Ready` 后，保留这个终端。
+先在项目目录前台启动。看到 `Ready` 后，保留这个终端。此时网站已开始监听端口，数据库和页面还需单独检查。
 
 ```bash
 npm start
 ```
 
-另开一个终端执行检查。新站的输出应有 43 项产品、3 篇动态、3 种搜索语言，以及 9 个需要登录才能访问的管理接口。迁移后以自己的实际数据为准。
+另开一个终端执行检查。脚本先核对数据库表、网站设置和管理员，再访问 `/api/config`、`/zh` 和 `/manager/login`。这三项都应返回 HTTP 200。新站还应显示 43 项产品、3 篇动态、3 种搜索语言，以及 9 个需要登录才能访问的管理接口。迁移后以自己的实际数据为准。
 
 ```bash
 cd "$HOME/honest"
 node deploy/source.mjs check
 ```
+
+### 新站首次导入中断或漏建表
+
+如果已经构建成功，访问页面却报 `P2021`、`public.SiteSetting` 不存在或 HTTP 500，先看上一步的检查结果。**确认是新站，且目标库的 `public` 下没有表**时，在第二个终端运行以下命令。保留正在运行的 `npm start`，无需重装依赖或重新编译。
+
+```bash
+cd "$HOME/honest"
+node deploy/source.mjs init-db && node deploy/source.mjs check
+```
+
+`init-db` 使用根目录的 `.env` 执行迁移和首次导入。已有表时不会写入数据。需要迁移旧站的用户请按第 3B 步恢复自己的备份。
+
+- 只缺部分表时，核对数据库名和端口，运行 `./node_modules/.bin/prisma migrate status` 查看迁移状态。保留现场并备份，切勿重置数据库。
+- 表已齐全，但缺少网站设置或管理员时，先检查首次导入的错误。仅当确认这是全新空站、迁移已全部完成且首次导入失败时，修正报错后执行 `./node_modules/.bin/prisma db seed`，再运行 `node deploy/source.mjs check`。旧站重新导入可能恢复曾经删除的初始资料。
+
+### 让网站常驻运行
 
 检查通过后，在第一个终端按 `Ctrl+C` 结束试运行。接下来选一种方式常驻运行。项目的 `npm start` 会加载根目录的环境配置，并将用户上传的图片保存到 `.local/uploads`。直接运行 `next start` 或旧的 `ecosystem.config.js` 会绕过这部分设置。
 
@@ -283,6 +299,7 @@ node deploy/source.mjs check
 | --- | --- |
 | 提示数据库认证失败 | 用 `psql -h 127.0.0.1 -U honest -d honest_website -W` 确认密码和端口。初始化失败时不会写入新配置。 |
 | 提示数据库已有表 | 先核对 `.env`。已有站点用 `update`，恢复备份时另建空库。请勿清空原库。 |
+| 网站显示 `Ready`，却报 `P2021` 或 HTTP 500 | 运行 `node deploy/source.mjs check`。如果缺表，按第 4 步核对数据库和首次导入结果。 |
 | 首次导入成功但构建中断 | 按第 3 步末尾的说明运行 `node deploy/source.mjs build`，成功后再启动。 |
 | 代理返回 502 | 查看 `sudo journalctl -u honest -n 80 --no-pager` 或面板日志，确认进程已启动、代理端口一致。 |
 | 登录后立即退出 | 确认使用 HTTPS，代理转发了 `Host` 和 `X-Forwarded-Proto`，运行账号能读取 `.env`。 |
