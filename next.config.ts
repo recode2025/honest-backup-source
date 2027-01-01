@@ -1,98 +1,30 @@
-import type { NextConfig } from "next";
-import createNextIntlPlugin from 'next-intl/plugin';
+import type { NextConfig } from 'next'
+import createNextIntlPlugin from 'next-intl/plugin'
 
-const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
-
-const nextConfig: NextConfig = {
-  /* config options here */
-  output: "standalone",
-  // Trigger rebuild to pick up new Prisma Client
-  reactCompiler: true,
-  compress: true, // Enable gzip compression
-  poweredByHeader: false, // Disable x-powered-by header for security
-  images: {
-    unoptimized: true,
-    formats: ['image/avif', 'image/webp'], // Use modern formats
-    minimumCacheTTL: 60 * 60 * 24, // Cache images for 24 hours
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'resor-honest.oss-cn-beijing.aliyuncs.com', // OSS domain
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.oss-cn-*.aliyuncs.com', // All OSS regions
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.dcdn.com', // DCDN domain pattern
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'cdn.*.com', // CDN domain pattern
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '*.cdn.com', // Alternative CDN pattern
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'http',
-        hostname: 'localhost',
-        port: '3000',
-        pathname: '/api/oss/proxy/**',
-      },
-      {
-        protocol: 'http',
-        hostname: '8.155.144.81',
-        port: '',
-        pathname: '/api/oss/proxy/**',
-      },
-    ],
-    // Allow all domains for OSS direct access (when configured properly)
-    dangerouslyAllowSVG: true,
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
+const config: NextConfig = {
+  output: 'standalone',
+  devIndicators: false,
+  poweredByHeader: false,
+  outputFileTracingExcludes: {
+    '/*': ['./build/release/**/*', './.local/**/*', './.env*', './postgres_data/**/*', './public/uploads/**/*', './.npm-cache/**/*'],
   },
-  serverExternalPackages: ['svg-captcha', 'ali-oss'],
+  images: {
+    formats: ['image/webp'],
+    qualities: [75, 88],
+    minimumCacheTTL: 86400,
+  },
+  serverExternalPackages: ['svg-captcha', 'ali-oss', 'sharp'],
   async headers() {
     return [
-      {
-        source: '/:all*(svg|jpg|png)',
-        locale: false,
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-      {
-        source: '/_next/image(.*)',
-        locale: false,
-        headers: [
-          {
-            key: 'Cache-Control',
-            value: 'public, max-age=31536000, immutable',
-          },
-        ],
-      },
-    ];
+      { source: '/media/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+      { source: '/:path*', headers: [
+        { key: 'X-Content-Type-Options', value: 'nosniff' },
+        { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+      ] },
+    ]
   },
-};
+}
 
-export default withNextIntl(nextConfig);
+export default withNextIntl(config)

@@ -1,37 +1,22 @@
-import React from 'react';
-import AntdRegistry from '@/lib/AntdRegistry';
-import AdminClientLayout from './AdminClientLayout';
-import '../globals.css';
-import { getSiteConfig } from '@/lib/config';
-import UrlCleaner from "@/components/UrlCleaner";
-import { cookies } from 'next/headers';
-import { verifyToken } from '@/lib/auth';
+import { App } from 'antd'
+import type { Metadata } from 'next'
+import DesignProvider from '@/components/DesignProvider'
+import { currentUser } from '@/lib/auth'
+import { siteInfo } from '@/lib/site'
+import AdminClientLayout from './AdminClientLayout'
+import '../globals.css'
+import './admin.css'
 
-export const metadata = {
-  title: '后台管理系统',
-};
+export const metadata: Metadata = { title: '内容管理 · 奥内斯特', robots: { index: false, follow: false } }
+export const dynamic = 'force-dynamic'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const siteConfig = await getSiteConfig();
-  const cookieStore = await cookies();
-  const token = cookieStore.get('admin_token')?.value;
-  let user = null;
-
-  if (token) {
-    const verifiedUser = await verifyToken(token);
-    if (verifiedUser) {
-        user = verifiedUser as { username: string; role: string; id: number };
-    }
-  }
-  
-  return (
-    <html lang="zh" suppressHydrationWarning>
-      <body>
-        <AntdRegistry>
-          <UrlCleaner />
-          <AdminClientLayout siteConfig={siteConfig} user={user || undefined}>{children}</AdminClientLayout>
-        </AntdRegistry>
-      </body>
-    </html>
-  );
+  const [user, info] = await Promise.all([currentUser(), siteInfo('zh')])
+  return <html lang="zh-CN">
+    <body>
+      <DesignProvider admin>
+        <App component={false}><AdminClientLayout logo={info.logo} user={user}>{children}</AdminClientLayout></App>
+      </DesignProvider>
+    </body>
+  </html>
 }

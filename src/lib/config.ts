@@ -1,42 +1,29 @@
-import { prisma } from '@/lib/prisma';
+import { cache } from 'react'
+import { prisma } from './prisma'
 
-// In-memory cache for site config to avoid hitting DB on every request
-let cachedConfig: Record<string, string> | null = null;
-let cacheTimestamp = 0;
-const CACHE_TTL = 60 * 1000; // 60 seconds
+export const PUBLIC_KEYS = [
+  'title', 'companyName', 'description', 'siteUrl', 'logo', 'copyright', 'icp', 'profileUrl',
+  'phone', 'email', 'wechat', 'wechatQr', 'contactAddress', 'theme_primary_color',
+  'hero_about_bg', 'hero_contact_bg', 'hero_news_bg', 'hero_products_bg', 'hero_capabilities_bg',
+  'home_factory_image', 'home_capability_image_1', 'home_capability_image_2', 'home_capability_image_3',
+  'home_capability_image_4', 'about_intro_title', 'about_intro_desc_1', 'about_intro_desc_2',
+  'home_factory_title', 'home_factory_desc', 'about_stat_source',
+  ...[1, 2, 3, 4].flatMap(i => ['about_stat_' + i, 'about_stat_' + i + '_label']),
+  'capItem1', 'capItem2', 'capItem3', 'capItem4', 'capDesc1', 'capDesc2', 'capDesc3', 'capDesc4',
+]
+export const PRIVATE_KEYS = [
+  'storage_provider', 'oss_domain', 'oss_access_mode', 'oss_access_key_id', 'oss_access_key_secret', 'oss_region', 'oss_bucket',
+  'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from', 'smtp_to',
+]
+export const SECRET_KEYS = new Set(['oss_access_key_secret', 'smtp_pass'])
 
-export async function getSiteConfig() {
-  const now = Date.now();
-  if (cachedConfig && now - cacheTimestamp < CACHE_TTL) {
-    return cachedConfig;
-  }
-
-  try {
-    const settings = await prisma.siteSetting.findMany();
-    // Convert array of key-value pairs to object
-    const config = settings.reduce((acc: Record<string, string>, setting: { key: string; value: string }) => {
-      // Mask sensitive data
-      if (setting.key === 'oss_access_key_secret') {
-        acc[setting.key] = setting.value ? '******' : '';
-      } else {
-        acc[setting.key] = setting.value;
-      }
-      return acc;
-    }, {} as Record<string, string>);
-
-    cachedConfig = config;
-    cacheTimestamp = now;
-    return config;
-  } catch (error) {
-    console.error('Failed to fetch config:', error);
-    // Return stale cache if available, rather than empty object
-    if (cachedConfig) return cachedConfig;
-    return {};
-  }
+export async function readSettings(admin = false): Promise<Record<string, string>> {
+  const keys = admin ? [...PUBLIC_KEYS, ...PRIVATE_KEYS] : PUBLIC_KEYS
+  const rows = await prisma.siteSetting.findMany({
+    where: { key: { in: keys } }, select: { key: true, value: true },
+  })
+  return Object.fromEntries(rows.map(({ key, value }) => [key, SECRET_KEYS.has(key) && value ? '******' : value]))
 }
 
-/** Call this after updating site settings to invalidate the cache */
-export function invalidateSiteConfigCache() {
-  cachedConfig = null;
-  cacheTimestamp = 0;
-}
+// Request-scoped memoization keeps one coherent snapshot without serving stale edits.
+export const getSiteConfig = cache(() => readSettings())

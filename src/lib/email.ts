@@ -1,59 +1,39 @@
-import nodemailer from 'nodemailer';
-import { prisma } from '@/lib/prisma';
+import nodemailer from 'nodemailer'
+import { prisma } from './prisma'
+import { escapeHtml, isValidWebhookUrl } from './security'
+import { logOperation } from './audit'
 
-export async function sendEmail(options: {
-  to?: string;
-  subject: string;
-  html: string;
-  text?: string;
-}) {
-  try {
-    const settings = await prisma.siteSetting.findMany({
-      where: {
-        key: {
-          in: ['smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_from', 'smtp_to']
-        }
-      }
-    });
+type Notice = { id: number; name: string; company: string; email: string; wechat: string; product: string; message: string; attachments: number }
 
-    const config = settings.reduce((acc, setting) => {
-      acc[setting.key] = setting.value;
-      return acc;
-    }, {} as Record<string, string>);
+async function mail(notice: Notice) {
+  const rows = await prisma.siteSetting.findMany({ where: { key: { startsWith: 'smtp_' } } })
+  const settings = Object.fromEntries(rows.map(row => [row.key, row.value]))
+  const value = (key: string) => settings[key] || process.env[key.toUpperCase()]
+  const host = value('smtp_host'), user = value('smtp_user'), pass = value('smtp_pass'), to = value('smtp_to')
+  if (!host || !user || !pass || !to) return
+  const port = Number(value('smtp_port') || 465)
+  const client = nodemailer.createTransport({ host, port, secure: port === 465, auth: { user, pass }, connectionTimeout: 7000, socketTimeout: 10000 })
+  const text = [
+    '网站收到询价 #' + notice.id, [notice.company, notice.name].filter(Boolean).join(' · '),
+    [notice.email, notice.wechat && '微信 ' + notice.wechat].filter(Boolean).join(' · '),
+    notice.product, notice.message, notice.attachments && '附有 ' + notice.attachments + ' 份图纸，请登录后台查看。',
+  ].filter(Boolean).join('\n\n')
+  await client.sendMail({ to, from: value('smtp_from') || user, subject: '网站新询价 #' + notice.id, text, html: '<p>' + escapeHtml(text).replaceAll('\n', '<br>') + '</p>' })
+}
 
-    if (!config.smtp_host || !config.smtp_user || !config.smtp_pass) {
-      console.warn('SMTP settings are missing. Email not sent.');
-      return false;
-    }
+async function webhook(data: Notice) {
+  const url = process.env.CONTACT_WEBHOOK_URL
+  if (!url || !isValidWebhookUrl(url)) return
+  const response = await fetch(url, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(7000), redirect: 'error',
+    body: JSON.stringify({ event: 'new_inquiry', data, timestamp: new Date().toISOString() }),
+  })
+  if (!response.ok) throw new Error('Webhook failed')
+}
 
-    const transporter = nodemailer.createTransport({
-      host: config.smtp_host,
-      port: parseInt(config.smtp_port || '465'),
-      secure: parseInt(config.smtp_port || '465') === 465, // true for 465, false for other ports
-      auth: {
-        user: config.smtp_user,
-        pass: config.smtp_pass,
-      },
-    });
-
-    const to = options.to || config.smtp_to;
-    if (!to) {
-        console.warn('No recipient email specified. Email not sent.');
-        return false;
-    }
-
-    const info = await transporter.sendMail({
-      from: config.smtp_from || config.smtp_user,
-      to,
-      subject: options.subject,
-      text: options.text || options.html.replace(/<[^>]*>?/gm, ''),
-      html: options.html,
-    });
-
-    console.log('Message sent: %s', info.messageId);
-    return true;
-  } catch (error) {
-    console.error('Error sending email:', error);
-    return false;
+export async function notifyInquiry(notice: Notice) {
+  const results = await Promise.allSettled([mail(notice), webhook(notice)])
+  for (const [i, result] of results.entries()) {
+    if (result.status === 'rejected') await logOperation({ action: i ? '询价 Webhook 通知失败' : '询价邮件通知失败', details: { id: notice.id }, status: 502 })
   }
 }

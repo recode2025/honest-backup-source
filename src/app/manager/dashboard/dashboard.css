@@ -1,0 +1,56 @@
+.dashboard { --space: clamp(16px,1.55vw,26px); }
+.stats-row,.dash-pair { display: grid; gap: var(--space); grid-template-columns: repeat(4,minmax(0,1fr)); margin-bottom: var(--space); }
+.metric,.dash-panel,.quick-panel { padding: clamp(18px,1.7vw,30px); }
+.metric { transition: transform .25s var(--move), box-shadow .25s var(--move); }
+.metric:hover { transform: translateY(-3px); box-shadow: 0 6px 20px #1020300c; color: inherit; }
+.metric > div { display: flex; justify-content: space-between; align-items: center; color: #515c6c; font-size: 15px; font-weight: 530; }
+.metric i { width: 36px; height: 36px; background: #e9f3ff; color: #0877d9; border-radius: 12px; display: grid; place-items: center; }
+.metric-1 i { background: #fff3e0; color: #d98200; }
+.metric-2 i { background: #e7f8f1; color: #009260; }
+.metric-3 i { background: #f0eefe; color: #745ad9; }
+.metric strong { display: block; font-size: clamp(31px,2.62vw,44px); font-weight: 600; line-height: 1.18; margin: 10px 0 8px; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.metric small,.chart-sub { color: #737d8b; font-size: 13px; display: flex; gap: 4px; align-items: center; }
+.dash-pair { grid-template-columns: minmax(0,1.53fr) minmax(320px,1fr); }
+.chart-sub { margin: 15px 0 10px; }
+.chart-sub b { color: #242931; font-size: 21px; margin-right: 2px; }
+.chart-sub span { margin-left: auto; font-size: 12px; }
+.chart { display: flex; justify-content: space-around; height: 145px; margin: 10px 0 26px; background: repeating-linear-gradient(#e9edf3 0 1px,transparent 1px 25%); border-bottom: 1px solid #e4e8ef; }
+.bar-col { width: 13%; display: flex; align-items: flex-end; justify-content: center; position: relative; border-radius: 8px; cursor: default; }
+.bar-col:hover { background: #1871d408; }
+.bar { background: linear-gradient(#5babff,#c5e4ff); width: 46%; max-width: 40px; transform-origin: bottom; border-radius: 7px 7px 0 0; }
+.bar-col:last-child .bar { background: linear-gradient(#0071e3,#82c6ff); }
+.bar-col > span { font-size: 12px; color: #76808e; position: absolute; top: calc(100% + 9px); }
+.quick-panel { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; background: #102339; color: white; }
+.quick-panel::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(120deg,#071625ed,#0c223f65), url('/media/photo-9524.webp') 68% 58%/cover; }
+.quick-panel .box-heading a { color: #e6f0ff; }
+.quick-grid { flex: 1; display: grid; margin-top: 22px; grid-template-columns: 1fr 1fr; gap: 11px; }
+.quick-grid a { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 15px 18px; min-height: 93px; border-radius: 14px; border: 1px solid #ffffff27; background: #ffffff13; backdrop-filter: blur(14px); font-weight: 520; transition: background .2s; }
+.quick-grid a:hover { color: #fff; background: #ffffff25; }
+.dash-panel .box-heading { margin-bottom: 10px; }
+.inbox-zero { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 6px; min-height: 213px; color: #76808c; font-size: 13px; }
+.inbox-zero svg { color: #7794b3; margin-bottom: 8px; }
+.inbox-zero strong { font-size: 16px; color: #48505a; font-weight: 520; }
+.dash-list { display: flex; align-items: center; gap: 12px; padding: 11px 0; font-size: 14px; color: #657180; }
+.dash-list + .dash-list { border-top: 1px solid #eef1f6; }
+.dash-list:last-child { padding-bottom: 0; }
+.dash-list b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 520; margin-right: auto; }
+.dash-list .admin-thumb { width: 44px; height: 36px; border-radius: 7px; }
+.dash-list svg { color: #99a4b0; }
+.dash-list:hover { color: #0066cc; }
+@media(max-width: 1140px) {
+ .dashboard { --space: 14px; }
+ .metric { padding: 16px; }
+ .metric > div { font-size: 14px; }
+ .metric i { width: 30px; height: 30px; border-radius: 10px; }
+}
+@media(max-width: 765px) {
+ .stats-row { grid-template-columns: 1fr 1fr; }
+ .dash-pair { grid-template-columns: 100%; }
+ .quick-grid a { flex-direction: row; align-items: center; padding: 8px 5px; min-height: 65px; }
+ .bar-col > span { font-size: 10px; }
+ .dashboard .admin-title .ant-btn { display: none; }
+ .metric i svg { width: 17px; }
+ .metric > div { font-size: 13px; }
+ .metric { padding: 13px; }
+ .metric small { font-size: 12px; }
+}

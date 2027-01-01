@@ -1,171 +1,52 @@
-import { Metadata } from 'next';
-import ProductDetailClient from './ProductDetailClient';
-import { prisma } from '@/lib/prisma';
-import { getLocalizedContent } from '@/utils/locale';
+import { notFound } from 'next/navigation'
+import { getTranslations } from 'next-intl/server'
+import { Link } from '@/i18n/routing'
+import { pageMeta, productById, relatedProducts, type DetailPage } from '@/lib/site'
+import { Breadcrumbs, SectionTitle } from '@/components/site/Shared'
+import { ProductCard } from '@/components/site/ProductCard'
+import { Arrow, Chevron } from '@/components/site/Icons'
+import Markdown from '@/components/site/Markdown'
+import ProductDetailClient from './ProductDetailClient'
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
-  const { locale, id } = await params;
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.honest.ln.cn';
-
-  try {
-    const product = await prisma.product.findUnique({
-      where: { id: Number(id) },
-      include: {
-        categoryRel: true
-      }
-    });
-
-    if (!product) {
-      return {
-        title: 'Product Not Found',
-      };
-    }
-
-    const nameContent =
-      typeof product.name === 'string'
-        ? product.name
-        : product.name && typeof product.name === 'object' && !Array.isArray(product.name)
-          ? product.name
-          : '';
-    const descriptionContent =
-      typeof product.description === 'string'
-        ? product.description
-        : product.description && typeof product.description === 'object' && !Array.isArray(product.description)
-          ? product.description
-          : '';
-    const title = getLocalizedContent(nameContent, locale);
-    const description = typeof descriptionContent === 'string'
-      ? descriptionContent.slice(0, 160)
-      : getLocalizedContent(descriptionContent, locale).slice(0, 160);
-
-    const productUrl = `${baseUrl}/${locale}/products/${id}`;
-    const imageUrl = product.image || (product.images && product.images.length > 0 ? product.images[0] : `${baseUrl}/default-product.jpg`);
-
-    return {
-      title,
-      description,
-      alternates: {
-        canonical: productUrl,
-        languages: {
-          'en': `${baseUrl}/en/products/${id}`,
-          'zh': `${baseUrl}/zh/products/${id}`,
-          'ja': `${baseUrl}/ja/products/${id}`,
-        },
-      },
-      openGraph: {
-        type: 'website',
-        locale: locale,
-        url: productUrl,
-        title,
-        description,
-        images: [
-          {
-            url: imageUrl,
-            width: 1200,
-            height: 630,
-            alt: title,
-          },
-        ],
-      },
-      twitter: {
-        card: 'summary_large_image',
-        title,
-        description,
-        images: [imageUrl],
-      },
-    };
-  } catch (error) {
-    console.error(error);
-    return {
-      title: 'Product Detail',
-    };
-  }
+export async function generateMetadata({ params }: DetailPage) {
+  const { locale, id } = await params
+  const item = await productById(locale, id)
+  return item ? pageMeta(locale, '/products/' + id, item.name, item.summary, item.image) : { robots: { index: false } }
 }
 
-export default async function ProductDetailPage(props: { params: Promise<{ locale: string; id: string }> }) {
-  const { id } = await props.params;
-  const product = await prisma.product.findUnique({
-    where: { id: Number(id) },
-    include: {
-      categoryRel: true
-    }
-  });
-
-  if (!product) {
-    return <div>Product Not Found</div>;
-  }
-
-  // Get previous and next products (by id)
-  const prevProduct = await prisma.product.findFirst({
-    where: {
-      id: { lt: Number(id) },
-      status: 'active'
-    },
-    orderBy: { id: 'desc' },
-    select: { id: true, name: true }
-  });
-
-  const nextProduct = await prisma.product.findFirst({
-    where: {
-      id: { gt: Number(id) },
-      status: 'active'
-    },
-    orderBy: { id: 'asc' },
-    select: { id: true, name: true }
-  });
-
-  const nameContent =
-    typeof product.name === 'string'
-      ? product.name
-      : product.name && typeof product.name === 'object' && !Array.isArray(product.name)
-        ? product.name
-        : '';
-  const descriptionContent =
-    typeof product.description === 'string'
-      ? product.description
-      : product.description && typeof product.description === 'object' && !Array.isArray(product.description)
-        ? product.description
-        : '';
-  const productAny = product as any;
-  const summaryContent =
-    typeof productAny.summary === 'string'
-      ? productAny.summary
-      : productAny.summary && typeof productAny.summary === 'object' && !Array.isArray(productAny.summary)
-        ? (productAny.summary as Record<string, unknown>)
-        : undefined;
-
-  const specs = Array.isArray(product.specs)
-    ? product.specs.filter(
-        (spec): spec is { key: string; value: string } =>
-          !!spec &&
-          typeof spec === 'object' &&
-          !Array.isArray(spec) &&
-          'key' in spec &&
-          'value' in spec &&
-          typeof spec.key === 'string' &&
-          typeof spec.value === 'string'
-      )
-    : undefined;
-  const features = Array.isArray(product.features)
-    ? product.features.filter((feature): feature is string => typeof feature === 'string')
-    : undefined;
+export default async function ProductDetail({ params }: DetailPage) {
+  const { locale, id } = await params
+  const [t, item] = await Promise.all([getTranslations('Site'), productById(locale, id)])
+  if (!item) notFound()
+  const groupUrl = '/products' + (item.slug ? '?category=' + item.slug : '')
+  const trail = [{ label: t('home'), href: '/' }, { label: t('products'), href: '/products' }]
+  if (item.categoryName && item.slug) trail.push({ label: item.categoryName, href: groupUrl })
+  const related = await relatedProducts(locale, item)
 
   return (
-    <ProductDetailClient
-      product={{
-        id: product.id,
-        name: nameContent,
-        description: descriptionContent,
-        summary: summaryContent,
-        image: product.image,
-        images: product.images,
-        specs,
-        category: product.category ?? undefined,
-        categoryRel: product.categoryRel ? { name: product.categoryRel.name as any } : undefined,
-        features,
-      }}
-      prevProduct={prevProduct}
-      nextProduct={nextProduct}
-    />
-  );
+    <div className="wrap detail-page">
+      <Breadcrumbs links={trail} current={item.name} />
+      <article className="product-detail">
+        <ProductDetailClient name={item.name} images={item.images} />
+        <div className="product-copy">
+          {item.categoryName && <Link className="more-link" href={groupUrl}>{item.categoryName}<Chevron /></Link>}
+          <h1>{item.name}</h1>
+          <p className="product-summary">{item.summary}</p>
+          <Link className="site-action press" href={`/contact?product=${item.id}`}>{t('ask')} <Arrow /></Link>
+          {(item.description || item.features.length > 0) && <div className="detail-information">
+            <h2>{t('details')}</h2>
+            {item.description && <Markdown text={item.description} />}
+            {item.features.length > 0 && <ul>{item.features.map(f => <li key={f}>{f}</li>)}</ul>}
+          </div>}
+          {item.specs.length > 0 && <div className="detail-information">
+            <h2>{t('specs')}</h2><dl>{item.specs.map(({ key,value }) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
+          </div>}
+        </div>
+      </article>
+      {related.length > 0 && <section className="site-section related">
+        <SectionTitle title={t('related')} action={t('viewProducts')} href="/products" />
+        <div className="product-grid">{related.map(p => <ProductCard key={p.id} product={p} />)}</div>
+      </section>}
+    </div>
+  )
 }

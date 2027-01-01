@@ -4,28 +4,30 @@ datasource db {
 }
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
   binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
 }
 
 model Product {
-  id          Int      @id @default(autoincrement())
-  name        Json     // { zh: string, en: string, ja: string }
-  category    String   @default("Uncategorized")
+  slug        String?   @unique
+  id          Int       @id @default(autoincrement())
+  name        Json // { zh: string, en: string, ja: string }
+  category    String    @default("Uncategorized")
   categoryId  Int?
   categoryRel Category? @relation(fields: [categoryId], references: [id])
-  status      String   @default("active")
+  status      String    @default("active")
   image       String?
-  images      String[] // Array of image URLs
+  images      String[]  @default([]) // Array of image URLs
+  inquiries   Inquiry[]
   price       Decimal?
-  description Json?    // { zh: string, en: string, ja: string }
-  summary     Json?    // { zh: string, en: string, ja: string }
-  specs       Json?    // Array of {key: string, value: string}
-  features    Json?    // Array of strings
-  order       Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
+  description Json? // { zh: string, en: string, ja: string }
+  summary     Json? // { zh: string, en: string, ja: string }
+  specs       Json? // Array of {key: string, value: string}
+  features    Json? // Array of strings
+  order       Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
   @@index([createdAt])
   @@index([status])
   @@index([order])
@@ -33,24 +35,26 @@ model Product {
 }
 
 model Category {
-  id          Int       @id @default(autoincrement())
-  name        Json      // { zh: string, en: string, ja: string }
-  slug        String    @unique
+  image       String?
+  id          Int        @id @default(autoincrement())
+  name        Json // { zh: string, en: string, ja: string }
+  slug        String     @unique
   description Json?
-  order       Int       @default(0)
+  order       Int        @default(0)
   parentId    Int?
-  parent      Category? @relation("CategoryToCategory", fields: [parentId], references: [id])
+  parent      Category?  @relation("CategoryToCategory", fields: [parentId], references: [id])
   children    Category[] @relation("CategoryToCategory")
   products    Product[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }
 
 model News {
+  slug      String?  @unique
   id        Int      @id @default(autoincrement())
-  title     Json     // { zh: string, en: string, ja: string }
-  content   Json?    // { zh: string, en: string, ja: string }
-  summary   Json?    // { zh: string, en: string, ja: string }
+  title     Json // { zh: string, en: string, ja: string }
+  content   Json? // { zh: string, en: string, ja: string }
+  summary   Json? // { zh: string, en: string, ja: string }
   author    String   @default("Admin")
   date      DateTime @default(now())
   image     String?
@@ -74,18 +78,21 @@ model PageView {
 }
 
 model Inquiry {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String
-  company   String?
-  wechat    String?
-  message   String
+  productId   Int?
+  product     Product?            @relation(fields: [productId], references: [id], onDelete: SetNull)
+  attachments InquiryAttachment[]
+  id          Int                 @id @default(autoincrement())
+  name        String
+  email       String
+  company     String?
+  wechat      String?
+  message     String
   drawingUrl  String?
   drawingName String?
   drawingType String?
-  status    String   @default("unread")
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  status      String              @default("unread")
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
 
   @@index([status])
   @@index([createdAt])
@@ -93,9 +100,9 @@ model Inquiry {
 
 model NavbarItem {
   id        String   @id @default(uuid())
-  label     Json     // { zh: string, en: string, ja: string }
+  label     Json // { zh: string, en: string, ja: string }
   href      String
-  icon      String?  // Ant Design icon name
+  icon      String? // Ant Design icon name
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -118,7 +125,7 @@ model OperationLog {
   location  String?
   userAgent String?
   operator  String   @default("system")
-  duration  Int?     // in milliseconds
+  duration  Int? // in milliseconds
   details   Json?
   createdAt DateTime @default(now())
 
@@ -139,4 +146,55 @@ model User {
   role      Role     @default(EDITOR)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model InquiryAttachment {
+  id        String  @id @default(cuid())
+  inquiryId Int
+  inquiry   Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  filename  String
+  size      Int
+  content   Bytes
+
+  @@index([inquiryId])
+}
+
+// Shared by the catalogue, the editorial pages and the homepage.
+model MediaAsset {
+  id        Int      @id @default(autoincrement())
+  url       String   @unique
+  name      String
+  folder    String
+  source    String?
+  width     Int
+  height    Int
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@index([folder])
+}
+
+model HeroSlide {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique @default(cuid())
+  eyebrow     String
+  title       Json
+  description Json
+  image       String
+  action      Json
+  href        String
+  enabled     Boolean  @default(true)
+  order       Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@index([enabled, order])
+}
+
+// Consumed atomically on first use across all web instances.
+model VerificationCode {
+  id        String   @id @default(uuid())
+  answer    String
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }

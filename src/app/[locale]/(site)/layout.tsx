@@ -1,34 +1,17 @@
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import { getNavbarLinks } from "@/lib/navbar";
-import { getSiteConfig } from "@/lib/config";
+import Navbar from '@/components/Navbar'
+import Footer from '@/components/Footer'
+import { menuLinks, siteInfo, type LocalePage } from '@/lib/site'
+import { getTranslations } from 'next-intl/server'
 
-export default async function SiteLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const rawLinks = await getNavbarLinks();
-  const navbarLinks = rawLinks.map(link => ({
-    id: link.id,
-    label: typeof link.label === 'string'
-      ? link.label
-      : link.label && typeof link.label === 'object' && !Array.isArray(link.label)
-        ? link.label
-        : '',
-    href: link.href,
-    icon: link.icon || undefined,
-    order: link.order
-  }));
-  const siteConfig = await getSiteConfig();
-
+export default async function SiteLayout({ children, params }: LocalePage & { children: React.ReactNode }) {
+  const { locale } = await params
+  const [links, info, t] = await Promise.all([menuLinks(locale), siteInfo(locale), getTranslations('Site')])
   return (
     <>
-      <Navbar initialLinks={navbarLinks} initialConfig={siteConfig} />
-      <main className="flex-grow">
-        {children}
-      </main>
-      <Footer initialConfig={siteConfig} />
+      <a className="skip-link" href="#main">{t('skip')}</a>
+      <Navbar links={links} info={info} />
+      <main id="main">{children}</main>
+      <Footer links={links} info={info} />
     </>
-  );
+  )
 }

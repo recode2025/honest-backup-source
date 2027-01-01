@@ -1,23 +1,19 @@
-import { getTranslations } from 'next-intl/server';
-import ProductsClient from './ProductsClient';
-import { Metadata } from 'next';
-import { prisma } from '@/lib/prisma';
+import { getTranslations } from 'next-intl/server'
+import { getSiteConfig } from '@/lib/config'
+import { categories, products, sectionMeta, type LocalePage } from '@/lib/site'
+import { PageIntro, QuoteBanner } from '@/components/site/Shared'
+import ProductsClient from './ProductsClient'
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Products' });
-  
-  return {
-    title: t('title'),
-  };
-}
+export const generateMetadata = sectionMeta('products')
 
-export default async function ProductsPage() {
-  const settings = await prisma.siteSetting.findMany();
-  const siteConfig = settings.reduce((acc, curr) => {
-    acc[curr.key] = curr.value;
-    return acc;
-  }, {} as Record<string, string>);
-
-  return <ProductsClient siteConfig={siteConfig} />;
+export default async function Products({ params }: LocalePage) {
+  const { locale } = await params
+  const [t, config, items, groups] = await Promise.all([
+    getTranslations('Site'), getSiteConfig(), products(locale), categories(locale),
+  ])
+  return <>
+    <PageIntro title={t('products')} intro={t('productsIntro')} image={config.hero_products_bg} />
+    <ProductsClient products={items} categories={groups} />
+    <QuoteBanner />
+  </>
 }

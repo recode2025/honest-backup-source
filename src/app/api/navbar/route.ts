@@ -1,68 +1,23 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { cookies } from 'next/headers';
-import { verifyToken, getPayloadString } from '@/lib/auth';
-import { logOperation } from '@/lib/audit';
+import { z } from 'zod'
+import { input, manage, run } from '@/lib/api'
+import { heading, url } from '@/lib/content'
+import { prisma } from '@/lib/prisma'
 
-export async function GET() {
-  try {
-    const navbar = await prisma.navbarItem.findMany({
-      orderBy: { order: 'asc' },
-    });
-    return NextResponse.json(navbar);
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to fetch navbar' }, { status: 500 });
-  }
+const links = z.array(z.object({
+  href: url, label: heading, icon: z.string().max(64).regex(/^[A-Z][A-Za-z]+Outlined$/).nullish(),
+})).min(1).max(20).refine(list => new Set(list.map(item => item.href)).size === list.length, '请勿重复添加相同链接')
+
+export function GET() {
+  return run(() => prisma.navbarItem.findMany({ orderBy: { order: 'asc' } }))
 }
 
-export async function POST(request: Request) {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token')?.value;
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    
-    const user = await verifyToken(token);
-    const authRole = getPayloadString(user, 'role');
-    if (!user || authRole !== 'admin') {
-        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    const body = await request.json();
-    if (!Array.isArray(body)) {
-      return NextResponse.json({ error: 'Invalid data format' }, { status: 400 });
-    }
-
-    const operations = [
-      prisma.navbarItem.deleteMany(),
-      ...body.map((item: { label: string; href: string; icon: string; order: number }) => prisma.navbarItem.create({
-        data: {
-          label: item.label,
-          href: item.href,
-          icon: item.icon,
-          order: Number(item.order) || 0,
-        }
-      }))
-    ];
-
-    await prisma.$transaction(operations);
-    
-    await logOperation({
-        action: '更新导航菜单',
-        status: 200,
-        details: { count: body.length },
-        operator: getPayloadString(user, 'username') || 'system',
-        method: 'POST',
-        path: '/api/navbar'
-    });
-    
-    const updatedNavbar = await prisma.navbarItem.findMany({
-      orderBy: { order: 'asc' },
-    });
-
-    return NextResponse.json(updatedNavbar);
-  } catch (error) {
-    console.error('Navbar update error:', error);
-    return NextResponse.json({ error: 'Failed to update navbar' }, { status: 500 });
-  }
+export function POST(request: Request) {
+  return manage(request, '更新导航菜单', async () => {
+    const entries = await input(request, links)
+    return prisma.$transaction(async tx => {
+      await tx.navbarItem.deleteMany()
+      await tx.navbarItem.createMany({ data: entries.map((item, order) => ({ ...item, order })) })
+      return tx.navbarItem.findMany({ orderBy: { order: 'asc' } })
+    })
+  })
 }

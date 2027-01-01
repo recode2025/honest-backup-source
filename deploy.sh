@@ -15,53 +15,9 @@ REMOTE_USER=${DEPLOY_USER:-""}
 REMOTE_HOST=${DEPLOY_HOST:-""}
 REMOTE_DIR=${DEPLOY_DIR:-""}
 
-# 1. Local Build & Prepare
-echo "📦 [1/4] Building Next.js app locally..."
-# Ensure Prisma Client is generated with all targets
-npx prisma generate
-npm run build
-
-echo "📂 [2/4] Preparing deployment package..."
-rm -rf dist
-mkdir -p dist
-
-# Copy standalone build
-cp -r .next/standalone/* dist/
-# Explicitly copy hidden .next folder from standalone
-cp -r .next/standalone/.next dist/
-
-# Copy Prisma engines for Linux (Critical for cross-platform deployment)
-echo "🔧 Copying Prisma Linux engines..."
-mkdir -p dist/node_modules/.prisma/client
-# Support both npm and pnpm node_modules structures
-PRISMA_CLIENT_DIR=$(find node_modules -path "*/.prisma/client" -type d | head -1)
-if [ -n "$PRISMA_CLIENT_DIR" ]; then
-  cp "$PRISMA_CLIENT_DIR"/libquery_engine-debian-openssl-*.so.node dist/node_modules/.prisma/client/ 2>/dev/null || true
-  cp "$PRISMA_CLIENT_DIR"/schema.prisma dist/node_modules/.prisma/client/ 2>/dev/null || true
-else
-  echo "⚠️  Warning: Could not find .prisma/client directory"
-fi
-
-# Copy public assets
-cp -r public dist/public
-
-# Copy static assets
-mkdir -p dist/.next
-cp -r .next/static dist/.next/static
-
-# Copy ecosystem.config.js for PM2
-cp ecosystem.config.js dist/
-
-# Copy .env file (Important for DB connection)
-if [ -f .env ]; then
-  cp .env dist/.env
-  echo "✅ Copied .env to dist/"
-else
-  echo "⚠️  Warning: .env file not found. Your app might fail to connect to the database."
-fi
-
-echo "✅ Build preparation complete! Files are in 'dist/' directory."
-echo ""
+# Package through the same checked standalone path as npm run build.
+npm run build:dist
+echo "Runtime secrets and local data are not included. Set the production environment on the server."
 
 # 2. Remote Database Migration (Optional)
 # Check if DATABASE_URL is pointing to a localhost tunnel (common for SSH tunnels)
@@ -78,7 +34,8 @@ if [[ "$push_db" =~ ^[Yy]$ ]]; then
   
   # Use current DATABASE_URL as default if available
   DEFAULT_DB_URL=${DATABASE_URL:-""}
-  read -p "Enter Remote DATABASE_URL [Default: $DEFAULT_DB_URL]: " input_db_url
+  read -rsp "Remote DATABASE_URL (leave blank to use configured value): " input_db_url
+  echo
   remote_db_url=${input_db_url:-$DEFAULT_DB_URL}
   
   if [ -n "$remote_db_url" ]; then
@@ -93,7 +50,7 @@ fi
 echo ""
 
 # 3. Upload to Remote Server
-read -p "☁️  Do you want to upload 'dist' to REMOTE Server? (Y/n) " upload_files
+read -p "☁️  Do you want to upload 'build/release' to REMOTE Server? (Y/n) " upload_files
 # Default to Yes if not explicitly 'n'
 if [[ ! "$upload_files" =~ ^[Nn]$ ]]; then
   echo ""
@@ -110,6 +67,10 @@ if [[ ! "$upload_files" =~ ^[Nn]$ ]]; then
     read -p "Enter Remote Target Directory (e.g., /var/www/honest-website): " REMOTE_DIR
   fi
   
+  if [[ ! "$REMOTE_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ || ! "$REMOTE_DIR" =~ ^/[A-Za-z0-9_./-]+$ || "$REMOTE_DIR" == *..* || ! "$REMOTE_USER" =~ ^[A-Za-z0-9_]*$ ]]; then
+    echo "Invalid deployment target" >&2
+    exit 1
+  fi
   if [ -n "$REMOTE_HOST" ] && [ -n "$REMOTE_DIR" ]; then
     # Construct SSH target string (handle alias vs user@host)
     if [ -n "$REMOTE_USER" ]; then
@@ -124,11 +85,11 @@ if [[ ! "$upload_files" =~ ^[Nn]$ ]]; then
     
     # Upload contents of dist to remote dir
     if command -v rsync >/dev/null 2>&1; then
-      rsync -avz --progress dist/ "$SSH_TARGET:$REMOTE_DIR/"
+      rsync -avz --progress build/release/ "$SSH_TARGET:$REMOTE_DIR/"
     else
       # SCP fallback: explicitly copy normal files AND .next folder
-      scp -r dist/* "$SSH_TARGET:$REMOTE_DIR/"
-      scp -r dist/.next "$SSH_TARGET:$REMOTE_DIR/"
+      scp -r build/release/* "$SSH_TARGET:$REMOTE_DIR/"
+      scp -r build/release/.next "$SSH_TARGET:$REMOTE_DIR/"
     fi
     
     echo "✅ Upload complete."

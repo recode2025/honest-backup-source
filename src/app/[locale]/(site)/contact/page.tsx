@@ -1,25 +1,18 @@
-import { getTranslations } from 'next-intl/server';
-import ContactClient from './ContactClient';
-import { Metadata } from 'next';
-import { prisma } from '@/lib/prisma';
+import { getTranslations } from 'next-intl/server'
+import { getSiteConfig } from '@/lib/config'
+import { type LocalePage, products, siteInfo, sectionMeta } from '@/lib/site'
+import { PageIntro } from '@/components/site/Shared'
+import ContactClient from './ContactClient'
+import './contact.css'
 
-export const dynamic = 'force-dynamic';
+export const generateMetadata = sectionMeta('contact')
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'Contact' });
-  
-  return {
-    title: t('title'),
-  };
-}
-
-export default async function ContactPage() {
-  const settings = await prisma.siteSetting.findMany();
-  const siteConfig = settings.reduce((acc, curr) => {
-    acc[curr.key] = curr.value;
-    return acc;
-  }, {} as Record<string, string>);
-
-  return <ContactClient siteConfig={siteConfig} />;
+export default async function ContactPage({ params, searchParams }: LocalePage & { searchParams: Promise<{ product?: string }> }) {
+  const { locale } = await params
+  const [t, info, config, list, query] = await Promise.all([getTranslations('Site'), siteInfo(locale), getSiteConfig(), products(locale), searchParams])
+  const selected = list.find(item => item.id === Number(query.product))?.id
+  return <>
+    <PageIntro title={t('contact')} intro={t('contactIntro')} image={config.hero_contact_bg} />
+    <ContactClient key={selected || 0} info={info} options={list.map(({ name, id }) => ({ label: name, value: id }))} selected={selected} />
+  </>
 }

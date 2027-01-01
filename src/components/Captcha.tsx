@@ -1,71 +1,45 @@
-'use client';
+'use client'
 
-import { useState, useEffect, useCallback, forwardRef, useImperativeHandle } from 'react';
-import { Spin, Input, Row, Col } from 'antd';
+import { useEffect, useState } from 'react'
+import { Form, Input, Spin } from 'antd'
+import { RefreshCw, ShieldCheck } from 'lucide-react'
+import Image from 'next/image'
 
-interface CaptchaProps {
-  onTokenChange: (token: string) => void;
-  onInputChange: (value: string) => void;
-}
+type Labels = { code: string; refresh: string; required: string; retry: string; loading: string }
 
-export interface CaptchaRef {
-  refresh: () => void;
-}
-
-const Captcha = forwardRef<CaptchaRef, CaptchaProps>(({ onTokenChange, onInputChange }, ref) => {
-  const [svg, setSvg] = useState<string>('');
-  const [loading, setLoading] = useState(false);
-
-  const fetchCaptcha = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/auth/captcha?t=${Date.now()}`);
-      const data = await res.json();
-      setSvg(data.svg);
-      onTokenChange(data.token);
-    } catch (error) {
-      console.error('Failed to fetch captcha', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [onTokenChange]);
-
-  useImperativeHandle(ref, () => ({
-    refresh: fetchCaptcha
-  }));
-
+export default function Captcha({ labels, compact = false }: { labels?: Labels; compact?: boolean }) {
+  const strings = labels || { code: '验证码', refresh: '更换验证码', required: '请输入验证码', retry: '点击重试', loading: '正在加载验证码' }
+  const [image, setImage] = useState('')
+  const [attempt, setAttempt] = useState(0)
+  const form = Form.useFormInstance()
   useEffect(() => {
-    fetchCaptcha();
-  }, [fetchCaptcha]);
+    const controller = new AbortController()
+    form.setFieldsValue({ captchaToken: '', captchaInput: '' })
+    fetch('/api/auth/captcha', { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error()
+        const result = await response.json()
+        if (controller.signal.aborted) return
+        form.setFieldValue('captchaToken', result.token)
+        setImage('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(result.svg))
+      }).catch(() => { if (!controller.signal.aborted) setImage('error') })
+    return () => controller.abort()
+  }, [attempt, form])
 
   return (
-    <Row gutter={8} align="middle">
-      <Col span={14}>
-        <Input 
-          placeholder="请输入验证码" 
-          onChange={(e) => onInputChange(e.target.value)}
-          maxLength={4}
-          size="large"
-        />
-      </Col>
-      <Col span={10} className="flex items-center">
-        <div 
-          className="cursor-pointer flex items-center justify-center overflow-hidden rounded border border-gray-200 hover:border-blue-500 transition-colors"
-          onClick={fetchCaptcha}
-          title="点击刷新"
-          style={{ height: '40px', width: '100%', position: 'relative' }}
-        >
-          {loading ? (
-            <Spin size="small" />
-          ) : (
-            <div dangerouslySetInnerHTML={{ __html: svg }} style={{ display: 'flex' }} />
-          )}
-        </div>
-      </Col>
-    </Row>
-  );
-});
-
-Captcha.displayName = 'Captcha';
-
-export default Captcha;
+    <>
+      <Form.Item name="captchaToken" hidden><Input /></Form.Item>
+      <div className={'code-entry' + (compact ? ' code-compact' : '')}>
+        <Form.Item label={compact ? undefined : strings.code} name="captchaInput" rules={[{ required: true, whitespace: true, message: strings.required }]}>
+          <Input prefix={compact && <ShieldCheck size={18} />} autoComplete="off" autoCapitalize="none" aria-label={strings.code} placeholder={strings.code} maxLength={4} />
+        </Form.Item>
+        <button type="button" className="code-image" aria-label={strings.refresh} title={strings.refresh}
+          onClick={() => { setImage(''); setAttempt(n => n + 1) }}>
+          {!image ? <Spin size="small" aria-label={strings.loading} /> : image === 'error' ? strings.retry :
+            <Image src={image} unoptimized width={118} height={42} alt={strings.code} />}
+          <RefreshCw size={14} aria-hidden />
+        </button>
+      </div>
+    </>
+  )
+}

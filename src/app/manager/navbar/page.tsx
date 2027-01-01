@@ -1,221 +1,68 @@
+'use client'
 
-'use client';
+import { useState } from 'react'
+import { App, Form, Input, Tooltip } from 'antd'
+import { useResource, request } from '@/components/admin/client'
+import { Actions, Add, ErrorNotice, Records, Title } from '@/components/admin/Workspace'
+import MultiLangInput, { LanguageFields, linkRules, RecordForm, requiredZh, type Languages, useMutate, zh } from '@/components/admin/MultiLangInput'
+import { NavIcon, navIcons } from '@/components/site/NavIcon'
+import { defaultIcon } from '@/lib/nav-icons'
 
-import { PageContainer, ProTable, ProColumns, ModalForm, ProFormText, ProFormDigit } from '@ant-design/pro-components';
-import { Button, message, Form, Popconfirm } from 'antd';
-import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
-import { useTranslations, useLocale } from 'next-intl';
-import { useState, useRef, useCallback, useEffect } from 'react';
-import MultiLangInput, { MultiLangValue } from '@/components/admin/MultiLangInput';
-import { getLocalizedContent } from '@/utils/locale';
-import type { ActionType } from '@ant-design/pro-components';
+type Item = { id: string; label: Languages; href: string; icon?: string }
 
-type MenuItem = {
-  id: string;
-  label: MultiLangValue;
-  href: string;
-  icon?: string;
-  order: number;
-};
+function Icons({ value, onChange }: { value?: string; onChange?: (v: string) => void }) {
+  return <div className="icon-choices">{Object.entries(navIcons).map(([name, { label, component: Icon }]) =>
+    <Tooltip key={name} title={label}><button type="button" aria-label={label} aria-pressed={name === value} onClick={() => onChange?.(name)}>
+      <Icon size={21} strokeWidth={1.75} /><span>{label}</span></button></Tooltip>)}</div>
+}
 
-export default function NavbarSettings() {
-  const t = useTranslations('Admin');
-  const locale = useLocale();
-  const [modalVisible, setModalVisible] = useState(false);
-  const [currentRow, setCurrentRow] = useState<MenuItem | null>(null);
-  const [form] = Form.useForm();
-  const actionRef = useRef<ActionType>(null);
-  const dataRef = useRef<MenuItem[]>([]);
-
-  const fetchNavbar = useCallback(async () => {
-    try {
-      const res = await fetch('/api/navbar');
-      const data = await res.json();
-      const parsedData = data.map((item: Record<string, unknown>) => {
-        let label = item.label;
-        if (typeof label === 'string') {
-            try {
-                let parsed = JSON.parse(label);
-                if (typeof parsed === 'string') parsed = JSON.parse(parsed);
-                if (typeof parsed === 'object') label = parsed;
-            } catch {}
-        }
-        return { ...item, label };
-      });
-      dataRef.current = parsedData as MenuItem[];
-      return {
-          data: parsedData,
-          success: true,
-      };
-    } catch (error) {
-      console.error(error);
-      message.error(t('saveFailed'));
-      return { data: [], success: false };
-    }
-  }, [t]);
-
-  const handleSave = async (values: MenuItem) => {
-      const newItem = {
-          ...values,
-          id: currentRow ? currentRow.id : Date.now().toString(),
-          label: values.label
-      };
-
-      let newData;
-      if (currentRow) {
-          newData = dataRef.current.map(item => item.id === currentRow.id ? newItem : item);
-      } else {
-          newData = [...dataRef.current, newItem];
-      }
-      
-      try {
-        const res = await fetch('/api/navbar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newData),
-        });
-        if (res.ok) {
-            message.success(t('saveSuccess'));
-            setModalVisible(false);
-            setCurrentRow(null);
-            dataRef.current = newData as MenuItem[];
-            actionRef.current?.reload();
-        } else {
-             message.error(t('saveFailed'));
-        }
-      } catch (error) {
-          console.error(error);
-          message.error(t('saveFailed'));
-      }
-  };
-  
-  const handleDelete = async (id: string) => {
-      const newData = dataRef.current.filter(item => item.id !== id);
-       try {
-        const res = await fetch('/api/navbar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newData),
-        });
-        if (res.ok) {
-            message.success(t('saveSuccess'));
-            dataRef.current = newData as MenuItem[];
-            actionRef.current?.reload();
-        }
-      } catch (error) {
-        console.error(error);
-        message.error(t('saveFailed'));
-      }
+export default function NavbarPage() {
+  const { data: items = [], reload, error, loading } = useResource<Item[]>('/api/navbar')
+  const mutate = useMutate(reload)
+  const [index, set] = useState<number>()
+  const { message } = App.useApp()
+  const row = index !== undefined ? items[index] : undefined
+  function update(next: Item[]) {
+    if (!next.length) { message.warning('至少保留一项导航'); return }
+    return mutate('/api/navbar', 'POST', next)
+  }
+  function move(from: number, to: number) {
+    const next = items.slice()
+    next.splice(to,0,...next.splice(from,1))
+    return update(next)
   }
 
-  const columns: ProColumns<MenuItem>[] = [
-    {
-      title: t('navLabel'),
-      dataIndex: 'label',
-      render: (_, record) => getLocalizedContent(record.label, locale),
-    },
-    {
-      title: t('navPath'),
-      dataIndex: 'href',
-    },
-    {
-      title: '图标',
-      dataIndex: 'icon',
-      render: (_, record) => record.icon || '-',
-    },
-    {
-      title: t('navOrder'),
-      dataIndex: 'order',
-    },
-    {
-      title: t('actions'),
-      valueType: 'option',
-      render: (_, record) => [
-        <Button 
-            key="edit" 
-            type="link" 
-            icon={<EditOutlined />} 
-            onClick={() => {
-                setCurrentRow(record);
-                setModalVisible(true);
-            }}
-        >
-            {t('edit')}
-        </Button>,
-        <Popconfirm key="delete" title="确认删除？" onConfirm={() => handleDelete(record.id)}>
-             <Button type="link" danger icon={<DeleteOutlined />}>
-                {t('delete')}
-            </Button>
-        </Popconfirm>
-      ],
-    },
-  ];
-
-  useEffect(() => {
-    if (!modalVisible) return;
-    if (currentRow) {
-      form.setFieldsValue(currentRow);
-      return;
-    }
-    form.resetFields();
-    form.setFieldsValue({
-      label: { zh: '', en: '', ja: '' },
-      href: '',
-      icon: '',
-      order: undefined,
-    });
-  }, [currentRow, modalVisible, form]);
-
-  return (
-    <PageContainer title={t('navbarTitle')}>
-      <ProTable<MenuItem>
-        headerTitle={t('navbarTitle')}
-        actionRef={actionRef}
-        rowKey="id"
-        search={false}
-        request={fetchNavbar}
-        toolBarRender={() => [
-          <Button
-            key="button"
-            icon={<PlusOutlined />}
-            type="primary"
-            onClick={() => {
-              setCurrentRow(null);
-              setModalVisible(true);
-            }}
-          >
-            {t('create')}
-          </Button>,
-        ]}
-        columns={columns}
-        pagination={false}
-      />
-      <ModalForm
-        title={currentRow ? t('edit') : t('create')}
-        open={modalVisible}
-        onOpenChange={(open) => {
-          setModalVisible(open);
-          if (!open) {
-            form.resetFields();
-            setCurrentRow(null);
-          }
-        }}
-        form={form}
-        onFinish={handleSave}
-        modalProps={{ destroyOnHidden: true, maskClosable: false }}
-      >
-        <Form.Item name="label" label={t('navLabel')} rules={[{ required: true }]}>
-            <MultiLangInput />
-        </Form.Item>
-        <ProFormText name="href" label={t('navPath')} rules={[{ required: true }]} />
-        <ProFormText 
-            name="icon" 
-            label="图标（Ant Design）" 
-            placeholder="例如：HomeOutlined、AppstoreOutlined" 
-            tooltip="填写 Ant Design 图标名称"
-        />
-        <ProFormDigit name="order" label={t('navOrder')} rules={[{ required: true }]} />
-      </ModalForm>
-    </PageContainer>
-  );
+  return <>
+    <Title title="导航菜单" subtitle="调整导航顺序、图标和三语名称。联系入口会单独显示在导航栏右侧。">
+      <Add onClick={() => set(-1)}>添加导航</Add>
+    </Title>
+    <ErrorNotice error={error} reload={reload} />
+    <div className="admin-card nav-demo">
+      {items.map(item => <button type="button" key={item.id} onClick={() => set(items.indexOf(item))}>
+        <NavIcon name={item.icon} href={item.href} />{zh(item.label)}</button>)}
+    </div>
+    <div className="admin-card table-panel">
+      <Records<Item> loading={loading} dataSource={items} pagination={false} scroll={{ x: 690 }} columns={[
+        { title: '导航项', render: (_, item) => <div className="admin-record"><span className="admin-nav-icon"><NavIcon name={item.icon} href={item.href} /></span><b>{zh(item.label)}</b></div> },
+        { title: '英文', render: (_, item) => item.label.en || '—' },
+        { title: '日文', render: (_, item) => item.label.ja || '—' },
+        { title: '链接', dataIndex: 'href', ellipsis: true },
+        { title: '操作', align: 'right', width: 174, render: (_, item, i) => <Actions edit={() => set(i)} up={i ? () => move(i,i-1) : undefined}
+          down={i < items.length-1 ? () => move(i,i+1) : undefined} remove={() => update(items.filter(n => n.id !== item.id))} label="从导航栏移除此项？" /> },
+      ]} />
+    </div>
+    {index !== undefined && <RecordForm<Item> title={row ? '编辑导航' : '添加导航'} close={() => set(undefined)}
+      values={row ? { ...row, icon: row.icon || defaultIcon[row.href] || 'LinkOutlined' } : { icon: 'LinkOutlined' }}
+      save={async value => {
+        const next = items.slice()
+        if (row) next[index] = value
+        else next.push(value)
+        await request('/api/navbar','POST', next)
+        reload()
+      }}>
+      <LanguageFields><Form.Item name="label" label="导航名称" rules={requiredZh}><MultiLangInput max={50} /></Form.Item></LanguageFields>
+      <Form.Item name="href" label="链接地址" rules={linkRules} extra="站内链接会自动适配语言，例如 /products。外部链接请填写完整网址。"><Input maxLength={600} /></Form.Item>
+      <Form.Item name="icon" label="导航图标"><Icons /></Form.Item>
+    </RecordForm>}
+  </>
 }

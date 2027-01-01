@@ -1,53 +1,20 @@
-
-type RateLimitStore = Map<string, { count: number; expires: number }>;
-
-const globalStore: RateLimitStore = new Map();
-
-interface RateLimitOptions {
-  interval: number; // in milliseconds
-  uniqueTokenPerInterval: number; // Max number of unique tokens (IPs) to track
-}
-
-export function rateLimit(options: RateLimitOptions) {
-  const { interval, uniqueTokenPerInterval } = options;
-
+export function rateLimit({ interval, uniqueTokenPerInterval }: { interval: number; uniqueTokenPerInterval: number }) {
+  const buckets = new Map<string, { count: number; expires: number }>()
   return {
-    check: async (limit: number, token: string) => {
-      const now = Date.now();
-      const record = globalStore.get(token);
-
-      // Clean up expired entries if map gets too big
-      if (globalStore.size > uniqueTokenPerInterval) {
-         // Simple cleanup: clear all if too big (for this simple implementation)
-         // A better LRU is overkill for now
-         globalStore.clear(); 
+    check(limit: number, key: string) {
+      const now = Date.now()
+      const current = buckets.get(key)
+      if (current && now < current.expires) {
+        if (current.count >= limit) return false
+        current.count++
+        return true
       }
-
-      if (!record || now > record.expires) {
-        globalStore.set(token, {
-          count: 1,
-          expires: now + interval,
-        });
-        return true;
+      if (buckets.size >= uniqueTokenPerInterval) {
+        for (const [k, value] of buckets) if (value.expires <= now) buckets.delete(k)
+        if (buckets.size >= uniqueTokenPerInterval) return false
       }
-
-      if (record.count >= limit) {
-        return false;
-      }
-
-      record.count += 1;
-      // We don't update expires here to keep the window fixed from the first attempt
-      // Or we could slide it. Fixed window is safer for simple brute force protection.
-      globalStore.set(token, record);
-      
-      return true;
+      buckets.set(key, { count: 1, expires: now + interval })
+      return true
     },
-    
-    // Helper to get remaining attempts
-    remaining: (limit: number, token: string) => {
-        const record = globalStore.get(token);
-        if (!record || Date.now() > record.expires) return limit;
-        return Math.max(0, limit - record.count);
-    }
-  };
+  }
 }

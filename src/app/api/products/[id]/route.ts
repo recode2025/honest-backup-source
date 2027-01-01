@@ -1,114 +1,22 @@
-import { NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { cookies } from 'next/headers';
-import { verifyToken, getPayloadString } from '@/lib/auth';
-import { logOperation } from '@/lib/audit';
+import { type ById, manage, idOf, requireValid, run } from '@/lib/api'
+import { productData } from '@/lib/content'
+import { prisma } from '@/lib/prisma'
 
-export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    const idNum = Number(id);
-    if (isNaN(idNum)) {
-      return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
-    }
-
-    const product = await prisma.product.findUnique({
-      where: { id: idNum },
-    });
-    
-    if (!product) {
-      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
-    }
-    return NextResponse.json(product);
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to fetch product' }, { status: 500 });
-  }
+export function GET(_: Request, context: ById) {
+  return run(async () => {
+    const data = await prisma.product.findUnique({ where: { id: await idOf(context), status: 'active' } })
+    requireValid(data, '产品不存在', 404)
+    return { success: true, data }
+  })
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token')?.value;
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const user = await verifyToken(token);
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const { id } = await params;
-    const idNum = Number(id);
-    if (isNaN(idNum)) {
-      return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
-    }
-
-    const body = await request.json();
-    const updateData = { ...body };
-    delete updateData.id;
-    delete updateData.createdAt;
-    delete updateData.updatedAt;
-
-    const updatedProduct = await prisma.product.update({
-      where: { id: idNum },
-      data: updateData,
-    });
-
-    await logOperation({
-      action: '更新产品',
-      status: 200,
-      details: { id: updatedProduct.id, name: updatedProduct.name },
-      operator: getPayloadString(user, 'username') || 'system',
-      method: 'PUT',
-      path: `/api/products/${id}`
-    });
-    
-    return NextResponse.json({
-      data: updatedProduct,
-      success: true,
-    });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Failed to update product', success: false }, { status: 500 });
-  }
+export function PUT(request: Request, context: ById) {
+  return manage(request, '更新产品', async () => prisma.product.update({ where: { id: await idOf(context) }, data: await productData(request) }), true)
 }
 
-export async function DELETE(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get('admin_token')?.value;
-    if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    const user = await verifyToken(token);
-    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const { id } = await params;
-    const idNum = Number(id);
-    if (isNaN(idNum)) {
-      return NextResponse.json({ error: 'Invalid ID' }, { status: 400 });
-    }
-
-    await prisma.product.delete({
-      where: { id: idNum },
-    });
-
-    await logOperation({
-      action: '删除产品',
-      status: 200,
-      details: { id },
-      operator: getPayloadString(user, 'username') || 'system',
-      method: 'DELETE',
-      path: `/api/products/${id}`
-    });
-
-    return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: 'Product not found or failed to delete' }, { status: 404 });
-  }
+export function DELETE(request: Request, context: ById) {
+  return manage(request, '删除产品', async () => {
+    await prisma.product.delete({ where: { id: await idOf(context) } })
+    return { success: true }
+  }, true)
 }

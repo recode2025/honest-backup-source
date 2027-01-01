@@ -1,0 +1,16 @@
+.git
+.env*
+.local
+.next
+.npm-cache
+node_modules
+dist
+build
+public/uploads
+postgres_data
+postgres.log
+data/db.json
+*.pem
+test-results
+playwright-report
+*.tsbuildinfo

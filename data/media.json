@@ -1,0 +1,2036 @@
+[
+  {
+    "name": "奥内斯特横版标志",
+    "source": "企业介绍 · image7",
+    "folder": "brand",
+    "url": "/media/logo.webp",
+    "width": 1024,
+    "height": 243,
+    "size": 31988
+  },
+  {
+    "name": "奥内斯特竖版标志",
+    "source": "企业介绍 · image6",
+    "folder": "brand",
+    "url": "/media/logo-light.webp",
+    "width": 532,
+    "height": 605,
+    "size": 28108
+  },
+  {
+    "name": "大连厂区外景",
+    "source": "35c311fdec1261d6aa1bced2c66ce2be.jpg",
+    "folder": "brand",
+    "url": "/media/plant.webp",
+    "width": 2200,
+    "height": 968,
+    "size": 277886
+  },
+  {
+    "name": "大连金普新区位置",
+    "source": "大连区位图",
+    "folder": "brand",
+    "url": "/media/location.webp",
+    "width": 1400,
+    "height": 786,
+    "size": 58286
+  },
+  {
+    "name": "法兰套筒",
+    "source": "35.png",
+    "folder": "parts",
+    "url": "/media/part-35.webp",
+    "width": 1200,
+    "height": 1248,
+    "size": 76840
+  },
+  {
+    "name": "环形壳体",
+    "source": "4db0d40a3fc0c612775f5382626d6ecf.png",
+    "folder": "parts",
+    "url": "/media/part-49.webp",
+    "width": 835,
+    "height": 711,
+    "size": 61956
+  },
+  {
+    "name": "成组杆件",
+    "source": "95018599730588ed2b80a687b199be36(1).png",
+    "folder": "parts",
+    "url": "/media/part-50.webp",
+    "width": 1125,
+    "height": 1051,
+    "size": 348716
+  },
+  {
+    "name": "直角孔座",
+    "source": "eee05ac7bcaf372505482fb5c30d31a8.png",
+    "folder": "parts",
+    "url": "/media/part-51.webp",
+    "width": 1083,
+    "height": 1169,
+    "size": 135610
+  },
+  {
+    "name": "定位座",
+    "source": "图10.png",
+    "folder": "parts",
+    "url": "/media/part-10.webp",
+    "width": 1083,
+    "height": 692,
+    "size": 37236
+  },
+  {
+    "name": "开槽导板",
+    "source": "图片1.png",
+    "folder": "parts",
+    "url": "/media/part-1.webp",
+    "width": 1034,
+    "height": 631,
+    "size": 69692
+  },
+  {
+    "name": "直角安装座",
+    "source": "图片11.png",
+    "folder": "parts",
+    "url": "/media/part-11.webp",
+    "width": 874,
+    "height": 890,
+    "size": 50624
+  },
+  {
+    "name": "精密夹块",
+    "source": "图片12.png",
+    "folder": "parts",
+    "url": "/media/part-12.webp",
+    "width": 452,
+    "height": 394,
+    "size": 16564
+  },
+  {
+    "name": "异形夹具",
+    "source": "图片13.png",
+    "folder": "parts",
+    "url": "/media/part-13.webp",
+    "width": 421,
+    "height": 429,
+    "size": 15488
+  },
+  {
+    "name": "连杆组件",
+    "source": "图片14.png",
+    "folder": "parts",
+    "url": "/media/part-14.webp",
+    "width": 411,
+    "height": 432,
+    "size": 19262
+  },
+  {
+    "name": "异形拨杆",
+    "source": "图片15.png",
+    "folder": "parts",
+    "url": "/media/part-15.webp",
+    "width": 549,
+    "height": 317,
+    "size": 19458
+  },
+  {
+    "name": "多孔连接块",
+    "source": "图片16.png",
+    "folder": "parts",
+    "url": "/media/part-16.webp",
+    "width": 566,
+    "height": 548,
+    "size": 25734
+  },
+  {
+    "name": "内槽环件",
+    "source": "图片17.png",
+    "folder": "parts",
+    "url": "/media/part-17.webp",
+    "width": 1071,
+    "height": 985,
+    "size": 93038
+  },
+  {
+    "name": "螺纹接头",
+    "source": "图片18.png",
+    "folder": "parts",
+    "url": "/media/part-18.webp",
+    "width": 243,
+    "height": 284,
+    "size": 13502
+  },
+  {
+    "name": "分瓣环",
+    "source": "图片19.png",
+    "folder": "parts",
+    "url": "/media/part-19.webp",
+    "width": 1200,
+    "height": 1047,
+    "size": 103910
+  },
+  {
+    "name": "异形连接杆",
+    "source": "图片2.png",
+    "folder": "parts",
+    "url": "/media/part-2.webp",
+    "width": 659,
+    "height": 676,
+    "size": 32604
+  },
+  {
+    "name": "组合夹块",
+    "source": "图片20.png",
+    "folder": "parts",
+    "url": "/media/part-20.webp",
+    "width": 732,
+    "height": 664,
+    "size": 60664
+  },
+  {
+    "name": "偏心安装环",
+    "source": "图片21.png",
+    "folder": "parts",
+    "url": "/media/part-21.webp",
+    "width": 1010,
+    "height": 820,
+    "size": 88666
+  },
+  {
+    "name": "开口套件",
+    "source": "图片22.png",
+    "folder": "parts",
+    "url": "/media/part-22.webp",
+    "width": 447,
+    "height": 458,
+    "size": 22700
+  },
+  {
+    "name": "长臂连杆",
+    "source": "图片23.png",
+    "folder": "parts",
+    "url": "/media/part-23.webp",
+    "width": 734,
+    "height": 1254,
+    "size": 53112
+  },
+  {
+    "name": "仪表接头",
+    "source": "图片24.png",
+    "folder": "parts",
+    "url": "/media/part-24.webp",
+    "width": 1115,
+    "height": 709,
+    "size": 73820
+  },
+  {
+    "name": "安装支架",
+    "source": "图片25.png",
+    "folder": "parts",
+    "url": "/media/part-25.webp",
+    "width": 1200,
+    "height": 638,
+    "size": 52276
+  },
+  {
+    "name": "传动轴",
+    "source": "图片26.png",
+    "folder": "parts",
+    "url": "/media/part-26.webp",
+    "width": 528,
+    "height": 510,
+    "size": 21414
+  },
+  {
+    "name": "精密套筒",
+    "source": "图片27.png",
+    "folder": "parts",
+    "url": "/media/part-27.webp",
+    "width": 1011,
+    "height": 497,
+    "size": 59080
+  },
+  {
+    "name": "轴套支座",
+    "source": "图片28.png",
+    "folder": "parts",
+    "url": "/media/part-28.webp",
+    "width": 490,
+    "height": 514,
+    "size": 22712
+  },
+  {
+    "name": "锥形套筒",
+    "source": "图片29.png",
+    "folder": "parts",
+    "url": "/media/part-29.webp",
+    "width": 463,
+    "height": 710,
+    "size": 28120
+  },
+  {
+    "name": "带槽滑块",
+    "source": "图片3.png",
+    "folder": "parts",
+    "url": "/media/part-3.webp",
+    "width": 838,
+    "height": 594,
+    "size": 48974
+  },
+  {
+    "name": "微孔圆盘",
+    "source": "图片30.png",
+    "folder": "parts",
+    "url": "/media/part-30.webp",
+    "width": 1011,
+    "height": 944,
+    "size": 157612
+  },
+  {
+    "name": "径向开槽圆盘",
+    "source": "图片31.png",
+    "folder": "parts",
+    "url": "/media/part-31.webp",
+    "width": 945,
+    "height": 859,
+    "size": 77660
+  },
+  {
+    "name": "齿形环件",
+    "source": "图片32.png",
+    "folder": "parts",
+    "url": "/media/part-32.webp",
+    "width": 986,
+    "height": 878,
+    "size": 81016
+  },
+  {
+    "name": "阶梯安装块",
+    "source": "图片33.png",
+    "folder": "parts",
+    "url": "/media/part-33.webp",
+    "width": 1200,
+    "height": 1117,
+    "size": 112628
+  },
+  {
+    "name": "框架底板",
+    "source": "图片34.png",
+    "folder": "parts",
+    "url": "/media/part-34.webp",
+    "width": 1200,
+    "height": 1012,
+    "size": 111260
+  },
+  {
+    "name": "法兰套筒正面",
+    "source": "图片36.png",
+    "folder": "parts",
+    "url": "/media/part-36.webp",
+    "width": 1200,
+    "height": 1200,
+    "size": 73606
+  },
+  {
+    "name": "异形支架",
+    "source": "图片37.png",
+    "folder": "parts",
+    "url": "/media/part-37.webp",
+    "width": 1093,
+    "height": 880,
+    "size": 71304
+  },
+  {
+    "name": "双孔支座",
+    "source": "图片38.png",
+    "folder": "parts",
+    "url": "/media/part-38.webp",
+    "width": 1198,
+    "height": 986,
+    "size": 56082
+  },
+  {
+    "name": "成对安装板",
+    "source": "图片4.png",
+    "folder": "parts",
+    "url": "/media/part-4.webp",
+    "width": 704,
+    "height": 391,
+    "size": 80202
+  },
+  {
+    "name": "长槽面板",
+    "source": "图片40.png",
+    "folder": "parts",
+    "url": "/media/part-40.webp",
+    "width": 1193,
+    "height": 1344,
+    "size": 143580
+  },
+  {
+    "name": "弧形槽座",
+    "source": "图片41.png",
+    "folder": "parts",
+    "url": "/media/part-41.webp",
+    "width": 596,
+    "height": 570,
+    "size": 21516
+  },
+  {
+    "name": "内螺纹套",
+    "source": "图片42.png",
+    "folder": "parts",
+    "url": "/media/part-42.webp",
+    "width": 381,
+    "height": 458,
+    "size": 22536
+  },
+  {
+    "name": "多槽定位板",
+    "source": "图片43.png",
+    "folder": "parts",
+    "url": "/media/part-43.webp",
+    "width": 764,
+    "height": 470,
+    "size": 34482
+  },
+  {
+    "name": "多孔底板",
+    "source": "图片44.png",
+    "folder": "parts",
+    "url": "/media/part-44.webp",
+    "width": 1012,
+    "height": 684,
+    "size": 66044
+  },
+  {
+    "name": "带座轴",
+    "source": "图片45.png",
+    "folder": "parts",
+    "url": "/media/part-45.webp",
+    "width": 561,
+    "height": 721,
+    "size": 33660
+  },
+  {
+    "name": "多孔阀块",
+    "source": "图片46.png",
+    "folder": "parts",
+    "url": "/media/part-46.webp",
+    "width": 1200,
+    "height": 990,
+    "size": 85418
+  },
+  {
+    "name": "异形孔法兰",
+    "source": "图片47.png",
+    "folder": "parts",
+    "url": "/media/part-47.webp",
+    "width": 1200,
+    "height": 1029,
+    "size": 115744
+  },
+  {
+    "name": "网格托盘",
+    "source": "图片48.png",
+    "folder": "parts",
+    "url": "/media/part-48.webp",
+    "width": 1200,
+    "height": 970,
+    "size": 50150
+  },
+  {
+    "name": "多孔导轨",
+    "source": "图片5.png",
+    "folder": "parts",
+    "url": "/media/part-5.webp",
+    "width": 879,
+    "height": 509,
+    "size": 37682
+  },
+  {
+    "name": "双槽导板",
+    "source": "图片6.png",
+    "folder": "parts",
+    "url": "/media/part-6.webp",
+    "width": 621,
+    "height": 544,
+    "size": 45050
+  },
+  {
+    "name": "阶梯轴",
+    "source": "图片8.png",
+    "folder": "parts",
+    "url": "/media/part-8.webp",
+    "width": 709,
+    "height": 321,
+    "size": 22120
+  },
+  {
+    "name": "环槽阀套",
+    "source": "图片9.png",
+    "folder": "parts",
+    "url": "/media/part-9.webp",
+    "width": 256,
+    "height": 224,
+    "size": 14410
+  },
+  {
+    "name": "测量平台",
+    "source": "IMGL9265.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9265.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 100036
+  },
+  {
+    "name": "高度测量仪",
+    "source": "IMGL9267.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9267.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 63232
+  },
+  {
+    "name": "高度测量",
+    "source": "IMGL9269.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9269.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 94824
+  },
+  {
+    "name": "尺寸检验",
+    "source": "IMGL9273.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9273.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 103266
+  },
+  {
+    "name": "检测设备",
+    "source": "IMGL9283.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9283.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 58290
+  },
+  {
+    "name": "测量数据采集",
+    "source": "IMGL9289.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9289.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 87606
+  },
+  {
+    "name": "检验工位",
+    "source": "IMGL9291.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9291.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 136054
+  },
+  {
+    "name": "零件检查",
+    "source": "IMGL9293.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9293.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 103986
+  },
+  {
+    "name": "质量检查",
+    "source": "IMGL9295.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9295.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 73862
+  },
+  {
+    "name": "对照图纸测量",
+    "source": "IMGL9296.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9296.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 43830
+  },
+  {
+    "name": "轴件外径测量",
+    "source": "IMGL9297.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9297.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 295504
+  },
+  {
+    "name": "零件复检",
+    "source": "IMGL9300.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9300.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 66262
+  },
+  {
+    "name": "部件包装",
+    "source": "IMGL9301.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9301.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 96650
+  },
+  {
+    "name": "机台尺寸测量",
+    "source": "IMGL9304.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9304.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 205570
+  },
+  {
+    "name": "数控设备操作",
+    "source": "IMGL9305.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9305.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 93836
+  },
+  {
+    "name": "加工件清洗",
+    "source": "IMGL9307.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9307.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 39766
+  },
+  {
+    "name": "数控机床",
+    "source": "IMGL9309.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9309.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 58978
+  },
+  {
+    "name": "工程设计",
+    "source": "IMGL9311.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9311.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 113198
+  },
+  {
+    "name": "刀具准备",
+    "source": "IMGL9316.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9316.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 82244
+  },
+  {
+    "name": "手工修整",
+    "source": "IMGL9318.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9318.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 108516
+  },
+  {
+    "name": "数控设备操作",
+    "source": "IMGL9319.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9319.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 74292
+  },
+  {
+    "name": "工件找正",
+    "source": "IMGL9325.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9325.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 140482
+  },
+  {
+    "name": "铣削工位",
+    "source": "IMGL9327.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9327.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 139648
+  },
+  {
+    "name": "铣床操作",
+    "source": "IMGL9331.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9331.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 112368
+  },
+  {
+    "name": "平面磨床",
+    "source": "IMGL9336.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9336.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 56958
+  },
+  {
+    "name": "磨削加工",
+    "source": "IMGL9337.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9337.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 58942
+  },
+  {
+    "name": "焊接工位",
+    "source": "IMGL9348.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9348.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 96976
+  },
+  {
+    "name": "车间设备",
+    "source": "IMGL9350.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9350.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 124412
+  },
+  {
+    "name": "铣床",
+    "source": "IMGL9351.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9351.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 159756
+  },
+  {
+    "name": "加工中心",
+    "source": "IMGL9355.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9355.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 129454
+  },
+  {
+    "name": "工件细节",
+    "source": "IMGL9359.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9359.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 88286
+  },
+  {
+    "name": "抛光工位",
+    "source": "IMGL9360.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9360.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 68592
+  },
+  {
+    "name": "数控机床",
+    "source": "IMGL9369.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9369.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 104540
+  },
+  {
+    "name": "机加工车间",
+    "source": "IMGL9370.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9370.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 292424
+  },
+  {
+    "name": "加工车间全景",
+    "source": "IMGL9372.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9372.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 138302
+  },
+  {
+    "name": "机床生产线",
+    "source": "IMGL9379.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9379.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 335152
+  },
+  {
+    "name": "钣金修整",
+    "source": "IMGL9389.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9389.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 74864
+  },
+  {
+    "name": "数控冲床",
+    "source": "IMGL9392.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9392.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 130890
+  },
+  {
+    "name": "钣金折弯",
+    "source": "IMGL9394.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9394.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 98384
+  },
+  {
+    "name": "板材切割",
+    "source": "IMGL9398.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9398.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 92374
+  },
+  {
+    "name": "图纸沟通",
+    "source": "IMGL9401.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9401.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 84880
+  },
+  {
+    "name": "焊接作业",
+    "source": "IMGL9406.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9406.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 126480
+  },
+  {
+    "name": "结构件加工",
+    "source": "IMGL9407.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9407.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 107166
+  },
+  {
+    "name": "板件细节",
+    "source": "IMGL9410.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9410.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 35140
+  },
+  {
+    "name": "板材处理",
+    "source": "IMGL9414.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9414.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 66352
+  },
+  {
+    "name": "钣金件表面",
+    "source": "IMGL9416.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9416.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 213490
+  },
+  {
+    "name": "板件孔位",
+    "source": "IMGL9418.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9418.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 51036
+  },
+  {
+    "name": "厂区",
+    "source": "IMGL9420.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9420.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 112280
+  },
+  {
+    "name": "奥内斯特公司铭牌",
+    "source": "IMGL9424.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9424.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 102372
+  },
+  {
+    "name": "电气装配现场",
+    "source": "IMGL9441.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9441.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 97606
+  },
+  {
+    "name": "控制线路装配",
+    "source": "IMGL9445.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9445.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 113216
+  },
+  {
+    "name": "线路板装配",
+    "source": "IMGL9446.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9446.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 132444
+  },
+  {
+    "name": "柜体装配",
+    "source": "IMGL9454.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9454.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 98228
+  },
+  {
+    "name": "配电柜装配",
+    "source": "IMGL9455.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9455.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 107246
+  },
+  {
+    "name": "径向开槽圆盘",
+    "source": "IMGL9485.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9485.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 122278
+  },
+  {
+    "name": "开槽轴套",
+    "source": "IMGL9492.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9492.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 11760
+  },
+  {
+    "name": "带轴圆盘",
+    "source": "IMGL9494.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9494.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 30960
+  },
+  {
+    "name": "方槽接头",
+    "source": "IMGL9496.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9496.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 69564
+  },
+  {
+    "name": "多孔安装板",
+    "source": "IMGL9497.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9497.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 41044
+  },
+  {
+    "name": "圆柱多孔件",
+    "source": "IMGL9500.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9500.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 224036
+  },
+  {
+    "name": "定位块",
+    "source": "IMGL9503.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9503.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 40648
+  },
+  {
+    "name": "方头定位件",
+    "source": "IMGL9504.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9504.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 44578
+  },
+  {
+    "name": "法兰环",
+    "source": "IMGL9507.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9507.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 168442
+  },
+  {
+    "name": "轴类零件",
+    "source": "IMGL9508.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9508.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 60860
+  },
+  {
+    "name": "阶梯套件",
+    "source": "IMGL9510.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9510.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 88526
+  },
+  {
+    "name": "带螺纹轴",
+    "source": "IMGL9511.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9511.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 54488
+  },
+  {
+    "name": "定位销",
+    "source": "IMGL9515.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9515.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 78130
+  },
+  {
+    "name": "阶梯轴",
+    "source": "IMGL9516.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9516.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 44700
+  },
+  {
+    "name": "三辐环件",
+    "source": "IMGL9517.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9517.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 48740
+  },
+  {
+    "name": "小齿轮轴",
+    "source": "IMGL9518.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9518.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 55290
+  },
+  {
+    "name": "锥面轴套",
+    "source": "IMGL9521.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9521.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 76178
+  },
+  {
+    "name": "安装支座",
+    "source": "IMGL9522.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9522.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 89736
+  },
+  {
+    "name": "阶梯定位座",
+    "source": "IMGL9523.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9523.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 72808
+  },
+  {
+    "name": "阶梯定位座侧面",
+    "source": "IMGL9524.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9524.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 383080
+  },
+  {
+    "name": "槽形环件",
+    "source": "IMGL9527.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9527.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 69316
+  },
+  {
+    "name": "开孔板",
+    "source": "IMGL9528.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9528.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 54770
+  },
+  {
+    "name": "定位块",
+    "source": "IMGL9529.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9529.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 62312
+  },
+  {
+    "name": "双耳螺母",
+    "source": "IMGL9530.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9530.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 67428
+  },
+  {
+    "name": "环槽阀套",
+    "source": "IMGL9533.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9533.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 58416
+  },
+  {
+    "name": "直角孔座",
+    "source": "IMGL9535.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9535.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 52034
+  },
+  {
+    "name": "异形卡座",
+    "source": "IMGL9536.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9536.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 45842
+  },
+  {
+    "name": "精密套件",
+    "source": "IMGL9537.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9537.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 45618
+  },
+  {
+    "name": "沉孔板",
+    "source": "IMGL9538.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9538.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 45328
+  },
+  {
+    "name": "折角支架",
+    "source": "IMGL9539.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9539.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 56462
+  },
+  {
+    "name": "多孔连接块",
+    "source": "IMGL9541.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9541.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 63598
+  },
+  {
+    "name": "折角支架侧面",
+    "source": "IMGL9543.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9543.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 57346
+  },
+  {
+    "name": "长臂连杆",
+    "source": "IMGL9544.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9544.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 89010
+  },
+  {
+    "name": "沉孔座",
+    "source": "IMGL9547.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9547.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 95590
+  },
+  {
+    "name": "方形法兰座",
+    "source": "IMGL9551.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9551.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 74812
+  },
+  {
+    "name": "轮廓板",
+    "source": "IMGL9552.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9552.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 103426
+  },
+  {
+    "name": "直角座细节",
+    "source": "IMGL9557.jpg",
+    "folder": "samples",
+    "url": "/media/photo-9557.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 507470
+  },
+  {
+    "name": "包装检查",
+    "source": "IMGL9560.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9560.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 98554
+  },
+  {
+    "name": "显微检验",
+    "source": "IMGL9561.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9561.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 125862
+  },
+  {
+    "name": "加工中心操作",
+    "source": "IMGL9563.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9563.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 103418
+  },
+  {
+    "name": "数控车间",
+    "source": "IMGL9564.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9564.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 165538
+  },
+  {
+    "name": "零件清理",
+    "source": "IMGL9567.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9567.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 211508
+  },
+  {
+    "name": "工件调校",
+    "source": "IMGL9568.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9568.webp",
+    "width": 1030,
+    "height": 1546,
+    "size": 73146
+  },
+  {
+    "name": "机床装夹",
+    "source": "IMGL9570.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9570.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 75092
+  },
+  {
+    "name": "数控铣削",
+    "source": "IMGL9571.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9571.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 229606
+  },
+  {
+    "name": "加工参数设置",
+    "source": "IMGL9575.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9575.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 83952
+  },
+  {
+    "name": "工件定位",
+    "source": "IMGL9580.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9580.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 143886
+  },
+  {
+    "name": "现场复核",
+    "source": "IMGL9583.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9583.webp",
+    "width": 1380,
+    "height": 920,
+    "size": 92006
+  },
+  {
+    "name": "机床加工中",
+    "source": "IMGL9584.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9584.webp",
+    "width": 1031,
+    "height": 1546,
+    "size": 49382
+  },
+  {
+    "name": "成品检测",
+    "source": "IMGL9586.jpg",
+    "folder": "factory",
+    "url": "/media/photo-9586.webp",
+    "width": 2400,
+    "height": 1600,
+    "size": 321184
+  },
+  {
+    "name": "汽车附件侧视",
+    "source": "企业介绍 · image39",
+    "folder": "parts",
+    "url": "/media/guide-39.webp",
+    "width": 1108,
+    "height": 1344,
+    "size": 63874
+  },
+  {
+    "name": "汽车附件底板",
+    "source": "企业介绍 · image40",
+    "folder": "parts",
+    "url": "/media/guide-40.webp",
+    "width": 1200,
+    "height": 1162,
+    "size": 119404
+  },
+  {
+    "name": "汽车附件正视",
+    "source": "企业介绍 · image41",
+    "folder": "parts",
+    "url": "/media/guide-41.webp",
+    "width": 1200,
+    "height": 1281,
+    "size": 101758
+  },
+  {
+    "name": "汽车附件连接件",
+    "source": "企业介绍 · image42",
+    "folder": "parts",
+    "url": "/media/guide-42.webp",
+    "width": 1082,
+    "height": 1344,
+    "size": 96088
+  },
+  {
+    "name": "汽车附件底座",
+    "source": "企业介绍 · image43",
+    "folder": "parts",
+    "url": "/media/guide-43.webp",
+    "width": 1200,
+    "height": 1108,
+    "size": 79816
+  },
+  {
+    "name": "汽车附件壳体",
+    "source": "企业介绍 · image44",
+    "folder": "parts",
+    "url": "/media/guide-44.webp",
+    "width": 1064,
+    "height": 1344,
+    "size": 133392
+  },
+  {
+    "name": "汽车附件夹具",
+    "source": "企业介绍 · image45",
+    "folder": "parts",
+    "url": "/media/guide-45.webp",
+    "width": 1148,
+    "height": 1224,
+    "size": 100518
+  },
+  {
+    "name": "插装阀体",
+    "source": "企业介绍 · image46",
+    "folder": "parts",
+    "url": "/media/guide-46.webp",
+    "width": 218,
+    "height": 130,
+    "size": 4028
+  },
+  {
+    "name": "插装阀体侧面",
+    "source": "企业介绍 · image47",
+    "folder": "parts",
+    "url": "/media/guide-47.webp",
+    "width": 350,
+    "height": 564,
+    "size": 19144
+  },
+  {
+    "name": "阀座",
+    "source": "企业介绍 · image48",
+    "folder": "parts",
+    "url": "/media/guide-48.webp",
+    "width": 285,
+    "height": 292,
+    "size": 10066
+  },
+  {
+    "name": "阀座正视",
+    "source": "企业介绍 · image49",
+    "folder": "parts",
+    "url": "/media/guide-49.webp",
+    "width": 210,
+    "height": 124,
+    "size": 3922
+  },
+  {
+    "name": "螺塞",
+    "source": "企业介绍 · image50",
+    "folder": "parts",
+    "url": "/media/guide-50.webp",
+    "width": 332,
+    "height": 260,
+    "size": 6354
+  },
+  {
+    "name": "阀芯",
+    "source": "企业介绍 · image51",
+    "folder": "parts",
+    "url": "/media/guide-51.webp",
+    "width": 138,
+    "height": 290,
+    "size": 5496
+  },
+  {
+    "name": "阀体",
+    "source": "企业介绍 · image52",
+    "folder": "parts",
+    "url": "/media/guide-52.webp",
+    "width": 840,
+    "height": 755,
+    "size": 54752
+  },
+  {
+    "name": "阀套",
+    "source": "企业介绍 · image53",
+    "folder": "parts",
+    "url": "/media/guide-53.webp",
+    "width": 624,
+    "height": 303,
+    "size": 15610
+  },
+  {
+    "name": "汽车零部件",
+    "source": "企业介绍 · image54",
+    "folder": "parts",
+    "url": "/media/guide-54.webp",
+    "width": 598,
+    "height": 407,
+    "size": 9276
+  },
+  {
+    "name": "汽车配件总成",
+    "source": "企业介绍 · image55",
+    "folder": "parts",
+    "url": "/media/guide-55.webp",
+    "width": 598,
+    "height": 407,
+    "size": 14682
+  },
+  {
+    "name": "汽车配件侧面",
+    "source": "企业介绍 · image56",
+    "folder": "parts",
+    "url": "/media/guide-56.webp",
+    "width": 598,
+    "height": 407,
+    "size": 9978
+  },
+  {
+    "name": "汽车配件组图",
+    "source": "企业介绍 · image57",
+    "folder": "parts",
+    "url": "/media/guide-57.webp",
+    "width": 718,
+    "height": 499,
+    "size": 26878
+  },
+  {
+    "name": "半导体设备零件",
+    "source": "企业介绍 · image58",
+    "folder": "parts",
+    "url": "/media/guide-58.webp",
+    "width": 598,
+    "height": 407,
+    "size": 10446
+  },
+  {
+    "name": "半导体设备法兰",
+    "source": "企业介绍 · image59",
+    "folder": "parts",
+    "url": "/media/guide-59.webp",
+    "width": 596,
+    "height": 405,
+    "size": 14558
+  },
+  {
+    "name": "半导体设备安装件",
+    "source": "企业介绍 · image60",
+    "folder": "parts",
+    "url": "/media/guide-60.webp",
+    "width": 598,
+    "height": 407,
+    "size": 14988
+  },
+  {
+    "name": "半导体设备框架",
+    "source": "企业介绍 · image61",
+    "folder": "parts",
+    "url": "/media/guide-61.webp",
+    "width": 808,
+    "height": 458,
+    "size": 15924
+  },
+  {
+    "name": "半导体设备长板",
+    "source": "企业介绍 · image62",
+    "folder": "parts",
+    "url": "/media/guide-62.webp",
+    "width": 784,
+    "height": 608,
+    "size": 13292
+  },
+  {
+    "name": "仪表精密零件",
+    "source": "企业介绍 · image64",
+    "folder": "parts",
+    "url": "/media/guide-64.webp",
+    "width": 598,
+    "height": 407,
+    "size": 13160
+  },
+  {
+    "name": "仪表法兰",
+    "source": "企业介绍 · image65",
+    "folder": "parts",
+    "url": "/media/guide-65.webp",
+    "width": 598,
+    "height": 407,
+    "size": 14268
+  },
+  {
+    "name": "仪表连接件",
+    "source": "企业介绍 · image66",
+    "folder": "parts",
+    "url": "/media/guide-66.webp",
+    "width": 1200,
+    "height": 715,
+    "size": 23120
+  },
+  {
+    "name": "仪器仪表壳体",
+    "source": "企业介绍 · image67",
+    "folder": "parts",
+    "url": "/media/guide-67.webp",
+    "width": 720,
+    "height": 500,
+    "size": 22532
+  },
+  {
+    "name": "手动装配工作站",
+    "source": "企业介绍 · image68",
+    "folder": "systems",
+    "url": "/media/guide-68.webp",
+    "width": 873,
+    "height": 1164,
+    "size": 106446
+  },
+  {
+    "name": "独立工作站",
+    "source": "企业介绍 · image69",
+    "folder": "systems",
+    "url": "/media/guide-69.webp",
+    "width": 1065,
+    "height": 799,
+    "size": 115504
+  },
+  {
+    "name": "半自动装配线",
+    "source": "企业介绍 · image70",
+    "folder": "systems",
+    "url": "/media/guide-70.webp",
+    "width": 1151,
+    "height": 849,
+    "size": 202610
+  },
+  {
+    "name": "全自动装配线",
+    "source": "企业介绍 · image71",
+    "folder": "systems",
+    "url": "/media/guide-71.webp",
+    "width": 1200,
+    "height": 676,
+    "size": 77998
+  },
+  {
+    "name": "自动上料工位",
+    "source": "企业介绍 · image72",
+    "folder": "systems",
+    "url": "/media/guide-72.webp",
+    "width": 459,
+    "height": 344,
+    "size": 52718
+  },
+  {
+    "name": "装配工位",
+    "source": "企业介绍 · image73",
+    "folder": "systems",
+    "url": "/media/guide-73.webp",
+    "width": 452,
+    "height": 339,
+    "size": 47082
+  },
+  {
+    "name": "低压配电柜",
+    "source": "企业介绍 · image74",
+    "folder": "systems",
+    "url": "/media/guide-74.webp",
+    "width": 650,
+    "height": 468,
+    "size": 27428
+  },
+  {
+    "name": "低压柜内部",
+    "source": "企业介绍 · image76",
+    "folder": "systems",
+    "url": "/media/guide-76.webp",
+    "width": 1200,
+    "height": 900,
+    "size": 169912
+  },
+  {
+    "name": "高压配电柜",
+    "source": "企业介绍 · image77",
+    "folder": "systems",
+    "url": "/media/guide-77.webp",
+    "width": 875,
+    "height": 592,
+    "size": 53274
+  },
+  {
+    "name": "高压柜内部",
+    "source": "企业介绍 · image79",
+    "folder": "systems",
+    "url": "/media/guide-79.webp",
+    "width": 500,
+    "height": 500,
+    "size": 31976
+  },
+  {
+    "name": "动力配电柜",
+    "source": "企业介绍 · image80",
+    "folder": "systems",
+    "url": "/media/guide-80.webp",
+    "width": 786,
+    "height": 1016,
+    "size": 56670
+  },
+  {
+    "name": "动力柜外观",
+    "source": "企业介绍 · image83",
+    "folder": "systems",
+    "url": "/media/guide-83.webp",
+    "width": 428,
+    "height": 844,
+    "size": 24516
+  },
+  {
+    "name": "电表计量箱",
+    "source": "企业介绍 · image86",
+    "folder": "systems",
+    "url": "/media/guide-86.webp",
+    "width": 296,
+    "height": 507,
+    "size": 6196
+  },
+  {
+    "name": "计量箱侧面",
+    "source": "企业介绍 · image87",
+    "folder": "systems",
+    "url": "/media/guide-87.webp",
+    "width": 384,
+    "height": 482,
+    "size": 6088
+  },
+  {
+    "name": "照明配电柜",
+    "source": "企业介绍 · image89",
+    "folder": "systems",
+    "url": "/media/guide-89.webp",
+    "width": 505,
+    "height": 481,
+    "size": 5616
+  },
+  {
+    "name": "预装式变电站",
+    "source": "企业介绍 · image91",
+    "folder": "systems",
+    "url": "/media/guide-91.webp",
+    "width": 471,
+    "height": 349,
+    "size": 16240
+  },
+  {
+    "name": "变电站外观",
+    "source": "企业介绍 · image92",
+    "folder": "systems",
+    "url": "/media/guide-92.webp",
+    "width": 420,
+    "height": 321,
+    "size": 9742
+  },
+  {
+    "name": "PLC 控制柜",
+    "source": "企业介绍 · image93",
+    "folder": "systems",
+    "url": "/media/guide-93.webp",
+    "width": 1006,
+    "height": 1344,
+    "size": 120528
+  },
+  {
+    "name": "控制柜内部",
+    "source": "企业介绍 · image94",
+    "folder": "systems",
+    "url": "/media/guide-94.webp",
+    "width": 1000,
+    "height": 1333,
+    "size": 197230
+  },
+  {
+    "name": "控制柜侧面",
+    "source": "企业介绍 · image95",
+    "folder": "systems",
+    "url": "/media/guide-95.webp",
+    "width": 1005,
+    "height": 1344,
+    "size": 181820
+  },
+  {
+    "name": "防爆配电箱",
+    "source": "企业介绍 · image96",
+    "folder": "systems",
+    "url": "/media/guide-96.webp",
+    "width": 1008,
+    "height": 1344,
+    "size": 416004
+  },
+  {
+    "name": "防爆配电箱侧面",
+    "source": "企业介绍 · image97",
+    "folder": "systems",
+    "url": "/media/guide-97.webp",
+    "width": 1008,
+    "height": 1344,
+    "size": 471944
+  },
+  {
+    "name": "电机风道",
+    "source": "企业介绍 · image98",
+    "folder": "systems",
+    "url": "/media/guide-98.webp",
+    "width": 385,
+    "height": 277,
+    "size": 6214
+  },
+  {
+    "name": "电机风道侧面",
+    "source": "企业介绍 · image99",
+    "folder": "systems",
+    "url": "/media/guide-99.webp",
+    "width": 465,
+    "height": 611,
+    "size": 21500
+  },
+  {
+    "name": "电机过滤组件",
+    "source": "企业介绍 · image100",
+    "folder": "systems",
+    "url": "/media/guide-100.webp",
+    "width": 639,
+    "height": 656,
+    "size": 21730
+  },
+  {
+    "name": "过滤组件侧面",
+    "source": "企业介绍 · image101",
+    "folder": "systems",
+    "url": "/media/guide-101.webp",
+    "width": 465,
+    "height": 651,
+    "size": 37262
+  },
+  {
+    "name": "回转电机",
+    "source": "企业介绍 · image102",
+    "folder": "systems",
+    "url": "/media/guide-102.webp",
+    "width": 567,
+    "height": 508,
+    "size": 23012
+  },
+  {
+    "name": "电机散热罩",
+    "source": "企业介绍 · image103",
+    "folder": "systems",
+    "url": "/media/guide-103.webp",
+    "width": 784,
+    "height": 660,
+    "size": 53430
+  },
+  {
+    "name": "风道结构件",
+    "source": "企业介绍 · image104",
+    "folder": "systems",
+    "url": "/media/guide-104.webp",
+    "width": 619,
+    "height": 681,
+    "size": 17414
+  },
+  {
+    "name": "散热罩内部",
+    "source": "企业介绍 · image105",
+    "folder": "systems",
+    "url": "/media/guide-105.webp",
+    "width": 816,
+    "height": 454,
+    "size": 55546
+  },
+  {
+    "name": "不锈钢壳体",
+    "source": "企业介绍 · image106",
+    "folder": "systems",
+    "url": "/media/guide-106.webp",
+    "width": 807,
+    "height": 681,
+    "size": 19154
+  },
+  {
+    "name": "带接头壳体",
+    "source": "企业介绍 · image107",
+    "folder": "systems",
+    "url": "/media/guide-107.webp",
+    "width": 625,
+    "height": 624,
+    "size": 21358
+  },
+  {
+    "name": "碳钢叶轮",
+    "source": "企业介绍 · image108",
+    "folder": "systems",
+    "url": "/media/guide-108.webp",
+    "width": 778,
+    "height": 606,
+    "size": 28884
+  },
+  {
+    "name": "叶轮正视",
+    "source": "企业介绍 · image109",
+    "folder": "systems",
+    "url": "/media/guide-109.webp",
+    "width": 701,
+    "height": 558,
+    "size": 33234
+  },
+  {
+    "name": "网络机柜",
+    "source": "企业介绍 · image110",
+    "folder": "systems",
+    "url": "/media/guide-110.webp",
+    "width": 383,
+    "height": 236,
+    "size": 5472
+  },
+  {
+    "name": "集装箱活动房",
+    "source": "企业介绍 · image111",
+    "folder": "systems",
+    "url": "/media/guide-111.webp",
+    "width": 573,
+    "height": 269,
+    "size": 14890
+  },
+  {
+    "name": "环保过滤罐",
+    "source": "企业介绍 · image112",
+    "folder": "systems",
+    "url": "/media/guide-112.webp",
+    "width": 1008,
+    "height": 1344,
+    "size": 99980
+  },
+  {
+    "name": "过滤罐侧面",
+    "source": "企业介绍 · image113",
+    "folder": "systems",
+    "url": "/media/guide-113.webp",
+    "width": 1008,
+    "height": 1344,
+    "size": 139282
+  },
+  {
+    "name": "电气试验",
+    "source": "企业介绍 · image135",
+    "folder": "systems",
+    "url": "/media/guide-135.webp",
+    "width": 1008,
+    "height": 1344,
+    "size": 118598
+  },
+  {
+    "name": "控制柜检测",
+    "source": "企业介绍 · image136",
+    "folder": "systems",
+    "url": "/media/guide-136.webp",
+    "width": 1200,
+    "height": 900,
+    "size": 98376
+  },
+  {
+    "name": "装配现场",
+    "source": "企业介绍 · image137",
+    "folder": "systems",
+    "url": "/media/guide-137.webp",
+    "width": 1200,
+    "height": 900,
+    "size": 99322
+  }
+]

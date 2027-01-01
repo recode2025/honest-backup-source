@@ -1,169 +1,86 @@
-'use client';
+'use client'
 
-import { useEffect, useState } from 'react';
-import { PageContainer, ProCard } from '@ant-design/pro-components';
-import { Statistic, Button, message, Form, Input, List, Tag } from 'antd';
-import { ReloadOutlined, SendOutlined, MailOutlined } from '@ant-design/icons';
-import { useTranslations } from 'next-intl';
+import Link from 'next/link'
+import { ArrowUpRight, Box, ChevronRight, Eye, FilePlus2, GalleryHorizontal, Images, Mail, MailOpen, Newspaper, Plus } from 'lucide-react'
+import { Button, Skeleton, Tooltip } from 'antd'
+import { motion } from 'motion/react'
+import { useResource, stamp } from '@/components/admin/client'
+import { ErrorNotice, Status, Thumbnail, Title } from '@/components/admin/Workspace'
+import { getLocalizedContent } from '@/utils/locale'
+import { useOperator } from '../AdminClientLayout'
+import './dashboard.css'
 
-export default function AdminDashboard() {
-  const t = useTranslations('Admin');
-  const [stats, setStats] = useState({ 
-    onlineUsers: 0, 
-    todayViews: 0, 
-    totalViews: 0, 
-    productCount: 0,
-    newsCount: 0,
-    inquiryCount: 0,
-    dailyStats: [],
-    recentInquiries: [] as any[]
-  });
-  const [loading, setLoading] = useState(false);
-  const [form] = Form.useForm();
-  
-  const fetchStats = async (background = false) => {
-    if (!background) setLoading(true);
-    try {
-      const res = await fetch('/api/manager/dashboard/stats');
-      const data = await res.json();
-      setStats(data);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      if (!background) setLoading(false);
-    }
-  };
+type Stats = {
+  todayViews: number; onlineUsers: number; totalViews: number; productCount: number; newsCount: number; unread: number; inquiryCount: number; assets: number
+  dailyStats: { date: string; count: number }[]
+  recentInquiries: { id: number; name: string; company: string; status: string; createdAt: string }[]
+  recentProducts: { id: number; name: unknown; image: string; status: string }[]
+}
+const shortcuts = [
+  { name: '添加产品', href: 'products?new=1', Icon: Plus },
+  { name: '发布动态', href: 'news?new=1', Icon: FilePlus2 },
+  { name: '编辑轮播', href: 'slides', Icon: GalleryHorizontal },
+  { name: '浏览素材', href: 'media', Icon: Images },
+]
 
-  useEffect(() => {
-    fetchStats();
-    // Fetch config to pre-fill token
-    fetch('/api/config').then(res => res.json()).then(config => {
-      if (config.baidu_push_token) {
-        form.setFieldsValue({ baiduToken: config.baidu_push_token });
-      }
-    }).catch(console.error);
+export default function Dashboard() {
+  const { data, error, reload } = useResource<Stats>('/api/manager/dashboard/stats')
+  const operator = useOperator()
+  if (error) return <ErrorNotice error={error} reload={reload} />
+  if (!data) return <Skeleton active paragraph={{ rows: 9 }} />
+  const peak = Math.max(1, ...data.dailyStats.map(r => r.count))
+  const total = data.dailyStats.reduce((n, row) => n + row.count, 0)
+  const overview = [
+    { name: '今日浏览', count: data.todayViews, note: '累计 ' + data.totalViews + ' 次', Icon: Eye, href: '#visits' },
+    { name: '待处理询价', count: data.unread, note: '共 ' + data.inquiryCount + ' 条询价', Icon: Mail, href: '/manager/inquiries' },
+    { name: '已上架产品', count: data.productCount, note: '管理产品', Icon: Box, href: '/manager/products' },
+    { name: '已发布动态', count: data.newsCount, note: '管理动态', Icon: Newspaper, href: '/manager/news' },
+  ]
 
-    const interval = setInterval(() => fetchStats(true), 5000);
-    return () => clearInterval(interval);
-  }, [form]);
-
-  // SEO Push logic
-  const [pushLoading, setPushLoading] = useState(false);
-  const handlePush = async (values: { baiduToken?: string; urls?: string }) => {
-    setPushLoading(true);
-    try {
-      // Auto-save token
-      if (values.baiduToken) {
-         await fetch('/api/config', {
-             method: 'POST',
-             headers: { 'Content-Type': 'application/json' },
-             body: JSON.stringify({ baidu_push_token: values.baiduToken })
-         }).catch(console.error);
-      }
-
-      const res = await fetch('/api/seo/push', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-      });
-      const data = await res.json();
-      if (data.success) {
-        message.success(t('pushSuccess'));
-      } else {
-        message.error(data.message || t('pushFailed'));
-      }
-    } catch (error) {
-      console.error(error);
-      message.error(t('pushError'));
-    } finally {
-      setPushLoading(false);
-    }
-  };
-
-  const handleRefresh = async () => {
-    await fetchStats();
-    message.success(t('refresh') + '成功');
-    
-    // Ensure URL is clean (remove _rsc if present)
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      if (url.searchParams.has('_rsc')) {
-        url.searchParams.delete('_rsc');
-        window.history.replaceState(null, '', url.pathname + url.search);
-      }
-    }
-  };
-
-  return (
-    <PageContainer title={t('dashboardTitle')} extra={<Button icon={<ReloadOutlined />} onClick={handleRefresh}>{t('refresh')}</Button>}>
-       {/* Content Stats Cards */}
-       <ProCard gutter={16} ghost style={{ marginBottom: 16 }}>
-          <ProCard colSpan={8} layout="center" bordered loading={loading}>
-            <Statistic title={t('totalProducts')} value={stats.productCount} valueStyle={{ textAlign: 'center' }} />
-          </ProCard>
-          <ProCard colSpan={8} layout="center" bordered loading={loading}>
-            <Statistic title={t('totalNews')} value={stats.newsCount} valueStyle={{ textAlign: 'center' }} />
-          </ProCard>
-          <ProCard colSpan={8} layout="center" bordered loading={loading}>
-            <Statistic title={t('unreadInquiries')} value={stats.inquiryCount} valueStyle={{ color: '#cf1322', textAlign: 'center' }} />
-          </ProCard>
-       </ProCard>
-
-       {/* Traffic Stats Cards */}
-       <ProCard gutter={16} ghost>
-          <ProCard colSpan={8} layout="center" bordered loading={loading}>
-            <Statistic title={t('onlineUsers')} value={stats.onlineUsers} valueStyle={{ color: '#3f8600', textAlign: 'center' }} />
-          </ProCard>
-          <ProCard colSpan={8} layout="center" bordered loading={loading}>
-            <Statistic title={t('todayViews')} value={stats.todayViews} valueStyle={{ textAlign: 'center' }} />
-          </ProCard>
-          <ProCard colSpan={8} layout="center" bordered loading={loading}>
-            <Statistic title={t('totalViews')} value={stats.totalViews} valueStyle={{ textAlign: 'center' }} />
-          </ProCard>
-       </ProCard>
-       
-       {/* Recent Inquiries */}
-       <ProCard title="最新询盘消息" headerBordered bordered style={{ marginTop: 16 }} loading={loading}>
-          <List
-            itemLayout="horizontal"
-            dataSource={stats.recentInquiries}
-            renderItem={(item: any) => (
-              <List.Item
-                actions={[<Button key="view" type="link" href="/manager/inquiries">查看详情</Button>]}
-              >
-                <List.Item.Meta
-                  avatar={<MailOutlined style={{ fontSize: 24, color: '#1890ff' }} />}
-                  title={<div className="font-bold">{item.name} <span className="text-gray-400 text-xs font-normal ml-2">{new Date(item.createdAt).toLocaleString()}</span></div>}
-                  description={
-                    <div className="flex flex-col gap-1">
-                      <div>
-                        {item.company && <Tag color="blue">{item.company}</Tag>}
-                        {item.email && <Tag color="cyan">{item.email}</Tag>}
-                        {item.wechat && <Tag color="green">微信: {item.wechat}</Tag>}
-                      </div>
-                      <div className="text-gray-600 line-clamp-2">{item.message}</div>
-                    </div>
-                  }
-                />
-              </List.Item>
-            )}
-          />
-       </ProCard>
-
-       {/* SEO Push Section */}
-       <ProCard title={t('seoPush')} headerBordered bordered style={{ marginTop: 16 }}>
-          <Form form={form} onFinish={handlePush} layout="vertical">
-             <Form.Item label={t('baiduToken')} name="baiduToken" tooltip={t('baiduTokenTip')}>
-               <Input placeholder="Baidu Token" />
-             </Form.Item>
-             <Form.Item label={t('urlsToPush')} name="urls" tooltip={t('oneUrlPerLine')}>
-               <Input.TextArea rows={4} placeholder="https://example.com/..." />
-             </Form.Item>
-             <Button type="primary" htmlType="submit" icon={<SendOutlined />} loading={pushLoading}>
-               {t('pushToSearchEngines')}
-             </Button>
-          </Form>
-       </ProCard>
-    </PageContainer>
-  );
+  return <div className="dashboard">
+    <Title title={'你好，' + operator?.username} subtitle={new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' }).format(new Date())}>
+      <Button icon={<ArrowUpRight size={17} />} href="/zh" target="_blank">预览网站</Button>
+    </Title>
+    <div className="stats-row">{overview.map(({ name, count, note, Icon, href }, i) =>
+      <Link href={href} key={name} prefetch={false} className={'admin-card metric metric-' + i}>
+        <div><span>{name}</span><i><Icon size={20} strokeWidth={1.8} /></i></div>
+        <strong>{count.toLocaleString()}</strong><small>{note}{i > 1 && <ChevronRight size={13} />}</small>
+      </Link>)}</div>
+    <div className="dash-pair">
+      <section id="visits" className="admin-card dash-panel">
+        <div className="box-heading"><h2>访问趋势</h2><span>近 7 天</span></div>
+        <div className="chart-sub"><b>{total.toLocaleString()}</b> 次浏览 <span>近 5 分钟访问 IP　{data.onlineUsers}</span></div>
+        <div className="chart" aria-label="过去七天浏览量">{data.dailyStats.map(({ date, count }) =>
+          <Tooltip title={date + ' · ' + count + ' 次浏览'} key={date}>
+            <div className="bar-col" tabIndex={0} aria-label={date + ' ' + count + ' 次浏览'}>
+              <motion.div className="bar" initial={{ scaleY: .1 }} animate={{ scaleY: 1 }} transition={{ duration: .46 }}
+                style={{ height: Math.max(1.5, count / peak * 85) + '%' }} />
+              <span>{date.slice(5).replace('-', '/')}</span>
+            </div>
+          </Tooltip>)}</div>
+      </section>
+      <section className="quick-panel admin-card">
+        <div className="box-heading"><h2>快捷操作</h2><Link href="/manager/media">{data.assets} 张素材 <ChevronRight size={15} /></Link></div>
+        <div className="quick-grid">{shortcuts.map(({ name, Icon, href }) =>
+          <Link key={name} href={'/manager/' + href} prefetch={false}><Icon size={22} strokeWidth={1.7} /><span>{name}</span></Link>)}</div>
+      </section>
+    </div>
+    <div className="dash-pair">
+      <section className="admin-card dash-panel">
+        <div className="box-heading"><h2>最新询价</h2><Link href="/manager/inquiries">全部询价 <ChevronRight size={15} /></Link></div>
+        {data.recentInquiries.length === 0 ? <div className="inbox-zero"><MailOpen size={32} strokeWidth={1.35} /><strong>暂无询价</strong><span>客户提交的项目需求会显示在这里</span></div> :
+          data.recentInquiries.map(r => <Link key={r.id} href={'/manager/inquiries?id=' + r.id} className="dash-list">
+            <b>{r.company || r.name}</b><span>{stamp(r.createdAt).slice(5)}</span>
+            <Status tone={r.status === 'unread' ? 'wait' : 'muted'}>{r.status === 'unread' ? '未读' : r.status === 'read' ? '已读' : '已回复'}</Status>
+          </Link>)}
+      </section>
+      <section className="admin-card dash-panel">
+        <div className="box-heading"><h2>近期更新</h2><Link href="/manager/products">全部产品 <ChevronRight size={15} /></Link></div>
+        {data.recentProducts.map(product => <Link key={product.id} href={'/manager/products?edit=' + product.id} className="dash-list">
+          <Thumbnail src={product.image} /><b>{getLocalizedContent(product.name,'zh')}</b><ChevronRight size={16} />
+        </Link>)}
+        {!data.recentProducts.length && <p className="form-note">暂无产品</p>}
+      </section>
+    </div>
+  </div>
 }

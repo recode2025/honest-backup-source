@@ -4,16 +4,11 @@ import { Prisma } from '@prisma/client';
 
 export async function getClientIp() {
   const headersList = await headers();
-  // Aliyun CDN usually uses 'x-forwarded-for' or 'ali-cdn-real-ip'
-  const aliRealIp = headersList.get('ali-cdn-real-ip');
-  if (aliRealIp) return aliRealIp;
-
-  const forwardedFor = headersList.get('x-forwarded-for');
-  if (forwardedFor) {
-    return forwardedFor.split(',')[0].trim();
+  if (process.env.TRUST_PROXY === 'true') {
+    const value = headersList.get('ali-cdn-real-ip') || headersList.get('x-real-ip') || headersList.get('x-forwarded-for')?.split(',')[0]
+    if (value) return value.trim().slice(0, 64)
   }
-
-  return headersList.get('x-real-ip') || 'unknown';
+  return headersList.get('x-forwarded-for')?.split(',').at(-1)?.trim().slice(0, 64) || '127.0.0.1'
 }
 
 export async function logOperation(params: {

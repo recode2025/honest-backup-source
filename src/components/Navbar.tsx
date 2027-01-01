@@ -1,288 +1,192 @@
+'use client'
 
-'use client';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import { useLocale, useTranslations } from 'next-intl'
+import { Link, usePathname, useRouter } from '@/i18n/routing'
+import type { MenuLink, SiteInfo } from '@/lib/site'
+import Brand from './Brand'
+import { Chevron } from './site/Icons'
+import { Check, ChevronDown, Globe2, Menu, Search } from 'lucide-react'
+import { motion } from 'motion/react'
+import { useMotionPreference } from './site/useMotionPreference'
+import { NavIcon } from './site/NavIcon'
 
-import { useState, useEffect, useId } from 'react';
-import { Link, usePathname, useRouter } from '@/i18n/routing';
-import { useTranslations, useLocale } from 'next-intl';
-import { Select, Drawer, Button } from 'antd';
-import { GlobalOutlined, MenuOutlined } from '@ant-design/icons';
-import DynamicIcon from '@/components/DynamicIcon';
+const NavOverlays = dynamic(() => import('./site/NavOverlays'), { ssr: false })
 
-import { getLocalizedContent } from '@/utils/locale';
-import { getOptimizedOssUrl } from '@/utils/image';
-import { useOssConfig } from '@/contexts/OssConfigContext';
+const languages = [
+  { key: 'zh', name: '简体中文', short: '中文' },
+  { key: 'en', name: 'English', short: 'EN' },
+  { key: 'ja', name: '日本語', short: '日本語' },
+]
 
-type MultiLangValue = {
-  en: string;
-  zh: string;
-  ja: string;
-};
-
-type NavLink = {
-  id: string;
-  label: MultiLangValue | string | Record<string, unknown>;
-  href: string;
-  icon?: string;
-  order: number;
-};
-
-interface NavbarProps {
-  initialLinks?: NavLink[];
-  initialConfig?: Record<string, unknown> | null;
+// Keep the frosted appearance independent of the scroll position used for clicks.
+// The two thresholds stop the background flickering near the edge of the hero.
+function syncPosition(header: HTMLElement) {
+  const y = window.scrollY
+  const raised = header.dataset.raised === 'true'
+  const next = y > (raised ? 12 : 32)
+  if (next !== raised) header.dataset.raised = String(next)
+  header.toggleAttribute('data-away', y > 0)
 }
 
-export default function Navbar({ initialLinks = [], initialConfig = null }: NavbarProps) {
-  const t = useTranslations('Navbar');
-  const locale = useLocale();
-  const router = useRouter();
-  const pathname = usePathname();
-  const selectId = useId();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [navLinks, setNavLinks] = useState<NavLink[]>(initialLinks);
-  const [siteConfig, setSiteConfig] = useState<Record<string, unknown> | null>(initialConfig);
-  const ossConfig = useOssConfig();
+function showPageTop(header: HTMLElement) {
+  window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  syncPosition(header)
+  if (!header.hasAttribute('data-instant')) return
+  // Keep transitions off until the destination has painted in its final position.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    header.removeAttribute('data-instant')
+  }))
+}
 
-  const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null;
-  const resolveLocalized = (value: unknown) =>
-    getLocalizedContent(typeof value === 'string' || isRecord(value) ? value : null, locale);
+export default function Navbar({ links, info }: { links: MenuLink[]; info: SiteInfo }) {
+  const locale = useLocale()
+  const t = useTranslations('Site')
+  const path = usePathname()
+  const router = useRouter()
+  const [hover, setHover] = useState('')
+  const [focus, setFocus] = useState('')
+  const header = useRef<HTMLElement>(null)
+  const pendingRoute = useRef('')
+  const bar = useRef<HTMLElement>(null)
+  const marker = useRef<HTMLSpanElement>(null)
+  const reduce = useMotionPreference()
+  const [instantOverlay, setInstantOverlay] = useState(false)
+  const [overlays, setOverlays] = useState(false)
+  const [languageOpen, setLanguageOpen] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const [search, setSearch] = useState(false)
+  const contact = links.find(item => item.href === '/contact')
+  const primary = links.filter(item => item.href !== '/contact')
+
+  // Only a click on an internal navbar link should reset the new page. Back/forward
+  // scroll restoration and query changes in the catalogue are left to the router.
+  useLayoutEffect(() => {
+    if (!pendingRoute.current) return
+    if (header.current && window.location.pathname === pendingRoute.current) showPageTop(header.current)
+    else header.current?.removeAttribute('data-instant')
+    pendingRoute.current = ''
+  }, [path])
+
+  function beforeAction(event: React.MouseEvent<HTMLElement>) {
+    const away = window.scrollY > 0
+    setInstantOverlay(away)
+    const anchor = (event.target as Element).closest('a')
+    if (!anchor || anchor.target === '_blank' || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey ||
+      event.button !== 0 || anchor.origin !== location.origin || anchor.hash) return
+    event.currentTarget.toggleAttribute('data-instant', away)
+    pendingRoute.current = anchor.pathname === location.pathname ? '' : anchor.pathname
+    if (!pendingRoute.current) showPageTop(event.currentTarget)
+  }
+
+  // The marker belongs to the nav row. Scroll offsets never enter the calculation.
+  useLayoutEffect(() => {
+    const nav = bar.current
+    const pill = marker.current
+    if (!nav || !pill) return
+    const anchors = Array.from(nav.querySelectorAll('a'))
+    const target = anchors.find(a => a.dataset.link === (hover || focus)) || anchors.find(a => a.hasAttribute('aria-current'))
+    function place(instant: boolean) {
+      if (!nav || !pill) return
+      if (!target || !nav.offsetWidth) {
+        pill.hidden = true
+        return
+      }
+      const x = target.offsetLeft
+      const width = target.offsetWidth
+      pill.hidden = false
+      pill.style.transitionDuration = instant || reduce || window.scrollY > 0 ? '0s' : ''
+      pill.style.width = width + 'px'
+      pill.style.transform = 'translateX(' + x + 'px)'
+    }
+    place(!nav.hasAttribute('data-ready'))
+    nav.setAttribute('data-ready', '')
+    const observer = new ResizeObserver(() => {
+      if (target && pill.style.width === target.offsetWidth + 'px' && pill.style.transform === 'translateX(' + target.offsetLeft + 'px)') return
+      place(true)
+    })
+    observer.observe(nav)
+    anchors.forEach(anchor => observer.observe(anchor))
+    return () => observer.disconnect()
+  }, [hover, focus, path, links, reduce])
+
+  useLayoutEffect(() => {
+    const node = header.current
+    if (!node) return
+    const update = () => syncPosition(node)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
 
   useEffect(() => {
-    if (navLinks.length === 0) {
-      // Fetch Navbar Links
-      fetch('/api/navbar')
-        .then((res) => res.json())
-        .then((data) => {
-          if (Array.isArray(data) && data.length > 0) {
-              setNavLinks(data);
-          } else {
-              // Fallback to default if API returns empty (or error)
-               setNavLinks([
-                  { id: '1', href: '/', label: t('home'), order: 1 },
-                  { id: '2', href: '/about', label: t('about'), order: 2 },
-                  { id: '3', href: '/products', label: t('products'), order: 3 },
-                  { id: '4', href: '/news', label: t('news'), order: 4 },
-                  { id: '5', href: '/contact', label: t('contact'), order: 5 },
-                ]);
-          }
-        })
-        .catch(() => {
-           // Fallback on error
-           setNavLinks([
-              { id: '1', href: '/', label: t('home'), order: 1 },
-              { id: '2', href: '/about', label: t('about'), order: 2 },
-              { id: '3', href: '/products', label: t('products'), order: 3 },
-              { id: '4', href: '/news', label: t('news'), order: 4 },
-              { id: '5', href: '/contact', label: t('contact'), order: 5 },
-            ]);
-        });
-    }
-
-    const fetchConfig = () => {
-      fetch('/api/config')
-        .then((res) => res.json())
-        .then((data) => setSiteConfig(data))
-        .catch((err) => console.error(err));
-    };
-
-    // Initial config fetch
-    fetchConfig();
-
-    // Refresh config when page becomes visible (e.g., returning from admin panel)
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        fetchConfig();
+    function shortcut(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setInstantOverlay(window.scrollY > 0)
+        setDrawer(false)
+        setOverlays(true)
+        setSearch(v => !v)
       }
-    };
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    window.addEventListener('focus', fetchConfig);
+  function menuItem(link: MenuLink, mobile = false) {
+    const active = path === link.href || (link.href !== '/' && path.startsWith(link.href + '/'))
+    return <Link prefetch={false} scroll={link.href.includes('#')} key={link.href} href={link.href} data-link={link.href} aria-current={active ? 'page' : undefined}
+      onPointerEnter={e => { if (!mobile && e.pointerType === 'mouse') setHover(link.href) }}
+      onFocus={e => { if (!mobile && e.currentTarget.matches(':focus-visible')) setFocus(link.href) }}
+      onBlur={() => setFocus('')} onClick={() => { if (mobile) setDrawer(false) }}>
+      <span className="nav-icon-wrap"><NavIcon name={link.icon} href={link.href} /></span>
+      <span className="nav-text">{link.label}</span>
+      <Chevron className="mobile-chevron" />
+    </Link>
+  }
 
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      window.removeEventListener('focus', fetchConfig);
-    };
-
-  }, [t, navLinks.length]); // Removed siteConfig from dependencies to prevent infinite loop
-
-  const getNavbarClass = () => 'bg-white/95 backdrop-blur text-zinc-900 border-b border-zinc-200';
-
-  const handleLanguageChange = (newLocale: string) => {
-    router.replace(pathname, { locale: newLocale });
-  };
-
-  const getLinkClass = (isActive: boolean) =>
-    isActive
-      ? '!text-zinc-900 bg-white border-2 border-zinc-900 shadow-none'
-      : '!text-zinc-500 hover:bg-zinc-100 border-2 border-transparent hover:border-zinc-200 hover:!text-zinc-900';
-
-  const getIconWrapClass = (isActive: boolean) =>
-    isActive
-      ? 'bg-zinc-900 text-white'
-      : 'bg-zinc-200 text-zinc-500 group-hover:bg-zinc-300 group-hover:text-zinc-900';
+  function switchLocale(key: string) {
+    setLanguageOpen(false)
+    if (key !== locale) router.replace(path + window.location.search + window.location.hash, { locale: key, scroll: false })
+    setDrawer(false)
+  }
 
   return (
-    <nav className={`sticky top-0 z-50 transition-all duration-300 ${getNavbarClass()}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-20">
-          <div className="flex flex-1 justify-between items-center">
-            <div className="flex-shrink-0 flex items-center">
-              <Link href="/" className="text-xl font-bold tracking-tight flex items-center gap-3 px-3 py-2 transition-colors text-zinc-900 hover:bg-zinc-100 border border-transparent hover:border-zinc-200 rounded-lg">
-                {siteConfig && 'logo' in siteConfig && siteConfig.logo ? (
-                  <div className="flex items-center justify-center w-10 h-10 rounded-lg overflow-hidden bg-white shadow-sm border border-zinc-200">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getOptimizedOssUrl(
-                        siteConfig.logo as string,
-                        { width: 40, height: 40, format: 'webp', quality: 85 },
-                        ossConfig.accessMode === 'direct',
-                        ossConfig.customDomain
-                      )}
-                      alt="Company Logo"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                ) : null}
-                {siteConfig?.title ? (
-                  <span className="font-bold uppercase tracking-wider text-zinc-900">
-                    {resolveLocalized(siteConfig.title)}
-                  </span>
-                ) : ''}
-              </Link>
-            </div>
-            {/* Centered Navigation */}
-            <div className="hidden lg:flex lg:space-x-2 flex-1 justify-center">
-              {navLinks.map((link) => {
-                const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-                return (
-                  <Link
-                    key={link.id}
-                    href={link.href}
-                    className={`group inline-flex items-center gap-3 px-5 py-2.5 text-xs font-bold uppercase tracking-widest transition-all duration-200 ${getLinkClass(isActive)}`}
-                  >
-                    {link.icon ? (
-                      <span className={`flex h-6 w-6 items-center justify-center transition-colors ${getIconWrapClass(isActive)}`}>
-                        <DynamicIcon icon={link.icon || ''} className="text-sm" />
-                      </span>
-                    ) : null}
-                    <span>{getLocalizedContent(link.label, locale)}</span>
-                  </Link>
-                );
-              })}
-            </div>
+    <header ref={header} className="site-header" id="site-header" data-raised="false" onClickCapture={beforeAction}>
+      <div className="wrap nav-row">
+        <div aria-hidden className="floating-header" />
+        <Link className="nav-brand" href="/" scroll={false} aria-label={info.brand}><Brand src={info.logo} name={info.brand} /></Link>
+        <nav ref={bar} className="main-nav" aria-label={t('menu')} onPointerLeave={() => setHover('')}>
+          <span className="nav-glass" aria-hidden ref={marker} hidden />
+          {primary.slice(0, 5).map(link => menuItem(link))}
+        </nav>
+        <div className="nav-tools">
+          <button type="button" className="tool-button press" aria-label={t('search')} onPointerEnter={() => void import('./site/NavOverlays')} onClick={() => { setOverlays(true); setSearch(true) }}><Search size={20} strokeWidth={1.8} /></button>
+          <span className="nav-separator" />
+          <div className="language-picker" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setLanguageOpen(false) }}
+            onKeyDown={e => { if (e.key === 'Escape') { setLanguageOpen(false); e.currentTarget.querySelector('button')?.focus() } }}>
+            <button type="button" className="language-toggle" aria-label={t('language')} aria-expanded={languageOpen} onClick={() => setLanguageOpen(v => !v)}>
+              <Globe2 size={18} strokeWidth={1.65} /><span>{languages.find(lang => lang.key === locale)?.short}</span><ChevronDown size={13} strokeWidth={1.8} />
+            </button>
+            {languageOpen && <motion.div className="language-popup" role="group" aria-label={t('language')}
+              initial={reduce || instantOverlay ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .18 }}>
+              {languages.map(lang => <button key={lang.key} type="button" lang={lang.key} aria-pressed={locale === lang.key}
+                onMouseDown={event => event.preventDefault()} onClick={() => switchLocale(lang.key)}>
+                {lang.name}{locale === lang.key && <Check size={16} />}</button>)}
+            </motion.div>}
           </div>
-          <div className="flex items-center space-x-4">
-            <div className="hidden lg:block">
-              <div className="border-2 border-zinc-200 hover:border-zinc-900 transition-colors bg-white flex items-center h-[38px]">
-                <Select
-                  id={`${selectId}-desktop`}
-                  value={locale}
-                  variant="borderless"
-                  className="min-w-[132px] text-zinc-900"
-                  // @ts-expect-error - popupClassName is deprecated in recent versions but we use classNames in Antd 5.x
-                  classNames={{ popup: "bg-white text-zinc-700 rounded-none" }}
-                  style={{ color: '#18181b', borderRadius: 0, height: '34px' }}
-                  onChange={handleLanguageChange}
-                  suffixIcon={<GlobalOutlined className="text-zinc-900" />}
-                  options={[
-                    { value: 'zh', label: <span className="text-zinc-900 font-bold tracking-wider">CN 中文</span> },
-                    { value: 'en', label: <span className="text-zinc-900 font-bold tracking-wider">EN English</span> },
-                    { value: 'ja', label: <span className="text-zinc-900 font-bold tracking-wider">JP 日本語</span> },
-                  ]}
-                />
-              </div>
-            </div>
-            <div className="lg:hidden flex items-center">
-              <Button
-                type="text"
-                icon={<MenuOutlined className="text-2xl text-zinc-900" />}
-                onClick={() => setMobileMenuOpen(true)}
-              />
-            </div>
-          </div>
+          {contact && <Link className="nav-contact" href={contact.href} scroll={false}><NavIcon name={contact.icon} href={contact.href} />{contact.label}</Link>}
+          <button className={'mobile-nav-toggle tool-button press' + (primary.length > 5 ? ' extra-links' : '')} aria-label={t('menu')} aria-expanded={drawer} onClick={() => { setOverlays(true); setDrawer(true) }}><Menu size={22} strokeWidth={1.7} /></button>
         </div>
       </div>
-
-      <Drawer
-        title={null}
-        placement="right"
-        onClose={() => setMobileMenuOpen(false)}
-        open={mobileMenuOpen}
-        styles={{ 
-            wrapper: { width: '100%', maxWidth: '300px' },
-            body: { padding: 0, backgroundColor: '#ffffff' } 
-        }}
-        closeIcon={<span className="text-zinc-700 text-xl">×</span>}
-      >
-        <div className="flex flex-col h-full bg-white text-zinc-900 p-6">
-            <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-3">
-                  {siteConfig && 'logo' in siteConfig && siteConfig.logo ? (
-                    <div className="flex items-center justify-center w-8 h-8 rounded-md overflow-hidden bg-white shadow-sm border border-zinc-200">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={getOptimizedOssUrl(
-                          siteConfig.logo as string,
-                          { width: 32, height: 32, format: 'webp', quality: 85 },
-                          ossConfig.accessMode === 'direct',
-                          ossConfig.customDomain
-                        )}
-                        alt="Company Logo"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                  ) : null}
-                  <span className="text-xl font-bold uppercase tracking-wider">
-                    {siteConfig?.title ? resolveLocalized(siteConfig.title) : 'Menu'}
-                  </span>
-                </div>
-            </div>
-            
-          <div className="space-y-2 flex-1">
-            {navLinks.map((link) => {
-               const isActive = pathname === link.href || (link.href !== '/' && pathname.startsWith(link.href));
-               return (
-                <Link
-                  key={link.id}
-                  href={link.href}
-                  className={`flex items-center px-4 py-3 text-sm font-bold uppercase tracking-wider transition-all border-l-2 ${
-                      isActive 
-                      ? 'bg-zinc-100 text-zinc-900 border-zinc-900' 
-                      : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 border-transparent'
-                  }`}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  {link.icon ? (
-                    <span className={`mr-3 flex h-6 w-6 items-center justify-center ${isActive ? 'text-zinc-900' : 'text-zinc-500'}`}>
-                      <DynamicIcon icon={link.icon || ''} className="text-lg" />
-                    </span>
-                  ) : null}
-                  <span>{getLocalizedContent(link.label, locale)}</span>
-                </Link>
-              );
-            })}
-          </div>
-          
-          <div className="pt-6 border-t border-zinc-200">
-             <div className="mb-3 text-zinc-500 text-xs font-bold uppercase tracking-widest">{t('language')}</div>
-             <div className="grid grid-cols-3 gap-2">
-                 {['zh', 'en', 'ja'].map((lang) => (
-                     <button
-                        key={lang}
-                        onClick={() => handleLanguageChange(lang)}
-                        className={`py-2 text-xs font-bold uppercase tracking-wider transition-all border ${
-                            locale === lang 
-                            ? 'bg-zinc-900 text-white border-zinc-900'
-                            : 'bg-white text-zinc-700 border-zinc-200 hover:border-zinc-900 hover:text-zinc-900'
-                        }`}
-                     >
-                        {lang === 'zh' ? 'CN' : lang === 'en' ? 'EN' : 'JP'}
-                     </button>
-                 ))}
-             </div>
-          </div>
-        </div>
-      </Drawer>
-    </nav>
-  );
+      {overlays && <NavOverlays immediate={instantOverlay || reduce} drawer={drawer} search={search} close={() => { setDrawer(false); setSearch(false) }}
+        logo={<Brand src={info.logo} name={info.brand} />}>
+        <nav className="mobile-nav">{links.map(link => menuItem(link, true))}</nav>
+        <div className="mobile-languages">{languages.map(lang =>
+          <button type="button" key={lang.key} aria-pressed={locale === lang.key} onClick={() => switchLocale(lang.key)}>{lang.name}</button>
+        )}</div>
+      </NavOverlays>}
+    </header>
+  )
 }

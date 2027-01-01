@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   app:
     container_name: honest_website_app
@@ -15,6 +13,8 @@ services:
       - JWT_SECRET=${JWT_SECRET}
       # Add other environment variables here if needed
       # - NEXT_PUBLIC_API_URL=https://your-domain.com
+    volumes:
+      - website_uploads:/app/.local/uploads
     depends_on:
       - postgres
 
@@ -28,8 +28,7 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data_prod:/var/lib/postgresql/data
-    ports:
-      - "5432:5432" # Optional: Only expose if you need to access DB from outside
 
 volumes:
   postgres_data_prod:
+  website_uploads:

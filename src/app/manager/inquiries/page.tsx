@@ -1,223 +1,72 @@
-'use client';
+'use client'
 
-import { PageContainer, ProTable, ActionType, ProColumns } from '@ant-design/pro-components';
-import { Button, message, Popconfirm, Modal } from 'antd';
-import { DeleteOutlined, EyeOutlined } from '@ant-design/icons';
-import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Button, Descriptions, Drawer, Segmented } from 'antd'
+import { Download, Eye, Mail, MessageCircle } from 'lucide-react'
+import { fileSize, stamp, useResource } from '@/components/admin/client'
+import { Actions, ErrorNotice, Records, Status, Title, Toolbar } from '@/components/admin/Workspace'
+import { type Languages, useMutate, zh } from '@/components/admin/MultiLangInput'
+import { validLink } from '@/lib/links'
 
-type InquiryItem = {
-  id: number;
-  name: string;
-  email: string;
-  message: string;
-  createdAt: string;
-  status: string;
-  company?: string;
-  wechat?: string;
-  drawingUrl?: string;
-  drawingName?: string;
-  drawingType?: string;
-};
-
-export default function InquiriesManagement() {
-  const t = useTranslations('Admin');
-  const actionRef = useRef<ActionType>(null);
-  const [viewModalVisible, setViewModalVisible] = useState(false);
-  const [currentInquiry, setCurrentInquiry] = useState<InquiryItem | null>(null);
-
-  const parseDrawings = (url?: string, name?: string) => {
-      if (!url) return null;
-      try {
-          if (url.startsWith('[')) {
-              const files = JSON.parse(url);
-              if (Array.isArray(files)) return files as {url: string, name: string}[];
-          }
-      } catch {}
-      return [{ url, name: name || 'Download' }];
-  };
-
-  const handleDelete = async (id: number) => {
-      try {
-          const res = await fetch(`/api/inquiries/${id}`, { method: 'DELETE' });
-          if (res.ok) {
-              message.success(t('saveSuccess'));
-              actionRef.current?.reload();
-          } else {
-              message.error(t('saveFailed'));
-          }
-      } catch (error) {
-          console.error(error);
-          message.error(t('saveFailed'));
-      }
-  };
-
-  const handleView = async (record: InquiryItem) => {
-      setCurrentInquiry(record);
-      setViewModalVisible(true);
-      // Mark as read if unread
-      if (record.status === 'unread') {
-           try {
-              await fetch(`/api/inquiries/${record.id}`, {
-                  method: 'PUT',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ status: 'read' }),
-              });
-              actionRef.current?.reload();
-          } catch (error) {
-              console.error(error);
-          }
-      }
-  };
-
-  const columns: ProColumns<InquiryItem>[] = [
-    {
-      title: t('sender'),
-      dataIndex: 'name',
-    },
-    {
-      title: t('company'),
-      dataIndex: 'company',
-      hideInTable: true,
-    },
-    {
-      title: t('email'),
-      dataIndex: 'email',
-    },
-    {
-      title: t('wechat'),
-      dataIndex: 'wechat',
-    },
-    {
-      title: t('status'),
-      dataIndex: 'status',
-      valueEnum: {
-          unread: { text: 'Unread', status: 'Error' },
-          read: { text: 'Read', status: 'Success' },
-          replied: { text: 'Replied', status: 'Processing' },
-      },
-    },
-    {
-      title: t('message'),
-      dataIndex: 'message',
-      ellipsis: true,
-    },
-    {
-      title: t('drawing'),
-      dataIndex: 'drawingUrl',
-      render: (_, record) => {
-        const drawings = parseDrawings(record.drawingUrl, record.drawingName);
-        if (!drawings) return '-';
-        if (drawings.length === 1) {
-            return <a href={drawings[0].url} target="_blank" rel="noreferrer">{drawings[0].name || t('view')}</a>;
-        }
-        return (
-            <div className="flex flex-col gap-1">
-                {drawings.map((d, i) => (
-                    <a key={i} href={d.url} target="_blank" rel="noreferrer" className="block text-xs truncate max-w-[150px]" title={d.name}>
-                        {d.name || `File ${i+1}`}
-                    </a>
-                ))}
-            </div>
-        );
-      }
-    },
-    {
-      title: t('date'),
-      dataIndex: 'createdAt',
-      valueType: 'dateTime',
-      width: 180,
-    },
-    {
-      title: t('actions'),
-      valueType: 'option',
-      width: 150,
-      render: (_, record) => [
-        <Button 
-            key="view" 
-            type="link" 
-            icon={<EyeOutlined />} 
-            onClick={() => handleView(record)}
-        >
-            {t('edit')}
-        </Button>, 
-        <Popconfirm key="delete" title="Are you sure?" onConfirm={() => handleDelete(record.id)}>
-             <Button type="link" danger icon={<DeleteOutlined />}>
-                {t('delete')}
-            </Button>
-        </Popconfirm>
-      ],
-    },
-  ];
-
-  return (
-    <PageContainer 
-      title={t('inquiriesTitle')}
-      header={{
-        title: <span suppressHydrationWarning>{t('inquiriesTitle')}</span>
-      }}
-    >
-      <ProTable<InquiryItem>
-        columns={columns}
-        actionRef={actionRef}
-        cardBordered
-        scroll={{ x: 'max-content' }}
-        request={async () => {
-            const res = await fetch('/api/inquiries');
-            const data = await res.json();
-            return {
-                data: data.data,
-                success: true,
-                total: data.total,
-            };
-        }}
-        rowKey="id"
-        search={false}
-        pagination={{
-          pageSize: 10,
-        }}
-        dateFormatter="string"
-        headerTitle={t('inquiriesTitle')}
-      />
-      
-      <Modal
-        title={t('inquiryDetails')}
-        open={viewModalVisible}
-        onCancel={() => setViewModalVisible(false)}
-        footer={[
-            <Button key="close" onClick={() => setViewModalVisible(false)}>{t('close')}</Button>,
-            <Button key="reply" type="primary" onClick={() => window.location.href = `mailto:${currentInquiry?.email}`}>{t('replyByEmail')}</Button>
-        ]}
-      >
-          {currentInquiry && (
-              <div className="space-y-4">
-                  <div><span className="font-bold">{t('from')}:</span> {currentInquiry.name} ({currentInquiry.email})</div>
-                  {currentInquiry.company && <div><span className="font-bold">{t('company')}:</span> {currentInquiry.company}</div>}
-                  {currentInquiry.wechat && <div><span className="font-bold">{t('wechat')}:</span> {currentInquiry.wechat}</div>}
-                  <div><span className="font-bold">{t('date')}:</span> {new Date(currentInquiry.createdAt).toLocaleString()}</div>
-                  {currentInquiry.drawingUrl && (() => {
-                      const drawings = parseDrawings(currentInquiry.drawingUrl, currentInquiry.drawingName);
-                      if (!drawings) return null;
-                      return (
-                        <div>
-                          <span className="font-bold">{t('drawing')}:</span>{' '}
-                          <div className="pl-4 mt-1 flex flex-col gap-1">
-                              {drawings.map((d, i) => (
-                                  <a key={i} href={d.url} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline block">
-                                    {d.name || t('download')}
-                                  </a>
-                              ))}
-                          </div>
-                        </div>
-                      );
-                  })()}
-                  <div className="border-t pt-2 mt-2">
-                      <div className="font-bold mb-1">{t('message')}:</div>
-                      <div className="bg-gray-50 p-3 rounded">{currentInquiry.message}</div>
-                  </div>
-              </div>
-          )}
-      </Modal>
-    </PageContainer>
-  );
+type Inquiry = {
+  id: number; name: string; email: string; company: string; wechat: string; message: string; status: 'unread' | 'read' | 'replied'; createdAt: string
+  attachments: { id: string; size: number; filename: string }[]; product?: { id: number; name: Languages }; drawingUrl?: string; drawingName?: string
+}
+const states = { unread: '未读', read: '已读', replied: '已回复' }
+function Mark({ status }: Pick<Inquiry, 'status'>) {
+  return <Status tone={status === 'unread' ? 'wait' : status === 'read' ? 'muted' : 'live'}>{states[status]}</Status>
+}
+export default function Inquiries() {
+  const params = useSearchParams()
+  const { data = [], error, reload, loading } = useResource<Inquiry[]>('/api/inquiries')
+  const [id, show] = useState(() => Number(params.get('id')) || 0)
+  const [query, search] = useState('')
+  const [status, setStatus] = useState('all')
+  const mutate = useMutate(reload)
+  const current = data.find(item => item.id === id)
+  const rows = data.filter(i => (status === 'all' || status === i.status) &&
+    [i.company,i.name,i.email,i.wechat,i.message,zh(i.product?.name)].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
+  function change(row: Inquiry, status: string) {
+    return mutate('/api/inquiries/' + row.id, 'PUT', { status })
+  }
+  function open(row: Inquiry) {
+    show(row.id)
+    if (row.status === 'unread') void change(row,'read')
+  }
+  return <>
+    <Title title="客户询价" subtitle={'共 ' + data.length + ' 条询价，' + data.filter(i => i.status === 'unread').length + ' 条未读'} />
+    <ErrorNotice error={error} reload={reload} />
+    <div className="admin-card table-panel">
+      <Toolbar placeholder="搜索姓名、公司或需求" value={query} onChange={search} reload={reload}>
+        <Segmented value={status} onChange={setStatus} options={[{ label: '全部', value: 'all' }, ...Object.entries(states).map(([value,label]) => ({ value,label }))]} />
+      </Toolbar>
+      <Records<Inquiry> dataSource={rows} loading={loading} locale={{ emptyText: '暂无询价' }} scroll={{ x: 854 }} columns={[
+        { title: '联系人', width: 188, render: (_, r) => <button className="admin-record record-button" onClick={() => open(r)}><div><b>{r.name}</b><small>{r.company || r.email || r.wechat}</small></div></button> },
+        { title: '需求说明', ellipsis: true, render: (_, r) => <button className="inquiry-link" onClick={() => open(r)}>{r.message}</button> },
+        { title: '图纸', width: 76, render: (_, r) => r.attachments.length || (r.drawingUrl ? 1 : '—') },
+        { title: '状态', width: 106, render: (_, r) => <Mark status={r.status} /> },
+        { title: '提交时间', width: 174, render: (_, r) => stamp(r.createdAt) },
+        { title: '操作', align: 'right', width: 122, render: (_, r) => <Actions remove={() => mutate('/api/inquiries/' + r.id, 'DELETE')}
+          label="删除询价及全部图纸？" extra={<Button size="small" type="text" icon={<Eye size={16} />} aria-label="查看询价" onClick={() => open(r)} />} /> },
+      ]} />
+    </div>
+    {current && <Drawer title={'客户询价 #' + current.id} open size="min(610px, 100vw)" onClose={() => { show(0); if (params.size) window.history.replaceState(null,'','/manager/inquiries') }}
+      extra={<Mark status={current.status} />}>
+      <Descriptions column={1} styles={{ label: { minWidth: 80 } }} items={[
+        { label: '提交时间', children: stamp(current.createdAt) }, { label: '姓名', children: current.name },
+        { label: '公司', children: current.company || '—' }, { label: '邮箱', children: current.email ? <a href={'mailto:' + current.email}>{current.email}</a> : '—' },
+        { label: '微信', children: current.wechat || '—' }, { label: '意向产品', children: zh(current.product?.name) || '—' },
+      ]} />
+      <h3 className="inquiry-heading"><MessageCircle size={17} />需求说明</h3>
+      <p className="inquiry-message">{current.message}</p>
+      {!!(current.attachments.length || current.drawingUrl) && <h3 className="inquiry-heading"><Download size={17} />图纸附件</h3>}
+      {current.attachments.map(file => <a className="drawing-link" key={file.id} href={`/api/inquiries/${id}/attachments/${file.id}`} download={file.filename}>
+        <Download size={16} /><span>{file.filename}</span><small>{fileSize(file.size)}</small></a>)}
+      {current.drawingUrl && validLink(current.drawingUrl) && <a className="drawing-link" target="_blank" rel="noreferrer" href={current.drawingUrl}>{current.drawingName || '查看原附件'}</a>}
+      <div className="inquiry-heading">跟进状态</div>
+      <Segmented value={current.status} onChange={v => change(current,v)} options={Object.entries(states).map(([value,label]) => ({ value,label }))} />
+      {current.email && <div style={{ marginTop: 35 }}><Button type="primary" icon={<Mail size={17} />} href={'mailto:' + current.email}>在邮件应用中回复</Button></div>}
+    </Drawer>}
+  </>
 }
