@@ -4,7 +4,10 @@
 
 ## 服务器部署
 
-[官网与 PostgreSQL 18 部署教程](deploy/README.md)包含全新建站、迁移本机数据、域名与 HTTPS、更新和备份恢复。服务器使用 `deploy/compose.yaml`。在本机运行 `bash deploy/pack.sh` 可以从最近一次 Git 提交生成 `build/honest-deploy.tar.gz`，包里包括企业初始资料。若要保留本机后台改动，请按教程的第 3B 步另行导出并恢复数据。
+- **[源码部署教程（宝塔或 Linux）](deploy/SOURCE.md)**。使用 Node.js 24 和 PostgreSQL 18。运行 `bash deploy/pack.sh source` 可生成 `build/honest-source.tar.gz`。新站用 `node deploy/source.mjs install`，已有本机数据用 `node deploy/source.mjs restore 备份目录`。两种方式都先按教程建空库并生成配置。
+- [Docker 部署教程](deploy/README.md)使用 `deploy/compose.yaml`。运行 `bash deploy/pack.sh` 可生成 `build/honest-deploy.tar.gz`。
+
+两种包都从当前 Git 提交中选取源码和企业初始资料。用户密码、询价、后台改动和新上传的文件需要单独迁移。
 
 ## 本地启动
 

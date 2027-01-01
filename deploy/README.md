@@ -1,4 +1,6 @@
-# 奥内斯特官网部署教程
+# 奥内斯特官网 Docker 部署教程
+
+如果在宝塔或 Linux 上直接运行 Node.js，请按[源码部署教程](SOURCE.md)操作。
 
 一台 Ubuntu 服务器就能运行官网、管理后台和 PostgreSQL 18。部署包带有建表迁移、226 张网页图片和企业介绍 PDF，服务器使用 Docker Engine、Compose 插件、Bash 和 OpenSSL。网站使用 Node.js 24，镜像在服务器上构建。
 

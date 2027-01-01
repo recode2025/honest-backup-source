@@ -51,3 +51,5 @@ dist/
 /public/uploads/
 !.env.example
 /deploy/backups/
+database.dump
+uploads.tar.gz

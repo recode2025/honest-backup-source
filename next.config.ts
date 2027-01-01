@@ -4,6 +4,9 @@ import createNextIntlPlugin from 'next-intl/plugin'
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const config: NextConfig = {
   output: 'standalone',
+  // Parent directories on a shared host may have their own lockfiles.
+  turbopack: { root: __dirname },
+  outputFileTracingRoot: __dirname,
   devIndicators: false,
   poweredByHeader: false,
   outputFileTracingExcludes: {

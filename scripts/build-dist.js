@@ -3,7 +3,7 @@ const path = require('node:path')
 
 const input = '.next/standalone'
 const output = 'build/release'
-if (!fs.existsSync(path.join(input, 'public/media')) || fs.readdirSync(input).some(name => name.startsWith('.env'))) {
+if (!fs.existsSync(path.join(input, 'server.js')) || !fs.existsSync(path.join(input, 'public/media')) || fs.readdirSync(input).some(name => name.startsWith('.env'))) {
   throw new Error('Run npm run build before packaging.')
 }
 if (fs.existsSync(output)) {

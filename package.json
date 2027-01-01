@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build && node scripts/prepare-standalone.mjs",
     "start": "node --env-file-if-exists=.env scripts/start.mjs",
-    "lint": "eslint src prisma scripts/*.mjs",
+    "lint": "eslint src prisma scripts/*.mjs deploy/*.mjs next.config.ts",
     "check-images": "node scripts/check-product-images.js",
     "convert-images": "node scripts/convert-product-images.js",
     "db:local": "node scripts/local-db.mjs init",
